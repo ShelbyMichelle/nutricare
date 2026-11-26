@@ -1,49 +1,65 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
 import {
-  AuthDivider,
-  AuthError,
   AuthField,
   AuthShell,
   AuthSubmitButton,
 } from "@/components/auth/AuthShell";
-import { GoogleContinueButton } from "@/components/auth/GoogleContinueButton";
+import { MfaFlow } from "@/components/auth/MfaFlow";
+import { MfaScreen } from "@/components/auth/MfaParts";
+import {
+  AuthError,
+  AuthLink,
+  GoogleButton,
+  OrDivider,
+} from "@/components/auth/parts";
 import { LockIcon, LogInIcon, MailIcon } from "@/components/auth/icons";
-import { login, loginWithGoogleAccessToken } from "@/lib/api";
-import { saveAuth } from "@/lib/auth";
-import { sanitizeReturnTo } from "@/lib/authReturnTo";
+import {
+  isMfaChallenge,
+  loginWithMfa,
+  type MfaChallenge,
+} from "@/lib/authMfa";
+import { safeReturnTo } from "@/lib/authReturnTo";
 
+/**
+ * /login — `?returnTo=` (or legacy `?from_url=`) is where the visitor goes
+ * after signing in. MFA challenges replace the whole page with MfaFlow.
+ */
 function LoginForm() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const returnTo = sanitizeReturnTo(searchParams.get("returnTo"));
+  const returnTo = safeReturnTo();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [mfaChallenge, setMfaChallenge] = useState<MfaChallenge | null>(null);
 
-  async function completeAuth(
-    action: () => Promise<Awaited<ReturnType<typeof login>>>,
-  ) {
-    setError(null);
-    setLoading(true);
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    setBusy(true);
     try {
-      const result = await action();
-      saveAuth(result);
-      router.replace(returnTo);
+      const result = await loginWithMfa(email, password);
+      if (isMfaChallenge(result)) {
+        setMfaChallenge(result);
+        return;
+      }
+      // Hard redirect so the app re-initializes with the new session.
+      window.location.href = returnTo;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Something went wrong");
-    } finally {
-      setLoading(false);
+      setError(
+        err instanceof Error ? err.message : "Invalid email or password",
+      );
+      setBusy(false);
     }
   }
 
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    void completeAuth(() => login({ email, password }));
+  if (mfaChallenge) {
+    return (
+      <MfaScreen>
+        <MfaFlow challenge={mfaChallenge} returnTo={returnTo} />
+      </MfaScreen>
+    );
   }
 
   return (
@@ -52,19 +68,11 @@ function LoginForm() {
       title="Welcome back"
       subtitle="Log in to your account"
     >
-      <AuthError message={error} />
+      <GoogleButton returnTo={returnTo} onError={setError} disabled={busy} />
+      <OrDivider />
+      <AuthError>{error}</AuthError>
 
-      <GoogleContinueButton
-        disabled={loading}
-        onError={setError}
-        onAccessToken={(accessToken) =>
-          completeAuth(() => loginWithGoogleAccessToken(accessToken))
-        }
-      />
-
-      <AuthDivider />
-
-      <form className="space-y-4" onSubmit={onSubmit}>
+      <form onSubmit={submit} className="space-y-4">
         <AuthField
           id="login-email"
           label="Email"
@@ -87,26 +95,29 @@ function LoginForm() {
           value={password}
           onChange={setPassword}
           trailing={
-            <Link
-              href="/forgot-password"
+            <AuthLink
+              to="/forgot-password"
+              returnTo={returnTo}
               className="text-xs text-primary hover:underline"
             >
               Forgot password?
-            </Link>
+            </AuthLink>
           }
           icon={
             <LockIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           }
         />
 
-        <AuthSubmitButton loading={loading}>Log in</AuthSubmitButton>
+        <AuthSubmitButton loading={busy} busyLabel="Logging in...">
+          Log in
+        </AuthSubmitButton>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-medium text-primary hover:underline">
+        <AuthLink to="/register" returnTo={returnTo}>
           Create one
-        </Link>
+        </AuthLink>
       </p>
     </AuthShell>
   );

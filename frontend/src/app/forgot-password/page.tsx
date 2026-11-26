@@ -1,16 +1,22 @@
 "use client";
 
-import Link from "next/link";
 import { FormEvent, useState } from "react";
 import {
   AuthField,
   AuthShell,
   AuthSubmitButton,
 } from "@/components/auth/AuthShell";
-import { MailIcon } from "@/components/auth/icons";
+import { AuthLink } from "@/components/auth/parts";
+import { ArrowLeftIcon, MailIcon } from "@/components/auth/icons";
 import { requestPasswordReset } from "@/lib/api";
+import { safeReturnTo } from "@/lib/authReturnTo";
 
+/**
+ * /forgot-password — always ends in the generic "if an account exists"
+ * message: the API does not reveal whether the email is registered.
+ */
 export default function ForgotPasswordPage() {
+  const returnTo = safeReturnTo();
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
@@ -33,6 +39,12 @@ export default function ForgotPasswordPage() {
       icon={<MailIcon className="h-7 w-7 text-primary-foreground" />}
       title="Reset password"
       subtitle="We'll send you a link to reset it"
+      footer={
+        <AuthLink to="/login" returnTo={returnTo}>
+          <ArrowLeftIcon className="mr-1 inline h-3 w-3" />
+          Back to log in
+        </AuthLink>
+      }
     >
       {sent ? (
         <p className="text-center text-sm text-foreground">
@@ -58,31 +70,6 @@ export default function ForgotPasswordPage() {
           </AuthSubmitButton>
         </form>
       )}
-
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        <Link
-          href="/login"
-          className="inline-flex items-center font-medium text-primary hover:underline"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="12"
-            height="12"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="mr-1"
-            aria-hidden="true"
-          >
-            <path d="m12 19-7-7 7-7" />
-            <path d="M19 12H5" />
-          </svg>
-          Back to log in
-        </Link>
-      </p>
     </AuthShell>
   );
 }

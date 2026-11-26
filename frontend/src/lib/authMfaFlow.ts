@@ -3,16 +3,20 @@ import { loginHref, sanitizeReturnTo } from "@/lib/authReturnTo";
 /**
  * Base44 app MFA flow (challenge, enrollment, factor management).
  *
- * NutriCare has no `/api/apps/<id>/auth/mfa/*` backend. These exports keep the
- * Base44 call-site surface so MFA UI can be ported later; runtime calls throw
- * or redirect to normal Google/email sign-in.
+ * NutriCare has no `/api/apps/<id>/auth/mfa/*` backend yet. These exports keep
+ * the Base44 call-site surface so the MFA UI can run; runtime calls throw 501
+ * until a real MFA API is wired.
  */
 
 export class MfaError extends Error {
   status: number;
   retryAfter: number | null;
 
-  constructor(message: string, status: number, retryAfter: number | null = null) {
+  constructor(
+    message: string,
+    status: number,
+    retryAfter: number | null = null,
+  ) {
     super(message);
     this.name = "MfaError";
     this.status = status;
@@ -32,31 +36,64 @@ function notConfigured(): never {
   );
 }
 
+export type MfaSignInResult = {
+  access_token?: string;
+  mfa_management_token?: string;
+};
+
+export type MfaStatus = {
+  methods: string[];
+  phone_hint?: string | null;
+};
+
+export type MfaAuthenticatorSetup = {
+  qr_code?: string;
+  secret?: string;
+  secret_formatted?: string;
+  [key: string]: unknown;
+};
+
+export type MfaResumeResult =
+  | { access_token: string; mfa_required?: false }
+  | {
+      mfa_required: true;
+      access_token?: undefined;
+      mfa_session_token?: string;
+      next_step?: string;
+      mfa_methods?: string[];
+      phone_hint?: string | null;
+    };
+
 export type MfaSession = {
   verify: (
     code: string,
     method: "totp" | "sms",
     rememberDevice?: boolean,
-  ) => Promise<never>;
-  sendSignInCode: () => Promise<never>;
-  setupAuthenticator: () => Promise<never>;
+  ) => Promise<MfaSignInResult>;
+  sendSignInCode: () => Promise<unknown>;
+  setupAuthenticator: () => Promise<MfaAuthenticatorSetup>;
   confirmAuthenticator: (
     code: string,
     rememberDevice?: boolean,
-  ) => Promise<never>;
-  sendPhoneCode: (phoneNumber: string) => Promise<never>;
-  confirmPhone: (code: string, rememberDevice?: boolean) => Promise<never>;
-  status: () => Promise<never>;
-  sendProofCode: () => Promise<never>;
+  ) => Promise<MfaSignInResult>;
+  sendPhoneCode: (phoneNumber: string) => Promise<unknown>;
+  confirmPhone: (
+    code: string,
+    rememberDevice?: boolean,
+  ) => Promise<MfaSignInResult>;
+  status: () => Promise<MfaStatus>;
+  sendProofCode: () => Promise<unknown>;
   removeMethod: (
     method: string,
     code: string,
     proofMethod: string,
-  ) => Promise<never>;
-  forgetDevices: (code: string, proofMethod: string) => Promise<never>;
+  ) => Promise<unknown>;
+  forgetDevices: (code: string, proofMethod: string) => Promise<unknown>;
 };
 
-export function mfaSession(_challenge: { mfa_session_token?: string }): MfaSession {
+export function mfaSession(_challenge: {
+  mfa_session_token?: string;
+}): MfaSession {
   return {
     verify: () => notConfigured(),
     sendSignInCode: () => notConfigured(),
@@ -71,19 +108,35 @@ export function mfaSession(_challenge: { mfa_session_token?: string }): MfaSessi
   };
 }
 
-export function signInToManageMfa(_email: string, _password: string) {
+export async function signInToManageMfa(
+  _email: string,
+  _password: string,
+): Promise<MfaResumeResult & { mfa_required: true }> {
   return notConfigured();
 }
 
-export function resumeMfa(): Promise<null> {
-  return Promise.resolve(null);
+/**
+ * Resume an in-flight MFA challenge (e.g. after Google redirect with
+ * `?mfa_code=`). Returns a completed access token, an MFA challenge, or null
+ * when there is nothing to resume (settings entry point).
+ */
+export async function resumeMfa(): Promise<MfaResumeResult | null> {
+  return null;
 }
 
 export async function loadSignInOptions() {
+  const googleConfigured = Boolean(process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID);
   return {
+    name: process.env.NEXT_PUBLIC_APP_NAME ?? "NutriCare",
     auth_config: {
       mfa_policy: "off" as const,
       use_workspace_sso: false,
+      enable_google_login: googleConfigured,
+      enable_username_password: true,
+      enable_microsoft_login: false,
+      enable_facebook_login: false,
+      enable_apple_login: false,
+      enable_sso_login: false,
     },
     organization_id: null as string | null,
     methods: ["password", "google"] as const,

@@ -1,51 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
-  AuthError,
   AuthField,
   AuthShell,
-  AuthSubmitButton,
 } from "@/components/auth/AuthShell";
+import {
+  AuthError,
+  SubmitButton,
+} from "@/components/auth/parts";
 import { AlertTriangleIcon, LockIcon } from "@/components/auth/icons";
 import { resetPassword } from "@/lib/api";
 
+/**
+ * /reset-password — reset email links here with `?token=`.
+ * Token is read as a string (do not coerce all-digit tokens to numbers).
+ */
 function ResetPasswordForm() {
-  const router = useRouter();
-  // Keep the token as a string from the query string (do not coerce to number).
   const searchParams = useSearchParams();
   const token = searchParams.get("token");
 
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(null);
-
+    setError("");
     if (!token) {
       setError("This reset link is missing or invalid");
       return;
     }
-
     if (password !== confirm) {
       setError("Passwords do not match");
       return;
     }
-
     setBusy(true);
     try {
       await resetPassword({
         reset_token: token,
         new_password: password,
       });
-      router.replace("/login");
+      window.location.href = "/login";
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to reset password");
+      setError(
+        err instanceof Error ? err.message : "Failed to reset password",
+      );
       setBusy(false);
     }
   }
@@ -53,7 +56,9 @@ function ResetPasswordForm() {
   if (!token) {
     return (
       <AuthShell
-        icon={<AlertTriangleIcon className="h-7 w-7 text-primary-foreground" />}
+        icon={
+          <AlertTriangleIcon className="h-7 w-7 text-primary-foreground" />
+        }
         title="Invalid reset link"
         subtitle="This password reset link is missing or invalid"
         footer={
@@ -79,7 +84,7 @@ function ResetPasswordForm() {
       title="New password"
       subtitle="Enter your new password below"
     >
-      <AuthError message={error} />
+      <AuthError>{error}</AuthError>
       <form onSubmit={submit} className="space-y-4">
         <AuthField
           id="reset-password"
@@ -105,9 +110,9 @@ function ResetPasswordForm() {
             <LockIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           }
         />
-        <AuthSubmitButton loading={busy} busyLabel="Resetting...">
+        <SubmitButton busy={busy} busyLabel="Resetting...">
           Reset password
-        </AuthSubmitButton>
+        </SubmitButton>
       </form>
     </AuthShell>
   );

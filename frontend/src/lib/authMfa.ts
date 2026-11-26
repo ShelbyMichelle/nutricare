@@ -6,18 +6,69 @@ import { MfaError, signInWithProvider } from "@/lib/authMfaFlow";
 /**
  * Base44 MFA / social handoff helpers.
  *
- * NutriCare does not use Base44 MFA (`/api/apps/:id/auth/mfa/*`). Email/password
- * and Google OAuth go through `/api/auth/*`. These exports keep call-site names
- * working while MFA remains unimplemented.
+ * NutriCare does not yet expose `/api/apps/:id/auth/mfa/*`. Email/password and
+ * Google OAuth go through `/api/auth/*`. `loginWithMfa` still understands an
+ * `mfa_required` response shape so the login page can hand off to `MfaFlow`.
  */
+
+export type MfaChallenge = {
+  mfa_required: true;
+  mfa_session_token?: string;
+  /** enroll = forced setup; otherwise verify existing factors */
+  next_step?: "enroll" | "verify" | string;
+  mfa_methods?: Array<"totp" | "sms" | string>;
+  methods?: Array<"totp" | "sms" | string>;
+  phone_hint?: string | null;
+  [key: string]: unknown;
+};
+
+export type LoginWithMfaResult = AuthResponse | MfaChallenge;
+
+export function isMfaChallenge(
+  result: LoginWithMfaResult,
+): result is MfaChallenge {
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    "mfa_required" in result &&
+    (result as MfaChallenge).mfa_required === true
+  );
+}
 
 export async function loginWithMfa(
   email: string,
   password: string,
-): Promise<AuthResponse> {
-  const result = await login({ email, password });
-  saveAuth(result);
-  return result;
+): Promise<LoginWithMfaResult> {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+  const response = await fetch(`${API_URL}/auth/login`, {
+    method: "POST",
+    credentials: "include",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+
+  let data: LoginWithMfaResult & { detail?: string };
+  try {
+    data = (await response.json()) as LoginWithMfaResult & { detail?: string };
+  } catch {
+    throw new Error(`Request failed (${response.status})`);
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "Invalid email or password",
+    );
+  }
+
+  if (isMfaChallenge(data)) {
+    return data;
+  }
+
+  saveAuth(data);
+  return data;
 }
 
 export async function continueMfa(
@@ -52,3 +103,6 @@ export async function completeGoogleAccessToken(accessToken: string) {
   saveAuth(result);
   return result;
 }
+
+/** Kept for call sites that still import the plain login helper. */
+export { login };

@@ -128,7 +128,7 @@ export function LockIcon({ className }: { className?: string }) {
   );
 }
 
-export function GoogleIcon({ className }: { className?: string }) {
+export function GoogleIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
     <svg className={className} viewBox="0 0 24 24" aria-hidden="true">
       <path

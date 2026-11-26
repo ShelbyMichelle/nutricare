@@ -176,3 +176,8 @@ h3 {
 .text-balance {
   text-wrap: balance;
 }
+
+/* Hint for session-replay tools: keep MFA QR / codes out of recordings. */
+.session-record-block {
+  /* class name is the contract; no visual styles required */
+}
