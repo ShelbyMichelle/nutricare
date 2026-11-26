@@ -1,0 +1,681 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { PencilLine, Plus, Save, Trash2, X } from "lucide-react";
+import { toast } from "sonner";
+import AssessmentHistory from "@/components/adime/AssessmentHistory";
+import Field from "@/components/forms/Field";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { hasErrors, validateAssessment } from "@/lib/adime-validation";
+import type {
+  AdimePatient,
+  Assessment,
+  LabValue,
+  PatientRecords,
+} from "@/lib/adime-types";
+import { api } from "@/lib/entities";
+import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
+import { calculate, getFormula } from "@/lib/formulas";
+
+const emptyLab = (): LabValue => ({
+  name: "",
+  value: "",
+  unit: "",
+  date: todayISO(),
+});
+
+const EMPTY = {
+  assessment_date: todayISO(),
+  weight_kg: "",
+  height_cm: "",
+  length_cm: "",
+  muac_cm: "",
+  head_circumference_cm: "",
+  waist_cm: "",
+  hip_cm: "",
+  triceps_skinfold_mm: "",
+  subscapular_skinfold_mm: "",
+  usual_weight_kg: "",
+  previous_weight_kg: "",
+  weight_history: "",
+  clinical_findings: "",
+  medications: "",
+  appetite: "good",
+  allergies: "",
+  preferences: "",
+  food_availability: "",
+  dietary_recall: "",
+  food_frequency: "",
+  supplements: "",
+  notes: "",
+};
+
+type FormState = typeof EMPTY;
+
+const toText = (v: unknown) => (v === null || v === undefined ? "" : String(v));
+
+type AssessmentPanelProps = {
+  patientId: string;
+  records: PatientRecords;
+  patient?: AdimePatient | null;
+};
+
+export default function AssessmentPanel({
+  patientId,
+  records,
+  patient,
+}: AssessmentPanelProps) {
+  const queryClient = useQueryClient();
+  const latest = records.assessments[0];
+  const formRef = useRef<HTMLFormElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [labs, setLabs] = useState<LabValue[]>([emptyLab()]);
+  const [form, setForm] = useState<FormState>({
+    ...EMPTY,
+    weight_kg: toText(patient?.baseline_weight_kg),
+    height_cm: toText(patient?.baseline_height_cm),
+  });
+
+  const set = (key: keyof FormState) => (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
+    const value = e.target.value;
+    setForm((f) => ({ ...f, [key]: value }));
+    setErrors((prev) => (prev[key] ? { ...prev, [key]: undefined as unknown as string } : prev));
+  };
+  const num = (v: string) => (v === "" || v == null ? undefined : Number(v));
+
+  useEffect(() => {
+    if (editingId) return;
+    setForm((f) => ({
+      ...f,
+      height_cm:
+        f.height_cm ||
+        toText(patient?.baseline_height_cm) ||
+        toText(latest?.height_cm) ||
+        "",
+      previous_weight_kg:
+        f.previous_weight_kg || toText(latest?.weight_kg) || "",
+    }));
+  }, [latest?.id, patient?.baseline_height_cm, editingId, latest?.height_cm, latest?.weight_kg]);
+
+  const bmi = useMemo(() => {
+    if (!form.weight_kg || !form.height_cm) return null;
+    const formula = getFormula("bmi");
+    if (!formula) return null;
+    const res = calculate(formula, {
+      weight: form.weight_kg,
+      height: form.height_cm,
+    });
+    return res.error ? null : res;
+  }, [form.weight_kg, form.height_cm]);
+
+  const weightChange = useMemo(() => {
+    if (!form.weight_kg || !form.previous_weight_kg) return null;
+    const formula = getFormula("weight_change");
+    if (!formula) return null;
+    const res = calculate(formula, {
+      current: form.weight_kg,
+      previous: form.previous_weight_kg,
+    });
+    return res.error ? null : res;
+  }, [form.weight_kg, form.previous_weight_kg]);
+
+  function startEdit(record: Assessment) {
+    setEditingId(record.id);
+    setErrors({});
+    const next = { ...EMPTY } as FormState;
+    (Object.keys(EMPTY) as Array<keyof FormState>).forEach((key) => {
+      next[key] = toText(record[key as keyof Assessment]);
+    });
+    next.assessment_date = toText(record.assessment_date) || todayISO();
+    next.appetite = record.appetite ?? "good";
+    setForm(next);
+    setLabs(
+      record.labs?.length
+        ? record.labs.map((l) => ({
+            name: l.name ?? "",
+            value: toText(l.value),
+            unit: l.unit ?? "",
+            date: l.date ?? todayISO(),
+          }))
+        : [emptyLab()],
+    );
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setErrors({});
+    setLabs([emptyLab()]);
+    setForm({
+      ...EMPTY,
+      assessment_date: todayISO(),
+      height_cm:
+        toText(latest?.height_cm) || toText(patient?.baseline_height_cm) || "",
+      previous_weight_kg: toText(latest?.weight_kg) || "",
+    });
+  }
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    const found = validateAssessment(form);
+    setErrors(found);
+    if (hasErrors(found)) {
+      toast.error("Check the highlighted fields before saving.");
+      formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    setBusy(true);
+    try {
+      const payload = {
+        patient_id: patientId,
+        assessment_date: form.assessment_date,
+        weight_kg: num(form.weight_kg),
+        height_cm: num(form.height_cm),
+        length_cm: num(form.length_cm),
+        bmi:
+          bmi && bmi.value != null
+            ? Number(bmi.value.toFixed(2))
+            : undefined,
+        muac_cm: num(form.muac_cm),
+        head_circumference_cm: num(form.head_circumference_cm),
+        waist_cm: num(form.waist_cm),
+        hip_cm: num(form.hip_cm),
+        triceps_skinfold_mm: num(form.triceps_skinfold_mm),
+        subscapular_skinfold_mm: num(form.subscapular_skinfold_mm),
+        usual_weight_kg: num(form.usual_weight_kg),
+        previous_weight_kg: num(form.previous_weight_kg),
+        percent_weight_change:
+          weightChange && weightChange.value != null
+            ? Number(weightChange.value.toFixed(2))
+            : undefined,
+        weight_history: form.weight_history,
+        clinical_findings: form.clinical_findings,
+        medications: form.medications,
+        labs: labs.filter((l) => l.name.trim()),
+        appetite: form.appetite,
+        allergies: form.allergies,
+        preferences: form.preferences,
+        food_availability: form.food_availability,
+        dietary_recall: form.dietary_recall,
+        food_frequency: form.food_frequency,
+        supplements: form.supplements,
+        notes: form.notes,
+      };
+
+      if (editingId) await api.entities.Assessment.update(editingId, payload);
+      else await api.entities.Assessment.create(payload);
+
+      await queryClient.invalidateQueries({
+        queryKey: ["patient-records", patientId],
+      });
+      toast.success(
+        editingId
+          ? "Assessment updated"
+          : "Assessment saved to the record",
+      );
+      setEditingId(null);
+      setErrors({});
+      setLabs([emptyLab()]);
+      setForm({
+        ...EMPTY,
+        assessment_date: todayISO(),
+        height_cm: form.height_cm,
+        previous_weight_kg: form.weight_kg,
+      });
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not save the assessment",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <form ref={formRef} onSubmit={save} className="space-y-4">
+        <div className="surface flex flex-wrap items-center justify-between gap-3 p-4">
+          <div className="flex items-start gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-primary">
+              <PencilLine className="h-4 w-4" />
+            </span>
+            <div>
+              <h2 className="text-[15px] font-semibold">
+                {editingId
+                  ? `Editing assessment · ${fmtDate(form.assessment_date)}`
+                  : "New assessment visit"}
+              </h2>
+              <p className="text-[11.5px] text-muted-foreground">
+                {latest
+                  ? `Previous visit ${fmtDate(latest.assessment_date)} · ${
+                      latest.weight_kg
+                        ? `${fmtNumber(latest.weight_kg)} kg`
+                        : "no weight"
+                    } · saved assessments stay in the record.`
+                  : "First visit for this patient. Saved assessments become the evidence for the nutrition diagnosis."}
+              </p>
+            </div>
+          </div>
+          {editingId ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={cancelEdit}
+              className="gap-1.5 rounded-lg bg-white"
+            >
+              <X className="h-3.5 w-3.5" /> Cancel edit
+            </Button>
+          ) : null}
+        </div>
+
+        <section className="surface p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-[16px] font-semibold">Anthropometry</h2>
+            <span className="text-[11px] text-muted-foreground">
+              Measured values only — no estimates
+            </span>
+          </div>
+          <div className="mt-4 grid gap-3.5 sm:grid-cols-3">
+            <Field label="Assessment date" unit="date" error={errors.assessment_date}>
+              <Input
+                type="date"
+                className="soft-input"
+                value={form.assessment_date}
+                onChange={set("assessment_date")}
+              />
+            </Field>
+            <Field label="Weight" unit="kg" error={errors.weight_kg}>
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.weight_kg}
+                onChange={set("weight_kg")}
+              />
+            </Field>
+            <Field label="Height" unit="cm" error={errors.height_cm}>
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.height_cm}
+                onChange={set("height_cm")}
+              />
+            </Field>
+            <Field label="Length (under 2y)" unit="cm" error={errors.length_cm}>
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.length_cm}
+                onChange={set("length_cm")}
+              />
+            </Field>
+            <Field label="MUAC" unit="cm" error={errors.muac_cm}>
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.muac_cm}
+                onChange={set("muac_cm")}
+              />
+            </Field>
+            <Field
+              label="Head circumference"
+              unit="cm"
+              error={errors.head_circumference_cm}
+            >
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.head_circumference_cm}
+                onChange={set("head_circumference_cm")}
+              />
+            </Field>
+            <Field label="Waist" unit="cm" error={errors.waist_cm}>
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.waist_cm}
+                onChange={set("waist_cm")}
+              />
+            </Field>
+            <Field label="Hip" unit="cm" error={errors.hip_cm}>
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.hip_cm}
+                onChange={set("hip_cm")}
+              />
+            </Field>
+            <Field
+              label="Triceps skinfold"
+              unit="mm"
+              error={errors.triceps_skinfold_mm}
+            >
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.triceps_skinfold_mm}
+                onChange={set("triceps_skinfold_mm")}
+              />
+            </Field>
+            <Field
+              label="Subscapular skinfold"
+              unit="mm"
+              error={errors.subscapular_skinfold_mm}
+            >
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.subscapular_skinfold_mm}
+                onChange={set("subscapular_skinfold_mm")}
+              />
+            </Field>
+            <Field label="Usual weight" unit="kg" error={errors.usual_weight_kg}>
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.usual_weight_kg}
+                onChange={set("usual_weight_kg")}
+              />
+            </Field>
+            <Field
+              label="Previous weight"
+              unit="kg"
+              error={errors.previous_weight_kg}
+              hint="Defaults to the weight from the last visit"
+            >
+              <Input
+                type="number"
+                step="0.1"
+                className="soft-input"
+                value={form.previous_weight_kg}
+                onChange={set("previous_weight_kg")}
+              />
+            </Field>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            <div className="rounded-xl bg-accent/50 px-3.5 py-2.5">
+              <p className="text-[10.5px] font-semibold uppercase tracking-wide text-primary/70">
+                BMI (calculated)
+              </p>
+              <p className="mt-0.5 text-[15px] font-semibold text-primary">
+                {bmi ? `${fmtNumber(bmi.value)} kg/m²` : "Add weight and height"}
+                {bmi?.interpretation ? (
+                  <span className="ml-2 text-[11px] font-medium text-muted-foreground">
+                    {bmi.interpretation.label}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+            <div className="rounded-xl bg-muted px-3.5 py-2.5">
+              <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Weight change vs previous
+              </p>
+              <p className="mt-0.5 text-[15px] font-semibold text-foreground">
+                {weightChange
+                  ? `${weightChange.interpretation?.label} (${fmtNumber(weightChange.value)}%)`
+                  : "Add previous weight"}
+              </p>
+            </div>
+          </div>
+          <Field
+            className="mt-3.5"
+            label="Weight history"
+            hint="Pattern, timeframe and source of the reported weights"
+          >
+            <Textarea
+              className="min-h-[64px]"
+              value={form.weight_history}
+              onChange={set("weight_history")}
+            />
+          </Field>
+        </section>
+
+        <section className="surface p-5">
+          <h2 className="text-[16px] font-semibold">
+            Biochemical data and clinical findings
+          </h2>
+          <div className="mt-4 space-y-3">
+            {labs.map((lab, i) => (
+              <div
+                key={i}
+                className="grid gap-2 sm:grid-cols-[1.4fr_0.7fr_0.7fr_1fr_auto]"
+              >
+                <Input
+                  placeholder="Test (e.g. Hb, creatinine)"
+                  className="soft-input"
+                  value={lab.name}
+                  onChange={(e) =>
+                    setLabs(
+                      labs.map((l, idx) =>
+                        idx === i ? { ...l, name: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  placeholder="Value"
+                  className="soft-input"
+                  value={lab.value ?? ""}
+                  onChange={(e) =>
+                    setLabs(
+                      labs.map((l, idx) =>
+                        idx === i ? { ...l, value: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  placeholder="Unit"
+                  className="soft-input"
+                  value={lab.unit ?? ""}
+                  onChange={(e) =>
+                    setLabs(
+                      labs.map((l, idx) =>
+                        idx === i ? { ...l, unit: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  type="date"
+                  className="soft-input"
+                  value={lab.date ?? todayISO()}
+                  onChange={(e) =>
+                    setLabs(
+                      labs.map((l, idx) =>
+                        idx === i ? { ...l, date: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setLabs(labs.filter((_, idx) => idx !== i))}
+                  aria-label="Remove laboratory row"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="gap-1.5 rounded-lg"
+              onClick={() => setLabs([...labs, emptyLab()])}
+            >
+              <Plus className="h-3.5 w-3.5" /> Add laboratory value
+            </Button>
+          </div>
+          <div className="mt-4 field-grid">
+            <Field
+              label="Clinical findings"
+              hint="Oedema, wasting, pressure injuries, oral health, GI symptoms"
+            >
+              <Textarea
+                className="min-h-[80px]"
+                value={form.clinical_findings}
+                onChange={set("clinical_findings")}
+              />
+            </Field>
+            <Field label="Medications and supplements">
+              <Textarea
+                className="min-h-[80px]"
+                value={form.medications}
+                onChange={set("medications")}
+              />
+            </Field>
+          </div>
+          <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
+            <Field label="Appetite">
+              <Select
+                value={form.appetite}
+                onValueChange={(v) => setForm((f) => ({ ...f, appetite: v }))}
+              >
+                <SelectTrigger className="soft-input">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="good">Good</SelectItem>
+                  <SelectItem value="fair">Fair</SelectItem>
+                  <SelectItem value="poor">Poor</SelectItem>
+                  <SelectItem value="nil_by_mouth">Nil by mouth</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="Allergies / intolerances">
+              <Input
+                className="soft-input"
+                value={form.allergies}
+                onChange={set("allergies")}
+              />
+            </Field>
+          </div>
+        </section>
+
+        <section className="surface p-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-1">
+            <h2 className="text-[16px] font-semibold">Dietary assessment</h2>
+            <Link
+              href={`/patients/${patientId}/dietary`}
+              className="text-[11.5px] font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              Quantify this intake with the food database
+            </Link>
+          </div>
+          <div className="mt-4 space-y-3.5">
+            <Field
+              label="24-hour recall"
+              hint="Everything eaten and drunk yesterday, with household measures and times"
+            >
+              <Textarea
+                className="min-h-[90px]"
+                value={form.dietary_recall}
+                onChange={set("dietary_recall")}
+                placeholder="Breakfast (07:00): 1 cup thick porridge…"
+              />
+            </Field>
+            <Field
+              label="Food frequency"
+              hint="How often key foods are eaten (daily, weekly, rarely)"
+            >
+              <Textarea
+                className="min-h-[70px]"
+                value={form.food_frequency}
+                onChange={set("food_frequency")}
+              />
+            </Field>
+            <div className="field-grid">
+              <Field label="Food preferences and dislikes">
+                <Textarea
+                  className="min-h-[70px]"
+                  value={form.preferences}
+                  onChange={set("preferences")}
+                />
+              </Field>
+              <Field
+                label="Food availability and access"
+                hint="What the household can buy, grow or reliably store"
+              >
+                <Textarea
+                  className="min-h-[70px]"
+                  value={form.food_availability}
+                  onChange={set("food_availability")}
+                />
+              </Field>
+            </div>
+            <Field label="Supplements and traditional remedies">
+              <Textarea
+                className="min-h-[60px]"
+                value={form.supplements}
+                onChange={set("supplements")}
+              />
+            </Field>
+            <Field label="Assessment notes">
+              <Textarea
+                className="min-h-[60px]"
+                value={form.notes}
+                onChange={set("notes")}
+              />
+            </Field>
+          </div>
+        </section>
+
+        <div className="flex flex-wrap justify-end gap-2">
+          {editingId ? (
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={cancelEdit}
+              disabled={busy}
+            >
+              Cancel
+            </Button>
+          ) : null}
+          <Button type="submit" disabled={busy} className="gap-2 rounded-xl">
+            <Save className="h-4 w-4" />{" "}
+            {busy
+              ? "Saving…"
+              : editingId
+                ? "Update assessment"
+                : "Save assessment"}
+          </Button>
+        </div>
+      </form>
+
+      <AssessmentHistory
+        records={records.assessments}
+        editingId={editingId}
+        onEdit={startEdit}
+        onCancel={cancelEdit}
+      />
+    </div>
+  );
+}

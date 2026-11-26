@@ -1,0 +1,591 @@
+import {
+  boolean,
+  doublePrecision,
+  integer,
+  jsonb,
+  pgTable,
+  serial,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
+
+export const users = pgTable("users", {
+  id: serial("id").primaryKey(),
+  email: text("email").notNull().unique(),
+  hashedPassword: text("hashed_password"),
+  fullName: text("full_name"),
+  googleId: text("google_id").unique(),
+  avatarUrl: text("avatar_url"),
+  /** Platform access: "user" | "admin" (separate from workspace role_selected). */
+  role: text("role").notNull().default("user"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const passwordResetTokens = pgTable("password_reset_tokens", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const foods = pgTable("foods", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  englishName: text("english_name"),
+  foodCode: text("food_code"),
+  localNames: text("local_names"),
+  regionalNames: text("regional_names"),
+  foodGroup: text("food_group").default("other"),
+  preparationState: text("preparation_state").default("not_stated"),
+  description: text("description"),
+  ediblePortionPercent: doublePrecision("edible_portion_percent"),
+  densityGPerMl: doublePrecision("density_g_per_ml"),
+  householdMeasure: text("household_measure"),
+  servingSizeG: doublePrecision("serving_size_g"),
+  provenance: text("provenance").default("local_extension"),
+  dataQuality: text("data_quality").default("user_entered"),
+  datasetEdition: text("dataset_edition"),
+  datasetVersion: text("dataset_version"),
+  source: text("source"),
+  sourceUrl: text("source_url"),
+  reference: text("reference"),
+  year: integer("year"),
+  seasonality: text("seasonality"),
+  notes: text("notes"),
+  imageUrl: text("image_url"),
+  imageCredit: text("image_credit"),
+  verified: boolean("verified").notNull().default(false),
+  verifiedBy: text("verified_by"),
+  verifiedAt: timestamp("verified_at", { withTimezone: true }),
+  revision: integer("revision").notNull().default(1),
+  nutrients: jsonb("nutrients").$type<Record<string, number | null>>().default({}),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const foodPortions = pgTable("food_portions", {
+  id: text("id").primaryKey(),
+  foodId: text("food_id")
+    .notNull()
+    .references(() => foods.id, { onDelete: "cascade" }),
+  foodName: text("food_name"),
+  label: text("label").notNull(),
+  measure: text("measure"),
+  unitType: text("unit_type"),
+  grams: doublePrecision("grams").notNull(),
+  source: text("source"),
+  verified: boolean("verified").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const foodRevisions = pgTable("food_revisions", {
+  id: text("id").primaryKey(),
+  foodId: text("food_id")
+    .notNull()
+    .references(() => foods.id, { onDelete: "cascade" }),
+  foodName: text("food_name"),
+  foodCode: text("food_code"),
+  changedByEmail: text("changed_by_email"),
+  changeNote: text("change_note"),
+  previous: jsonb("previous")
+    .$type<Array<{ key?: string; label: string; unit?: string; value: unknown }>>()
+    .default([]),
+  datasetEdition: text("dataset_edition"),
+  datasetVersion: text("dataset_version"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const auditLogs = pgTable("audit_logs", {
+  id: text("id").primaryKey(),
+  actorEmail: text("actor_email"),
+  actorRole: text("actor_role"),
+  action: text("action").notNull(),
+  targetType: text("target_type"),
+  targetLabel: text("target_label"),
+  details: text("details"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const referenceStandards = pgTable("reference_standards", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  appliesTo: text("applies_to"),
+  source: text("source").notNull(),
+  sourceUrl: text("source_url"),
+  notes: text("notes"),
+  values: jsonb("values")
+    .$type<Array<{ key: string; amount: number; unit?: string }>>()
+    .notNull()
+    .default([]),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const dietaryAssessments = pgTable("dietary_assessments", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull(),
+  method: text("method").notNull().default("recall_24h"),
+  recallDate: text("recall_date").notNull(),
+  entries: jsonb("entries").$type<Array<Record<string, unknown>>>().notNull().default([]),
+  frequencyNotes: text("frequency_notes"),
+  referenceStandardId: text("reference_standard_id"),
+  referenceName: text("reference_name"),
+  referenceSource: text("reference_source"),
+  assumptions: text("assumptions"),
+  notes: text("notes"),
+  recordedBy: text("recorded_by"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const userProfiles = pgTable("user_profiles", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  userEmail: text("user_email").notNull(),
+  roleSelected: text("role_selected").notNull().default("professional"),
+  fullName: text("full_name"),
+  phone: text("phone"),
+  clinicName: text("clinic_name"),
+  district: text("district"),
+  professionalTitle: text("professional_title"),
+  licenseNumber: text("license_number"),
+  supervisorName: text("supervisor_name"),
+  consentPrivacy: boolean("consent_privacy").notNull().default(false),
+  consentDate: text("consent_date"),
+  consentVersion: text("consent_version"),
+  onboarded: boolean("onboarded").notNull().default(false),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const patients = pgTable("patients", {
+  id: text("id").primaryKey(),
+  mrn: text("mrn").notNull(),
+  fullName: text("full_name").notNull(),
+  sex: text("sex").default("female"),
+  dob: text("dob"),
+  ageYears: integer("age_years"),
+  phone: text("phone"),
+  guardian: text("guardian"),
+  district: text("district"),
+  clinicName: text("clinic_name"),
+  patientUserEmail: text("patient_user_email"),
+  baselineWeightKg: doublePrecision("baseline_weight_kg"),
+  baselineHeightCm: doublePrecision("baseline_height_cm"),
+  conditions: jsonb("conditions").$type<string[]>().notNull().default([]),
+  notes: text("notes"),
+  status: text("status").notNull().default("active"),
+  consentShared: boolean("consent_shared").notNull().default(false),
+  consentDate: text("consent_date"),
+  dietitianName: text("dietitian_name"),
+  dietitianEmail: text("dietitian_email"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const carePlans = pgTable("care_plans", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull(),
+  patientUserEmail: text("patient_user_email"),
+  title: text("title").notNull(),
+  dietitianName: text("dietitian_name"),
+  condition: text("condition"),
+  energyTargetKcal: doublePrecision("energy_target_kcal"),
+  proteinTargetG: doublePrecision("protein_target_g"),
+  fluidTargetMl: doublePrecision("fluid_target_ml"),
+  mealPlan: text("meal_plan"),
+  instructions: text("instructions"),
+  nextReviewDate: text("next_review_date"),
+  shared: boolean("shared").notNull().default(false),
+  sharedAt: timestamp("shared_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const appointments = pgTable("appointments", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id"),
+  patientUserEmail: text("patient_user_email"),
+  patientName: text("patient_name"),
+  clinicianName: text("clinician_name"),
+  scheduledFor: text("scheduled_for").notNull(),
+  title: text("title").notNull(),
+  mode: text("mode").default("in_clinic"),
+  status: text("status").notNull().default("scheduled"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const appSettings = pgTable("app_settings", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique().default("global"),
+  trialDays: integer("trial_days").notNull().default(7),
+  currency: text("currency").notNull().default("MWK"),
+  airtelNumber: text("airtel_number"),
+  tnmNumber: text("tnm_number"),
+  bankName: text("bank_name"),
+  bankAccount: text("bank_account"),
+  supportWhatsapp: text("support_whatsapp"),
+  supportEmail: text("support_email"),
+  paymentInstructions: text("payment_instructions"),
+  privacyNotice: text("privacy_notice"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const dataRequests = pgTable("data_requests", {
+  id: text("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  type: text("type").notNull(),
+  message: text("message"),
+  status: text("status").notNull().default("open"),
+  handledBy: text("handled_by"),
+  handledAt: timestamp("handled_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const educationalContent = pgTable("educational_content", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  audience: text("audience").notNull().default("patient"),
+  category: text("category"),
+  condition: text("condition"),
+  summary: text("summary"),
+  body: text("body").notNull(),
+  referencesText: text("references"),
+  status: text("status").notNull().default("draft"),
+  reviewedBy: text("reviewed_by"),
+  reviewDate: text("review_date"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const plans = pgTable("plans", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  name: text("name").notNull(),
+  audience: text("audience"),
+  description: text("description"),
+  monthlyPrice: doublePrecision("monthly_price"),
+  annualPrice: doublePrecision("annual_price"),
+  monthlyMonths: integer("monthly_months").default(1),
+  annualMonths: integer("annual_months").default(12),
+  currency: text("currency").default("MWK"),
+  features: jsonb("features").$type<string[]>().notNull().default([]),
+  premiumFeatures: jsonb("premium_features")
+    .$type<string[]>()
+    .notNull()
+    .default([]),
+  active: boolean("active").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const subscriptions = pgTable("subscriptions", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  userEmail: text("user_email").notNull(),
+  planKey: text("plan_key").notNull(),
+  status: text("status").notNull().default("none"),
+  billingCycle: text("billing_cycle"),
+  trialStart: timestamp("trial_start", { withTimezone: true }),
+  trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
+  currentPeriodEnd: timestamp("current_period_end", { withTimezone: true }),
+  activatedBy: text("activated_by"),
+  activatedAt: timestamp("activated_at", { withTimezone: true }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const paymentSubmissions = pgTable("payment_submissions", {
+  id: text("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  userEmail: text("user_email").notNull(),
+  payerName: text("payer_name"),
+  planKey: text("plan_key").notNull(),
+  billingCycle: text("billing_cycle").notNull(),
+  amount: doublePrecision("amount").notNull(),
+  currency: text("currency").notNull().default("MWK"),
+  method: text("method").notNull(),
+  accountNumber: text("account_number"),
+  transactionReference: text("transaction_reference").notNull().unique(),
+  paidOn: text("paid_on"),
+  userNote: text("user_note"),
+  status: text("status").notNull().default("pending"),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  reviewNote: text("review_note"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const assessments = pgTable("assessments", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull(),
+  assessmentDate: text("assessment_date").notNull(),
+  weightKg: doublePrecision("weight_kg"),
+  heightCm: doublePrecision("height_cm"),
+  lengthCm: doublePrecision("length_cm"),
+  bmi: doublePrecision("bmi"),
+  muacCm: doublePrecision("muac_cm"),
+  headCircumferenceCm: doublePrecision("head_circumference_cm"),
+  waistCm: doublePrecision("waist_cm"),
+  hipCm: doublePrecision("hip_cm"),
+  tricepsSkinfoldMm: doublePrecision("triceps_skinfold_mm"),
+  subscapularSkinfoldMm: doublePrecision("subscapular_skinfold_mm"),
+  usualWeightKg: doublePrecision("usual_weight_kg"),
+  previousWeightKg: doublePrecision("previous_weight_kg"),
+  percentWeightChange: doublePrecision("percent_weight_change"),
+  weightHistory: text("weight_history"),
+  clinicalFindings: text("clinical_findings"),
+  medications: text("medications"),
+  labs: jsonb("labs")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  appetite: text("appetite").default("good"),
+  allergies: text("allergies"),
+  preferences: text("preferences"),
+  foodAvailability: text("food_availability"),
+  dietaryRecall: text("dietary_recall"),
+  foodFrequency: text("food_frequency"),
+  supplements: text("supplements"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const nutritionDiagnoses = pgTable("nutrition_diagnoses", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull(),
+  assessmentId: text("assessment_id"),
+  domain: text("domain").default("intake"),
+  problem: text("problem"),
+  etiology: text("etiology"),
+  signs: text("signs"),
+  statement: text("statement"),
+  status: text("status").notNull().default("active"),
+  diagnosedOn: text("diagnosed_on"),
+  resolvedOn: text("resolved_on"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const interventions = pgTable("interventions", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull(),
+  diagnosisId: text("diagnosis_id"),
+  interventionDate: text("intervention_date").notNull(),
+  goals: text("goals"),
+  energyKcal: doublePrecision("energy_kcal"),
+  proteinG: doublePrecision("protein_g"),
+  carbG: doublePrecision("carb_g"),
+  fatG: doublePrecision("fat_g"),
+  fluidMl: doublePrecision("fluid_ml"),
+  calculationNotes: text("calculation_notes"),
+  counsellingNotes: text("counselling_notes"),
+  mealPlan: text("meal_plan"),
+  exchanges: text("exchanges"),
+  educationTopics: text("education_topics"),
+  followUpPlan: text("follow_up_plan"),
+  reviewDate: text("review_date"),
+  status: text("status").notNull().default("active"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const monitoringRecords = pgTable("monitoring_records", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull(),
+  observationDate: text("observation_date").notNull(),
+  weightKg: doublePrecision("weight_kg"),
+  heightCm: doublePrecision("height_cm"),
+  bmi: doublePrecision("bmi"),
+  muacCm: doublePrecision("muac_cm"),
+  energyIntakeKcal: doublePrecision("energy_intake_kcal"),
+  proteinIntakeG: doublePrecision("protein_intake_g"),
+  energyAdequacyPercent: doublePrecision("energy_adequacy_percent"),
+  proteinAdequacyPercent: doublePrecision("protein_adequacy_percent"),
+  clinicalNote: text("clinical_note"),
+  adverseEvents: text("adverse_events"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const evaluations = pgTable("evaluations", {
+  id: text("id").primaryKey(),
+  patientId: text("patient_id").notNull(),
+  interventionId: text("intervention_id"),
+  evaluationDate: text("evaluation_date").notNull(),
+  outcome: text("outcome"),
+  summary: text("summary"),
+  barriers: text("barriers"),
+  nextSteps: text("next_steps"),
+  nextReviewDate: text("next_review_date"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const recipes = pgTable("recipes", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  purpose: text("purpose").default("general"),
+  servings: doublePrecision("servings").default(1),
+  cookingYieldPercent: doublePrecision("cooking_yield_percent"),
+  finalWeightG: doublePrecision("final_weight_g"),
+  retentionNote: text("retention_note"),
+  notes: text("notes"),
+  ingredients: jsonb("ingredients")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const mealPlans = pgTable("meal_plans", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  patientId: text("patient_id"),
+  patientName: text("patient_name"),
+  purpose: text("purpose").default("general"),
+  targetEnergyKcal: doublePrecision("target_energy_kcal"),
+  targetProteinG: doublePrecision("target_protein_g"),
+  status: text("status").notNull().default("draft"),
+  notes: text("notes"),
+  meals: jsonb("meals")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const foodLogs = pgTable("food_logs", {
+  id: text("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  logDate: text("log_date").notNull(),
+  meal: text("meal").default("snack"),
+  foodName: text("food_name").notNull(),
+  amountG: doublePrecision("amount_g"),
+  energyKcal: doublePrecision("energy_kcal"),
+  proteinG: doublePrecision("protein_g"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const hydrationLogs = pgTable("hydration_logs", {
+  id: text("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  logDate: text("log_date").notNull(),
+  volumeMl: doublePrecision("volume_ml").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const weightLogs = pgTable("weight_logs", {
+  id: text("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  logDate: text("log_date").notNull(),
+  weightKg: doublePrecision("weight_kg").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const studentCases = pgTable("student_cases", {
+  id: text("id").primaryKey(),
+  title: text("title").notNull(),
+  difficulty: text("difficulty").default("intermediate"),
+  condition: text("condition"),
+  ageYears: integer("age_years"),
+  sex: text("sex"),
+  district: text("district"),
+  history: text("history"),
+  anthropometry: text("anthropometry"),
+  labs: text("labs"),
+  dietary: text("dietary"),
+  tasks: jsonb("tasks").$type<string[]>().notNull().default([]),
+  modelPes: text("model_pes"),
+  discussion: text("discussion"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const quizQuestions = pgTable("quiz_questions", {
+  id: text("id").primaryKey(),
+  question: text("question").notNull(),
+  options: jsonb("options").$type<string[]>().notNull().default([]),
+  correctIndex: integer("correct_index").notNull().default(0),
+  explanation: text("explanation"),
+  category: text("category").default("mixed"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const quizAttempts = pgTable("quiz_attempts", {
+  id: text("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  score: integer("score").notNull().default(0),
+  total: integer("total").notNull().default(0),
+  category: text("category").default("mixed"),
+  answers: jsonb("answers")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const practiceSubmissions = pgTable("practice_submissions", {
+  id: text("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  caseId: text("case_id"),
+  caseTitle: text("case_title"),
+  section: text("section").notNull().default("pes"),
+  content: text("content").notNull(),
+  status: text("status").notNull().default("submitted"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;
+export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
+export type NewPasswordResetToken = typeof passwordResetTokens.$inferInsert;
+export type Food = typeof foods.$inferSelect;
+export type FoodPortion = typeof foodPortions.$inferSelect;
+export type FoodRevision = typeof foodRevisions.$inferSelect;
+export type AuditLog = typeof auditLogs.$inferSelect;
+export type ReferenceStandard = typeof referenceStandards.$inferSelect;
+export type DietaryAssessment = typeof dietaryAssessments.$inferSelect;
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type AppSettings = typeof appSettings.$inferSelect;
+export type DataRequestRow = typeof dataRequests.$inferSelect;
+export type EducationalContentRow = typeof educationalContent.$inferSelect;
+export type Plan = typeof plans.$inferSelect;
+export type Subscription = typeof subscriptions.$inferSelect;
+export type PaymentSubmission = typeof paymentSubmissions.$inferSelect;
+export type AssessmentRow = typeof assessments.$inferSelect;
+export type NutritionDiagnosisRow = typeof nutritionDiagnoses.$inferSelect;
+export type InterventionRow = typeof interventions.$inferSelect;
+export type MonitoringRecordRow = typeof monitoringRecords.$inferSelect;
+export type EvaluationRow = typeof evaluations.$inferSelect;
+export type PatientRow = typeof patients.$inferSelect;
+export type CarePlanRow = typeof carePlans.$inferSelect;
+export type AppointmentRow = typeof appointments.$inferSelect;
+export type RecipeRow = typeof recipes.$inferSelect;
+export type MealPlanRow = typeof mealPlans.$inferSelect;
+export type FoodLogRow = typeof foodLogs.$inferSelect;
+export type HydrationLogRow = typeof hydrationLogs.$inferSelect;
+export type WeightLogRow = typeof weightLogs.$inferSelect;
+export type StudentCaseRow = typeof studentCases.$inferSelect;
+export type QuizQuestionRow = typeof quizQuestions.$inferSelect;
+export type QuizAttemptRow = typeof quizAttempts.$inferSelect;
+export type PracticeSubmissionRow = typeof practiceSubmissions.$inferSelect;

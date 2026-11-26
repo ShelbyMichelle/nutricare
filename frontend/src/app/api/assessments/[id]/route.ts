@@ -1,0 +1,137 @@
+import { eq } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { serializeAssessment } from "@/lib/adime-serialize";
+import { jsonError } from "@/lib/api-error";
+import { db } from "@/lib/db";
+import { assessments } from "@/lib/schema";
+
+const UpdateSchema = z.object({
+  patient_id: z.string().min(1).optional(),
+  assessment_date: z.string().min(1).optional(),
+  weight_kg: z.number().nullable().optional(),
+  height_cm: z.number().nullable().optional(),
+  length_cm: z.number().nullable().optional(),
+  bmi: z.number().nullable().optional(),
+  muac_cm: z.number().nullable().optional(),
+  head_circumference_cm: z.number().nullable().optional(),
+  waist_cm: z.number().nullable().optional(),
+  hip_cm: z.number().nullable().optional(),
+  triceps_skinfold_mm: z.number().nullable().optional(),
+  subscapular_skinfold_mm: z.number().nullable().optional(),
+  usual_weight_kg: z.number().nullable().optional(),
+  previous_weight_kg: z.number().nullable().optional(),
+  percent_weight_change: z.number().nullable().optional(),
+  weight_history: z.string().nullable().optional(),
+  clinical_findings: z.string().nullable().optional(),
+  medications: z.string().nullable().optional(),
+  labs: z.array(z.record(z.string(), z.unknown())).optional(),
+  appetite: z.string().nullable().optional(),
+  allergies: z.string().nullable().optional(),
+  preferences: z.string().nullable().optional(),
+  food_availability: z.string().nullable().optional(),
+  dietary_recall: z.string().nullable().optional(),
+  food_frequency: z.string().nullable().optional(),
+  supplements: z.string().nullable().optional(),
+  notes: z.string().nullable().optional(),
+});
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function PATCH(request: NextRequest, { params }: Params) {
+  try {
+    const { id } = await params;
+    const payload = UpdateSchema.parse(await request.json());
+    const [row] = await db
+      .update(assessments)
+      .set({
+        ...(payload.patient_id !== undefined
+          ? { patientId: payload.patient_id }
+          : {}),
+        ...(payload.assessment_date !== undefined
+          ? { assessmentDate: payload.assessment_date }
+          : {}),
+        ...(payload.weight_kg !== undefined
+          ? { weightKg: payload.weight_kg }
+          : {}),
+        ...(payload.height_cm !== undefined
+          ? { heightCm: payload.height_cm }
+          : {}),
+        ...(payload.length_cm !== undefined
+          ? { lengthCm: payload.length_cm }
+          : {}),
+        ...(payload.bmi !== undefined ? { bmi: payload.bmi } : {}),
+        ...(payload.muac_cm !== undefined ? { muacCm: payload.muac_cm } : {}),
+        ...(payload.head_circumference_cm !== undefined
+          ? { headCircumferenceCm: payload.head_circumference_cm }
+          : {}),
+        ...(payload.waist_cm !== undefined
+          ? { waistCm: payload.waist_cm }
+          : {}),
+        ...(payload.hip_cm !== undefined ? { hipCm: payload.hip_cm } : {}),
+        ...(payload.triceps_skinfold_mm !== undefined
+          ? { tricepsSkinfoldMm: payload.triceps_skinfold_mm }
+          : {}),
+        ...(payload.subscapular_skinfold_mm !== undefined
+          ? { subscapularSkinfoldMm: payload.subscapular_skinfold_mm }
+          : {}),
+        ...(payload.usual_weight_kg !== undefined
+          ? { usualWeightKg: payload.usual_weight_kg }
+          : {}),
+        ...(payload.previous_weight_kg !== undefined
+          ? { previousWeightKg: payload.previous_weight_kg }
+          : {}),
+        ...(payload.percent_weight_change !== undefined
+          ? { percentWeightChange: payload.percent_weight_change }
+          : {}),
+        ...(payload.weight_history !== undefined
+          ? { weightHistory: payload.weight_history }
+          : {}),
+        ...(payload.clinical_findings !== undefined
+          ? { clinicalFindings: payload.clinical_findings }
+          : {}),
+        ...(payload.medications !== undefined
+          ? { medications: payload.medications }
+          : {}),
+        ...(payload.labs !== undefined ? { labs: payload.labs } : {}),
+        ...(payload.appetite !== undefined
+          ? { appetite: payload.appetite }
+          : {}),
+        ...(payload.allergies !== undefined
+          ? { allergies: payload.allergies }
+          : {}),
+        ...(payload.preferences !== undefined
+          ? { preferences: payload.preferences }
+          : {}),
+        ...(payload.food_availability !== undefined
+          ? { foodAvailability: payload.food_availability }
+          : {}),
+        ...(payload.dietary_recall !== undefined
+          ? { dietaryRecall: payload.dietary_recall }
+          : {}),
+        ...(payload.food_frequency !== undefined
+          ? { foodFrequency: payload.food_frequency }
+          : {}),
+        ...(payload.supplements !== undefined
+          ? { supplements: payload.supplements }
+          : {}),
+        ...(payload.notes !== undefined ? { notes: payload.notes } : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(assessments.id, id))
+      .returning();
+
+    if (!row) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
+    return NextResponse.json(serializeAssessment(row));
+  } catch (error) {
+    return jsonError(error);
+  }
+}
+
+export async function DELETE(_request: NextRequest, { params }: Params) {
+  const { id } = await params;
+  await db.delete(assessments).where(eq(assessments.id, id));
+  return new NextResponse(null, { status: 204 });
+}

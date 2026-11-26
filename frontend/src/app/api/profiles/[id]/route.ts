@@ -1,0 +1,89 @@
+import { eq } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { db } from "@/lib/db";
+import { serializeProfile } from "@/lib/patient-serialize";
+import { userProfiles } from "@/lib/schema";
+
+const UpdateSchema = z.object({
+  role_selected: z.string().optional(),
+  full_name: z.string().nullable().optional(),
+  phone: z.string().nullable().optional(),
+  clinic_name: z.string().nullable().optional(),
+  district: z.string().nullable().optional(),
+  professional_title: z.string().nullable().optional(),
+  license_number: z.string().nullable().optional(),
+  supervisor_name: z.string().nullable().optional(),
+  consent_privacy: z.boolean().optional(),
+  consent_date: z.string().nullable().optional(),
+  consent_version: z.string().nullable().optional(),
+  onboarded: z.boolean().optional(),
+  user_email: z.string().optional(),
+  user_id: z.union([z.number(), z.string()]).optional(),
+});
+
+type Params = { params: Promise<{ id: string }> };
+
+export async function PATCH(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+
+    const { id } = await params;
+    const payload = UpdateSchema.parse(await request.json());
+
+    const [row] = await db
+      .update(userProfiles)
+      .set({
+        ...(payload.role_selected !== undefined
+          ? { roleSelected: payload.role_selected }
+          : {}),
+        ...(payload.full_name !== undefined
+          ? { fullName: payload.full_name }
+          : {}),
+        ...(payload.phone !== undefined ? { phone: payload.phone } : {}),
+        ...(payload.clinic_name !== undefined
+          ? { clinicName: payload.clinic_name }
+          : {}),
+        ...(payload.district !== undefined
+          ? { district: payload.district }
+          : {}),
+        ...(payload.professional_title !== undefined
+          ? { professionalTitle: payload.professional_title }
+          : {}),
+        ...(payload.license_number !== undefined
+          ? { licenseNumber: payload.license_number }
+          : {}),
+        ...(payload.supervisor_name !== undefined
+          ? { supervisorName: payload.supervisor_name }
+          : {}),
+        ...(payload.consent_privacy !== undefined
+          ? { consentPrivacy: payload.consent_privacy }
+          : {}),
+        ...(payload.consent_date !== undefined
+          ? { consentDate: payload.consent_date }
+          : {}),
+        ...(payload.consent_version !== undefined
+          ? { consentVersion: payload.consent_version }
+          : {}),
+        ...(payload.onboarded !== undefined
+          ? { onboarded: payload.onboarded }
+          : {}),
+        ...(payload.user_email !== undefined
+          ? { userEmail: payload.user_email }
+          : {}),
+        updatedAt: new Date(),
+      })
+      .where(eq(userProfiles.id, id))
+      .returning();
+
+    if (!row) {
+      return NextResponse.json({ detail: "Profile not found" }, { status: 404 });
+    }
+    return NextResponse.json(serializeProfile(row));
+  } catch (error) {
+    return jsonError(error);
+  }
+}

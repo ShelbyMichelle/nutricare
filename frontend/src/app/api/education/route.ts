@@ -1,0 +1,72 @@
+import { desc } from "drizzle-orm";
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { jsonError } from "@/lib/api-error";
+import { db } from "@/lib/db";
+import { educationalContent } from "@/lib/schema";
+
+const CreateSchema = z.object({
+  title: z.string().min(1),
+  audience: z.string().optional(),
+  category: z.string().optional().nullable(),
+  condition: z.string().optional().nullable(),
+  summary: z.string().optional().nullable(),
+  body: z.string().min(1),
+  references: z.string().optional().nullable(),
+  status: z.string().optional(),
+  reviewed_by: z.string().optional().nullable(),
+  review_date: z.string().optional().nullable(),
+});
+
+function serialize(row: typeof educationalContent.$inferSelect) {
+  return {
+    id: row.id,
+    title: row.title,
+    audience: row.audience,
+    category: row.category,
+    condition: row.condition,
+    summary: row.summary,
+    body: row.body,
+    references: row.referencesText,
+    status: row.status,
+    reviewed_by: row.reviewedBy,
+    review_date: row.reviewDate,
+    created_date: row.createdAt.toISOString(),
+  };
+}
+
+export async function GET(request: NextRequest) {
+  const limitRaw = request.nextUrl.searchParams.get("limit");
+  const limit = limitRaw ? Math.min(Number(limitRaw) || 100, 500) : 200;
+  const rows = await db
+    .select()
+    .from(educationalContent)
+    .orderBy(desc(educationalContent.createdAt))
+    .limit(limit);
+  return NextResponse.json({ items: rows.map(serialize) });
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const payload = CreateSchema.parse(await request.json());
+    const [row] = await db
+      .insert(educationalContent)
+      .values({
+        id: crypto.randomUUID(),
+        title: payload.title,
+        audience: payload.audience ?? "patient",
+        category: payload.category,
+        condition: payload.condition,
+        summary: payload.summary,
+        body: payload.body,
+        referencesText: payload.references,
+        status: payload.status ?? "draft",
+        reviewedBy: payload.reviewed_by,
+        reviewDate: payload.review_date,
+      })
+      .returning();
+    return NextResponse.json(serialize(row), { status: 201 });
+  } catch (error) {
+    return jsonError(error);
+  }
+}
