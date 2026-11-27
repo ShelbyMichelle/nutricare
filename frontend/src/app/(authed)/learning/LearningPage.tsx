@@ -1,15 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertTriangle,
-  Calculator,
   CheckCircle2,
   GraduationCap,
   Target,
-  Trophy,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -26,13 +24,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { asArray } from "@/hooks/usePatientRecords";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
-import { fmtDate } from "@/lib/format";
-import { cn } from "@/lib/utils";
 
 type StudentCase = {
   id: string;
@@ -51,21 +46,6 @@ type StudentCase = {
   discussion?: string | null;
 };
 
-type QuizQuestion = {
-  id: string;
-  question?: string;
-  options?: string[];
-  correct_index?: number;
-  explanation?: string | null;
-};
-
-type QuizAttempt = {
-  id: string;
-  total?: number;
-  score?: number;
-  created_date?: string | null;
-};
-
 type PracticeSubmission = {
   id: string;
   status?: string;
@@ -77,11 +57,6 @@ export default function LearningPage() {
   const [caseOpen, setCaseOpen] = useState<StudentCase | null>(null);
   const [pesDraft, setPesDraft] = useState("");
   const [showModel, setShowModel] = useState(false);
-  const [answers, setAnswers] = useState<Record<number, number>>({});
-  const [quizResult, setQuizResult] = useState<{
-    score: number;
-    total: number;
-  } | null>(null);
 
   const casesQuery = useQuery({
     queryKey: ["student-cases"],
@@ -89,19 +64,6 @@ export default function LearningPage() {
       asArray(
         await api.entities.StudentCase.list("-created_date"),
       ) as StudentCase[],
-  });
-  const questionsQuery = useQuery({
-    queryKey: ["quiz-questions"],
-    queryFn: async () =>
-      asArray(await api.entities.QuizQuestion.list()) as QuizQuestion[],
-  });
-  const attemptsQuery = useQuery({
-    queryKey: ["quiz-attempts", user?.email],
-    enabled: !!user?.email,
-    queryFn: async () =>
-      asArray(
-        await api.entities.QuizAttempt.filter({ user_email: user!.email }),
-      ) as QuizAttempt[],
   });
   const submissionsQuery = useQuery({
     queryKey: ["practice", user?.email],
@@ -114,17 +76,7 @@ export default function LearningPage() {
       ) as PracticeSubmission[],
   });
 
-  const questions = useMemo(
-    () => (questionsQuery.data ?? []).slice(0, 5),
-    [questionsQuery.data],
-  );
-  const attempts = attemptsQuery.data ?? [];
   const submissions = submissionsQuery.data ?? [];
-  const totalAnswered = attempts.reduce((s, a) => s + (a.total ?? 0), 0);
-  const totalCorrect = attempts.reduce((s, a) => s + (a.score ?? 0), 0);
-  const accuracy = totalAnswered
-    ? Math.round((totalCorrect / totalAnswered) * 100)
-    : 0;
 
   async function submitPes() {
     if (!pesDraft.trim()) {
@@ -144,27 +96,6 @@ export default function LearningPage() {
     toast.success("Saved for supervisor review");
     setPesDraft("");
     setShowModel(true);
-  }
-
-  async function submitQuiz() {
-    if (!user?.email) return;
-    const answersList = questions.map((q, i) => ({
-      question: q.question,
-      chosen: answers[i] ?? null,
-      correct: q.correct_index,
-    }));
-    const score = answersList.filter((a) => a.chosen === a.correct).length;
-    await api.entities.QuizAttempt.create({
-      user_email: user.email,
-      score,
-      total: questions.length,
-      category: "mixed",
-      answers: answersList,
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ["quiz-attempts", user.email],
-    });
-    setQuizResult({ score, total: questions.length });
   }
 
   return (
@@ -191,27 +122,7 @@ export default function LearningPage() {
         </p>
       </div>
 
-      <section className="grid gap-3 sm:grid-cols-3">
-        <div className="surface p-4">
-          <p className="label-xs">Quiz accuracy</p>
-          <p className="mt-2 font-display text-[24px] font-semibold">
-            {accuracy}%
-          </p>
-          <Progress value={accuracy} className="mt-2 h-1.5" />
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            {totalCorrect} of {totalAnswered} answers correct
-          </p>
-        </div>
-        <div className="surface p-4">
-          <p className="label-xs">Quizzes taken</p>
-          <p className="mt-2 font-display text-[24px] font-semibold">
-            {attempts.length}
-          </p>
-          <p className="mt-1 text-[11px] text-muted-foreground">
-            Most recent{" "}
-            {attempts[0] ? fmtDate(attempts[0].created_date) : "—"}
-          </p>
-        </div>
+      <section className="max-w-xs">
         <div className="surface p-4">
           <p className="label-xs">Practice submitted</p>
           <p className="mt-2 font-display text-[24px] font-semibold">
@@ -276,94 +187,6 @@ export default function LearningPage() {
             </p>
           )}
         </div>
-      </section>
-
-      <section className="surface p-5">
-        <h2 className="flex items-center gap-2 text-[17px] font-semibold">
-          <Calculator className="h-4 w-4 text-primary" /> Practice quiz
-        </h2>
-        {questions.length === 0 ? (
-          <p className="mt-2 text-[12.5px] text-muted-foreground">
-            {questionsQuery.isLoading
-              ? "Loading questions…"
-              : "No questions have been published yet."}
-          </p>
-        ) : (
-          <>
-            <ol className="mt-3 space-y-4">
-              {questions.map((q, i) => (
-                <li key={q.id}>
-                  <p className="text-[13px] font-semibold">
-                    {i + 1}. {q.question}
-                  </p>
-                  <div className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
-                    {(q.options ?? []).map((opt, idx) => {
-                      const chosen = answers[i] === idx;
-                      const revealed = quizResult != null;
-                      const isCorrect = idx === q.correct_index;
-                      return (
-                        <button
-                          key={opt}
-                          type="button"
-                          disabled={revealed}
-                          onClick={() =>
-                            setAnswers((a) => ({ ...a, [i]: idx }))
-                          }
-                          className={cn(
-                            "rounded-xl border px-3 py-2 text-left text-[12px] transition",
-                            chosen && !revealed
-                              ? "border-primary bg-accent"
-                              : "border-border hover:bg-muted/60",
-                            revealed &&
-                              isCorrect &&
-                              "border-emerald-300 bg-emerald-50",
-                            revealed &&
-                              chosen &&
-                              !isCorrect &&
-                              "border-rose-300 bg-rose-50",
-                          )}
-                        >
-                          {opt}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {quizResult != null && q.explanation && (
-                    <p className="mt-1.5 text-[11.5px] leading-relaxed text-muted-foreground">
-                      {q.explanation}
-                    </p>
-                  )}
-                </li>
-              ))}
-            </ol>
-            {quizResult ? (
-              <div className="mt-4 flex items-center justify-between rounded-xl bg-accent/60 px-4 py-3">
-                <p className="flex items-center gap-2 text-[13px] font-semibold text-primary">
-                  <Trophy className="h-4 w-4" /> {quizResult.score} /{" "}
-                  {quizResult.total} correct
-                </p>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-lg"
-                  onClick={() => {
-                    setAnswers({});
-                    setQuizResult(null);
-                  }}
-                >
-                  Try again
-                </Button>
-              </div>
-            ) : (
-              <Button
-                className="mt-4 w-full rounded-xl"
-                onClick={() => void submitQuiz()}
-              >
-                Submit answers
-              </Button>
-            )}
-          </>
-        )}
       </section>
 
       <section className="surface p-5">

@@ -2,11 +2,9 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
 import { db } from "@/lib/db";
-import { generateToken } from "@/lib/jwt";
 import { hashPassword } from "@/lib/password";
+import { sendVerificationCode } from "@/lib/email-verification";
 import { users } from "@/lib/schema";
-import { attachSessionCookie } from "@/lib/session-cookie";
-import { toPublicUser } from "@/lib/users";
 import { RegisterSchema } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
@@ -33,24 +31,17 @@ export async function POST(request: NextRequest) {
       .values({
         email,
         hashedPassword: await hashPassword(payload.password),
+        emailVerified: false,
       })
       .returning();
-
-    const accessToken = await generateToken({
-      userId: user.id,
-      email: user.email,
-    });
-
-    const response = NextResponse.json(
-      {
-        access_token: accessToken,
-        token_type: "bearer",
-        user: toPublicUser(user),
-      },
-      { status: 201 },
-    );
-
-    return attachSessionCookie(response, accessToken);
+    const delivery = await sendVerificationCode(user.id, user.email);
+    return NextResponse.json({
+      verification_required: true,
+      email_sent: delivery.sent,
+      detail: delivery.sent
+        ? "Enter the verification code sent to your email."
+        : "Your account was created, but the email could not be sent. Try resending the code.",
+    }, { status: 201 });
   } catch (error) {
     return jsonError(error);
   }

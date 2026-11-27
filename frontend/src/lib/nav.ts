@@ -40,7 +40,7 @@ export const ROLE_META: Record<
   student: {
     label: "Nutrition & Dietetics Student",
     short: "Student",
-    blurb: "Formula tutorials, simulated cases, practice ADIME and quizzes.",
+    blurb: "Formula tutorials, simulated cases, and practice ADIME.",
   },
   patient: {
     label: "Patient",

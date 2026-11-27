@@ -2,6 +2,7 @@ import {
   boolean,
   doublePrecision,
   integer,
+  index,
   jsonb,
   pgTable,
   serial,
@@ -16,10 +17,21 @@ export const users = pgTable("users", {
   fullName: text("full_name"),
   googleId: text("google_id").unique(),
   avatarUrl: text("avatar_url"),
+  emailVerified: boolean("email_verified").notNull().default(true),
   /** Platform access: "user" | "admin" (separate from workspace role_selected). */
   role: text("role").notNull().default("user"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
+
+export const emailVerificationCodes = pgTable("email_verification_codes", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  codeHash: text("code_hash").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  attempts: integer("attempts").notNull().default(0),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [index("email_verification_codes_user_id_idx").on(table.userId)]);
 
 export const passwordResetTokens = pgTable("password_reset_tokens", {
   id: serial("id").primaryKey(),
@@ -585,29 +597,6 @@ export const studentCases = pgTable("student_cases", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-export const quizQuestions = pgTable("quiz_questions", {
-  id: text("id").primaryKey(),
-  question: text("question").notNull(),
-  options: jsonb("options").$type<string[]>().notNull().default([]),
-  correctIndex: integer("correct_index").notNull().default(0),
-  explanation: text("explanation"),
-  category: text("category").default("mixed"),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-});
-
-export const quizAttempts = pgTable("quiz_attempts", {
-  id: text("id").primaryKey(),
-  userEmail: text("user_email").notNull(),
-  score: integer("score").notNull().default(0),
-  total: integer("total").notNull().default(0),
-  category: text("category").default("mixed"),
-  answers: jsonb("answers")
-    .$type<Array<Record<string, unknown>>>()
-    .notNull()
-    .default([]),
-  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-});
-
 export const practiceSubmissions = pgTable("practice_submissions", {
   id: text("id").primaryKey(),
   userEmail: text("user_email").notNull(),
@@ -622,6 +611,7 @@ export const practiceSubmissions = pgTable("practice_submissions", {
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type EmailVerificationCode = typeof emailVerificationCodes.$inferSelect;
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 export type NewPasswordResetToken = typeof passwordResetTokens.$inferInsert;
 export type MfaFactor = typeof mfaFactors.$inferSelect;
@@ -655,6 +645,4 @@ export type FoodLogRow = typeof foodLogs.$inferSelect;
 export type HydrationLogRow = typeof hydrationLogs.$inferSelect;
 export type WeightLogRow = typeof weightLogs.$inferSelect;
 export type StudentCaseRow = typeof studentCases.$inferSelect;
-export type QuizQuestionRow = typeof quizQuestions.$inferSelect;
-export type QuizAttemptRow = typeof quizAttempts.$inferSelect;
 export type PracticeSubmissionRow = typeof practiceSubmissions.$inferSelect;

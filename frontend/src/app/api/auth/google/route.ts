@@ -44,6 +44,7 @@ export async function POST(request: NextRequest) {
       const [updated] = await db
         .update(users)
         .set({
+          emailVerified: true,
           googleId: user.googleId ?? googleSub,
           fullName: user.fullName || profile.name || null,
           avatarUrl: user.avatarUrl || profile.picture || null,

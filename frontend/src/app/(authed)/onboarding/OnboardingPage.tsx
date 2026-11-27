@@ -30,7 +30,7 @@ const OPTIONS: { key: AppRole; icon: LucideIcon; note: string }[] = [
   {
     key: "student",
     icon: GraduationCap,
-    note: "Formula tutorials, simulated cases, quizzes",
+    note: "Formula tutorials and simulated cases",
   },
   {
     key: "patient",

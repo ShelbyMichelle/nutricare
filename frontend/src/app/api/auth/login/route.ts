@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { maybeBeginMfa } from "@/lib/mfa.server";
+import { sendVerificationCode } from "@/lib/email-verification";
 import { comparePassword } from "@/lib/password";
 import { users } from "@/lib/schema";
 import { LoginSchema } from "@/lib/validation";
@@ -31,6 +32,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { detail: "Invalid email or password" },
         { status: 401 },
+      );
+    }
+
+    if (!user.emailVerified) {
+      const delivery = await sendVerificationCode(user.id, user.email);
+      return NextResponse.json(
+        {
+          detail: delivery.sent
+            ? "Verify your email before signing in. A code has been sent."
+            : "Verify your email before signing in. The code could not be sent; try resending shortly.",
+          email_verification_required: true,
+        },
+        { status: 403 },
       );
     }
 

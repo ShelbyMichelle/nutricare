@@ -62,7 +62,7 @@ Approximately **80+ API routes** support areas including:
 - Food composition library (import/admin paths; MAFOODS attribution model)
 - Recipes and meal plans
 - Formulas library (available vs planned formulas)
-- Education / learning / quizzes / student cases / food practice
+- Education / learning / student cases / food practice
 - Portal, payments, subscriptions, onboarding, settings
 - Admin areas (users, plans, payments, food data, content, audit)
 
@@ -89,7 +89,7 @@ Approximately **80+ API routes** support areas including:
 ### 4.3 Clinical / data completeness
 8. **MAFOODS dataset** — not bundled; requires licensed import.
 9. **WHO growth LMS / some formulas** — deliberately marked “planned” (not estimated without official tables).
-10. **Seed/demo content** — limited or absent for foods, quizzes, education cases.
+10. **Seed/demo content** — limited or absent for foods and education cases.
 11. **Offline sync** — explicitly unimplemented.
 12. **Account export** — partially stubbed for some data types.
 13. **AI features** — helpers exist; need API keys and product wiring.

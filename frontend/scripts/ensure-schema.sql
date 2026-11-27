@@ -605,28 +605,6 @@ CREATE TABLE IF NOT EXISTS student_cases (
 
 CREATE INDEX IF NOT EXISTS student_cases_created_at_idx ON student_cases (created_at);
 
-CREATE TABLE IF NOT EXISTS quiz_questions (
-  id TEXT PRIMARY KEY,
-  question TEXT NOT NULL,
-  options JSONB NOT NULL DEFAULT '[]'::jsonb,
-  correct_index INTEGER NOT NULL DEFAULT 0,
-  explanation TEXT,
-  category TEXT DEFAULT 'mixed',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE TABLE IF NOT EXISTS quiz_attempts (
-  id TEXT PRIMARY KEY,
-  user_email TEXT NOT NULL,
-  score INTEGER NOT NULL DEFAULT 0,
-  total INTEGER NOT NULL DEFAULT 0,
-  category TEXT DEFAULT 'mixed',
-  answers JSONB NOT NULL DEFAULT '[]'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS quiz_attempts_user_email_idx ON quiz_attempts (user_email);
-
 CREATE TABLE IF NOT EXISTS practice_submissions (
   id TEXT PRIMARY KEY,
   user_email TEXT NOT NULL,
@@ -698,3 +676,17 @@ CREATE TABLE IF NOT EXISTS mfa_trusted_devices (
 CREATE UNIQUE INDEX IF NOT EXISTS mfa_trusted_devices_token_hash_unique
   ON mfa_trusted_devices (token_hash);
 CREATE INDEX IF NOT EXISTS mfa_trusted_devices_user_id_idx ON mfa_trusted_devices (user_id);
+ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT TRUE;
+
+CREATE TABLE IF NOT EXISTS email_verification_codes (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  attempts INTEGER NOT NULL DEFAULT 0,
+  consumed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS email_verification_codes_user_id_idx
+  ON email_verification_codes (user_id);
+

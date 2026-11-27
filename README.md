@@ -97,14 +97,18 @@ npm run db:migrate
 | `NEXT_PUBLIC_API_URL` | Usually `/api` | Browser API base path |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_ID` | Optional | Google sign-in |
 | `APP_ORIGIN` / `NEXT_PUBLIC_APP_ORIGIN` | Recommended in prod | Used for password-reset links |
+| `RESEND_API_KEY` | Yes for production signup | Resend API key used to deliver email verification codes |
+| `EMAIL_FROM` | Yes for production signup | Sender address verified in Resend, e.g. `NutriCare <accounts@example.com>` |
 | `OPENAI_API_KEY` / `AI_GATEWAY_API_KEY` | Optional | AI features |
 
 ## Auth endpoints
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| POST | `/api/auth/register` | Email/password signup (creates session immediately) |
+| POST | `/api/auth/register` | Email/password signup (sends a verification code; no session yet) |
 | POST | `/api/auth/login` | Email/password login |
+| POST | `/api/auth/verify-email` | Verify signup code and create a session |
+| POST | `/api/auth/resend-verification` | Resend an email verification code |
 | POST | `/api/auth/google` | Google access-token sign-in |
 | GET | `/api/auth/me` | Current session |
 | POST | `/api/auth/logout` | Clear session cookie |

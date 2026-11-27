@@ -56,11 +56,19 @@ export async function register(input: {
   email: string;
   password: string;
   confirm_password: string;
-}): Promise<AuthResponse> {
+}): Promise<{ verification_required: true; email_sent: boolean; detail: string }> {
   return request("/auth/register", {
     method: "POST",
     body: JSON.stringify(input),
   });
+}
+
+export async function verifyEmail(input: { email: string; code: string }): Promise<AuthResponse> {
+  return request("/auth/verify-email", { method: "POST", body: JSON.stringify(input) });
+}
+
+export async function resendVerification(email: string): Promise<{ detail: string }> {
+  return request("/auth/resend-verification", { method: "POST", body: JSON.stringify({ email }) });
 }
 
 export async function login(input: {

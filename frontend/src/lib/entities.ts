@@ -170,12 +170,6 @@ export const api = {
     StudentCase: entityApi<Record<string, unknown> & { id: string }>(
       "/api/student-cases",
     ),
-    QuizQuestion: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/quiz-questions",
-    ),
-    QuizAttempt: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/quiz-attempts",
-    ),
     PracticeSubmission: entityApi<Record<string, unknown> & { id: string }>(
       "/api/practice-submissions",
     ),
