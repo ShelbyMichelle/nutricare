@@ -1,9 +1,11 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
-import { dietaryAssessments } from "@/lib/schema";
+import { canAccessPatient, isAdminUser } from "@/lib/patient-access";
+import { dietaryAssessments, patients } from "@/lib/schema";
 
 const CreateSchema = z.object({
   patient_id: z.string().min(1),
@@ -39,30 +41,48 @@ function serialize(row: typeof dietaryAssessments.$inferSelect) {
 }
 
 export async function GET(request: NextRequest) {
-  const patientId = request.nextUrl.searchParams.get("patient_id");
-  const sort = request.nextUrl.searchParams.get("sort") ?? "-recall_date";
-
-  const rows = patientId
-    ? await db
-        .select()
-        .from(dietaryAssessments)
-        .where(eq(dietaryAssessments.patientId, patientId))
-        .orderBy(
-          sort.startsWith("-")
-            ? desc(dietaryAssessments.recallDate)
-            : asc(dietaryAssessments.recallDate),
-        )
-    : await db
-        .select()
-        .from(dietaryAssessments)
-        .orderBy(desc(dietaryAssessments.recallDate));
-
-  return NextResponse.json({ items: rows.map(serialize) });
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const patientId = request.nextUrl.searchParams.get("patient_id");
+    const admin = await isAdminUser(auth.userId);
+    if (patientId && !await canAccessPatient(auth.userId, auth.email, patientId)) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
+    const sort = request.nextUrl.searchParams.get("sort") ?? "-recall_date";
+    const order = sort.startsWith("-")
+      ? desc(dietaryAssessments.recallDate)
+      : asc(dietaryAssessments.recallDate);
+    const rows = await db
+      .select()
+      .from(dietaryAssessments)
+      .where(
+        patientId
+          ? eq(dietaryAssessments.patientId, patientId)
+          : admin
+            ? undefined
+            : inArray(
+                dietaryAssessments.patientId,
+                db.select({ id: patients.id }).from(patients).where(
+                  sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`,
+                ),
+              ),
+      )
+      .orderBy(order);
+    return NextResponse.json({ items: rows.map(serialize) });
+  } catch (error) {
+    return jsonError(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    if (!await canAccessPatient(auth.userId, auth.email, payload.patient_id)) {
+      return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
+    }
     const [row] = await db
       .insert(dietaryAssessments)
       .values({

@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
+import { canAccessPatient } from "@/lib/patient-access";
 import { dietaryAssessments } from "@/lib/schema";
 
 const UpdateSchema = z.object({
@@ -43,7 +45,23 @@ type Params = { params: Promise<{ id: string }> };
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
     const { id } = await params;
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const [existing] = await db
+      .select({ patientId: dietaryAssessments.patientId })
+      .from(dietaryAssessments)
+      .where(eq(dietaryAssessments.id, id))
+      .limit(1);
+    if (!existing || !await canAccessPatient(auth.userId, auth.email, existing.patientId)) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
     const payload = UpdateSchema.parse(await request.json());
+    if (
+      payload.patient_id !== undefined &&
+      !await canAccessPatient(auth.userId, auth.email, payload.patient_id)
+    ) {
+      return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
+    }
     const [row] = await db
       .update(dietaryAssessments)
       .set({
@@ -88,8 +106,26 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  await db.delete(dietaryAssessments).where(eq(dietaryAssessments.id, id));
-  return new NextResponse(null, { status: 204 });
+export async function DELETE(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const { id } = await params;
+    const [existing] = await db
+      .select({ patientId: dietaryAssessments.patientId })
+      .from(dietaryAssessments)
+      .where(eq(dietaryAssessments.id, id))
+      .limit(1);
+    if (!existing || !await canAccessPatient(auth.userId, auth.email, existing.patientId)) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
+    const [deleted] = await db
+      .delete(dietaryAssessments)
+      .where(eq(dietaryAssessments.id, id))
+      .returning({ id: dietaryAssessments.id });
+    if (!deleted) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    return jsonError(error);
+  }
 }

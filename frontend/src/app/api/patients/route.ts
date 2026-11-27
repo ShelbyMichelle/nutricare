@@ -1,8 +1,10 @@
-import { asc, desc } from "drizzle-orm";
+import { and, asc, desc, eq, sql, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
+import { isAdminUser } from "@/lib/patient-access";
 import { serializePatient } from "@/lib/patient-serialize";
 import { patients } from "@/lib/schema";
 
@@ -29,26 +31,48 @@ const CreateSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const sort = request.nextUrl.searchParams.get("sort") ?? "-created_at";
-  const dietitianEmail = request.nextUrl.searchParams.get("dietitian_email");
-  const status = request.nextUrl.searchParams.get("status");
-  const order = sort.startsWith("-")
-    ? desc(patients.createdAt)
-    : asc(patients.createdAt);
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
 
-  let rows = await db.select().from(patients).orderBy(order);
-  if (dietitianEmail) {
-    rows = rows.filter((row) => row.dietitianEmail === dietitianEmail);
-  }
-  if (status) {
-    rows = rows.filter((row) => row.status === status);
-  }
+    const admin = await isAdminUser(auth.userId);
+    const sort = request.nextUrl.searchParams.get("sort") ?? "-created_at";
+    const requestedOwner = request.nextUrl.searchParams.get("dietitian_email");
+    const status = request.nextUrl.searchParams.get("status");
+    if (
+      !admin &&
+      requestedOwner &&
+      requestedOwner.toLowerCase() !== auth.email.toLowerCase()
+    ) {
+      return NextResponse.json({ detail: "Forbidden" }, { status: 403 });
+    }
 
-  return NextResponse.json({ items: rows.map(serializePatient) });
+    const filters: SQL[] = [];
+    if (!admin) {
+      filters.push(sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`);
+    } else if (requestedOwner) {
+      filters.push(sql`lower(${patients.dietitianEmail}) = ${requestedOwner.toLowerCase()}`);
+    }
+    if (status) filters.push(eq(patients.status, status));
+
+    const order = sort.startsWith("-")
+      ? desc(patients.createdAt)
+      : asc(patients.createdAt);
+    const rows = await db
+      .select()
+      .from(patients)
+      .where(filters.length ? and(...filters) : undefined)
+      .orderBy(order);
+    return NextResponse.json({ items: rows.map(serializePatient) });
+  } catch (error) {
+    return jsonError(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
     const [row] = await db
       .insert(patients)
@@ -72,7 +96,7 @@ export async function POST(request: NextRequest) {
         consentShared: payload.consent_shared ?? false,
         consentDate: payload.consent_date,
         dietitianName: payload.dietitian_name,
-        dietitianEmail: payload.dietitian_email,
+        dietitianEmail: auth.email,
       })
       .returning();
     return NextResponse.json(serializePatient(row), { status: 201 });

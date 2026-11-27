@@ -1,8 +1,10 @@
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
+import { isAdminUser } from "@/lib/patient-access";
 import { serializePatient } from "@/lib/patient-serialize";
 import { patients } from "@/lib/schema";
 
@@ -25,28 +27,39 @@ const UpdateSchema = z.object({
   consent_shared: z.boolean().optional(),
   consent_date: z.string().nullable().optional(),
   dietitian_name: z.string().nullable().optional(),
-  dietitian_email: z.string().nullable().optional(),
 });
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  const [row] = await db
-    .select()
-    .from(patients)
-    .where(eq(patients.id, id))
-    .limit(1);
-  if (!row) {
-    return NextResponse.json({ detail: "Not found" }, { status: 404 });
+export async function GET(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const { id } = await params;
+    const admin = await isAdminUser(auth.userId);
+    const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
+    const [row] = await db
+      .select()
+      .from(patients)
+      .where(admin ? eq(patients.id, id) : and(eq(patients.id, id), ownership))
+      .limit(1);
+    if (!row) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
+    return NextResponse.json(serializePatient(row));
+  } catch (error) {
+    return jsonError(error);
   }
-  return NextResponse.json(serializePatient(row));
 }
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
     const { id } = await params;
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const admin = await isAdminUser(auth.userId);
     const payload = UpdateSchema.parse(await request.json());
+    const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
     const [row] = await db
       .update(patients)
       .set({
@@ -92,12 +105,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(payload.dietitian_name !== undefined
           ? { dietitianName: payload.dietitian_name }
           : {}),
-        ...(payload.dietitian_email !== undefined
-          ? { dietitianEmail: payload.dietitian_email }
-          : {}),
         updatedAt: new Date(),
       })
-      .where(eq(patients.id, id))
+      .where(admin ? eq(patients.id, id) : and(eq(patients.id, id), ownership))
       .returning();
 
     if (!row) {
@@ -109,8 +119,20 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  await db.delete(patients).where(eq(patients.id, id));
-  return new NextResponse(null, { status: 204 });
+export async function DELETE(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const { id } = await params;
+    const admin = await isAdminUser(auth.userId);
+    const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
+    const [row] = await db
+      .delete(patients)
+      .where(admin ? eq(patients.id, id) : and(eq(patients.id, id), ownership))
+      .returning({ id: patients.id });
+    if (!row) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    return jsonError(error);
+  }
 }
