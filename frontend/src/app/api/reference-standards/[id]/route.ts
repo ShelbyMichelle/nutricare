@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireAdminRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { referenceStandards } from "@/lib/schema";
 
@@ -41,6 +42,8 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
+    const auth = await requireAdminRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const payload = UpdateSchema.parse(await request.json());
     const [row] = await db
@@ -70,8 +73,17 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  await db.delete(referenceStandards).where(eq(referenceStandards.id, id));
-  return new NextResponse(null, { status: 204 });
+export async function DELETE(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireAdminRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const { id } = await params;
+    const [deleted] = await db.delete(referenceStandards)
+      .where(eq(referenceStandards.id, id))
+      .returning({ id: referenceStandards.id });
+    if (!deleted) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    return jsonError(error);
+  }
 }

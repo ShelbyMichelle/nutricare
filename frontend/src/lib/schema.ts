@@ -516,6 +516,7 @@ export const evaluations = pgTable("evaluations", {
 
 export const recipes = pgTable("recipes", {
   id: text("id").primaryKey(),
+  createdByEmail: text("created_by_email"),
   name: text("name").notNull(),
   description: text("description"),
   purpose: text("purpose").default("general"),
@@ -534,6 +535,7 @@ export const recipes = pgTable("recipes", {
 
 export const mealPlans = pgTable("meal_plans", {
   id: text("id").primaryKey(),
+  createdByEmail: text("created_by_email"),
   title: text("title").notNull(),
   patientId: text("patient_id"),
   patientName: text("patient_name"),

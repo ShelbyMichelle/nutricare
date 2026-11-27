@@ -677,6 +677,8 @@ CREATE UNIQUE INDEX IF NOT EXISTS mfa_trusted_devices_token_hash_unique
   ON mfa_trusted_devices (token_hash);
 CREATE INDEX IF NOT EXISTS mfa_trusted_devices_user_id_idx ON mfa_trusted_devices (user_id);
 ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified BOOLEAN NOT NULL DEFAULT TRUE;
+ALTER TABLE recipes ADD COLUMN IF NOT EXISTS created_by_email TEXT;
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS created_by_email TEXT;
 
 CREATE TABLE IF NOT EXISTS email_verification_codes (
   id SERIAL PRIMARY KEY,

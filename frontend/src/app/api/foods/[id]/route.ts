@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import {
   extractNutrients,
@@ -11,7 +12,9 @@ import { foods } from "@/lib/schema";
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_request: NextRequest, { params }: Params) {
+export async function GET(request: NextRequest, { params }: Params) {
+  const auth = await requireUserRoute(request);
+  if (isUnauthorizedResponse(auth)) return auth;
   const { id } = await params;
   const [row] = await db.select().from(foods).where(eq(foods.id, id)).limit(1);
   if (!row) {
@@ -22,6 +25,8 @@ export async function GET(_request: NextRequest, { params }: Params) {
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
+    const auth = await requireAdminRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const payload = (await request.json()) as Record<string, unknown>;
     const hasNutrientKeys = Object.keys(payload).some((key) =>
@@ -61,6 +66,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
+    const auth = await requireAdminRoute(_request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const deleted = await db.delete(foods).where(eq(foods.id, id)).returning();
     if (!deleted.length) {

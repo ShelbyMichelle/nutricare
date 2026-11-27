@@ -2,6 +2,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 
 const MAX_BYTES = 8 * 1024 * 1024;
 const ALLOWED = new Set([
@@ -13,6 +14,8 @@ const ALLOWED = new Set([
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const form = await request.formData();
     const file = form.get("file");
     if (!(file instanceof File)) {

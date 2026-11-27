@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readRequestUser } from "@/lib/request-user";
 import type { TokenPayload } from "@/lib/jwt";
+import { isAdminUser } from "@/lib/patient-access";
 
 /**
  * Next.js stand-ins for Base44/TanStack Start auth middlewares.
@@ -42,6 +43,18 @@ export async function requireUserRoute(
 ): Promise<TokenPayload | NextResponse> {
   const user = await readRequestUser(request);
   if (!user) return unauthorizedJson();
+  return user;
+}
+
+/** Route-handler style: require a signed-in platform administrator. */
+export async function requireAdminRoute(
+  request: NextRequest,
+): Promise<TokenPayload | NextResponse> {
+  const user = await readRequestUser(request);
+  if (!user) return unauthorizedJson();
+  if (!(await isAdminUser(user.userId))) {
+    return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
+  }
   return user;
 }
 

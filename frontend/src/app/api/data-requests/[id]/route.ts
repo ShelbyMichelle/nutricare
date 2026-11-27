@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireAdminRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { dataRequests } from "@/lib/schema";
 
@@ -31,6 +32,8 @@ export async function PATCH(
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const auth = await requireAdminRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await context.params;
     const payload = UpdateSchema.parse(await request.json());
     const [row] = await db

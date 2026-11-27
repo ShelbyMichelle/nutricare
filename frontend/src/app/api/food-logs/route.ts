@@ -1,7 +1,8 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { foodLogs } from "@/lib/schema";
 
@@ -20,7 +21,7 @@ function serialize(row: typeof foodLogs.$inferSelect) {
 }
 
 const CreateSchema = z.object({
-  user_email: z.string().email(),
+  user_email: z.string().email().optional(),
   log_date: z.string().min(1),
   meal: z.string().optional(),
   food_name: z.string().min(1),
@@ -30,31 +31,36 @@ const CreateSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const userEmail = request.nextUrl.searchParams.get("user_email");
-  const sort = request.nextUrl.searchParams.get("sort") ?? "-log_date";
-  const order = sort.startsWith("-")
-    ? desc(foodLogs.logDate)
-    : asc(foodLogs.logDate);
-
-  const rows = userEmail
-    ? await db
-        .select()
-        .from(foodLogs)
-        .where(eq(foodLogs.userEmail, userEmail))
-        .orderBy(order)
-    : await db.select().from(foodLogs).orderBy(order);
-
-  return NextResponse.json({ items: rows.map(serialize) });
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const requestedEmail = request.nextUrl.searchParams.get("user_email");
+    if (requestedEmail && requestedEmail.toLowerCase() !== auth.email.toLowerCase()) {
+      return NextResponse.json({ detail: "Forbidden" }, { status: 403 });
+    }
+    const sort = request.nextUrl.searchParams.get("sort") ?? "-log_date";
+    const order = sort.startsWith("-") ? desc(foodLogs.logDate) : asc(foodLogs.logDate);
+    const rows = await db
+      .select()
+      .from(foodLogs)
+      .where(sql`lower(${foodLogs.userEmail}) = ${auth.email.toLowerCase()}`)
+      .orderBy(order);
+    return NextResponse.json({ items: rows.map(serialize) });
+  } catch (error) {
+    return jsonError(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
     const [row] = await db
       .insert(foodLogs)
       .values({
         id: crypto.randomUUID(),
-        userEmail: payload.user_email,
+        userEmail: auth.email.toLowerCase(),
         logDate: payload.log_date,
         meal: payload.meal,
         foodName: payload.food_name,

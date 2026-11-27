@@ -2,7 +2,9 @@ import { desc } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
+import { isAdminUser } from "@/lib/patient-access";
 import { auditLogs } from "@/lib/schema";
 
 const CreateSchema = z.object({
@@ -27,7 +29,9 @@ function serialize(row: typeof auditLogs.$inferSelect) {
   };
 }
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireAdminRoute(request);
+  if (isUnauthorizedResponse(auth)) return auth;
   const rows = await db
     .select()
     .from(auditLogs)
@@ -38,13 +42,16 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const admin = await isAdminUser(auth.userId);
     const payload = CreateSchema.parse(await request.json());
     const [row] = await db
       .insert(auditLogs)
       .values({
         id: crypto.randomUUID(),
-        actorEmail: payload.actor_email,
-        actorRole: payload.actor_role,
+        actorEmail: auth.email,
+        actorRole: admin ? "admin" : "user",
         action: payload.action,
         targetType: payload.target_type,
         targetLabel: payload.target_label,

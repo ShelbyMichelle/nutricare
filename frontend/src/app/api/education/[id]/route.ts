@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireAdminRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { educationalContent } from "@/lib/schema";
 
@@ -39,6 +40,8 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
+    const auth = await requireAdminRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const payload = UpdateSchema.parse(await request.json());
     const [row] = await db
@@ -82,6 +85,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(_request: NextRequest, { params }: Params) {
   try {
+    const auth = await requireAdminRoute(_request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const deleted = await db
       .delete(educationalContent)

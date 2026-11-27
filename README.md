@@ -99,7 +99,6 @@ npm run db:migrate
 | `APP_ORIGIN` / `NEXT_PUBLIC_APP_ORIGIN` | Recommended in prod | Used for password-reset links |
 | `RESEND_API_KEY` | Yes for production signup | Resend API key used to deliver email verification codes |
 | `EMAIL_FROM` | Yes for production signup | Sender address verified in Resend, e.g. `NutriCare <accounts@example.com>` |
-| `OPENAI_API_KEY` / `AI_GATEWAY_API_KEY` | Optional | AI features |
 
 ## Auth endpoints
 

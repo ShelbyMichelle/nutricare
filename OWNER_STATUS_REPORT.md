@@ -92,12 +92,11 @@ Approximately **80+ API routes** support areas including:
 10. **Seed/demo content** — limited or absent for foods and education cases.
 11. **Offline sync** — explicitly unimplemented.
 12. **Account export** — partially stubbed for some data types.
-13. **AI features** — helpers exist; need API keys and product wiring.
 
 ### 4.4 Engineering quality
-14. No automated test suite of note.
-15. ~~Drizzle migration history folder not established~~ — `frontend/drizzle/` + `db:migrate` / `db:generate` are in place (legacy `db:ensure` still available).
-16. Some frontend lint purity issues remain in older UI components (unrelated to MFA work, which was lint-checked).
+13. No automated test suite of note.
+14. ~~Drizzle migration history folder not established~~ — `frontend/drizzle/` + `db:migrate` / `db:generate` are in place (legacy `db:ensure` still available).
+15. Some frontend lint purity issues remain in older UI components (unrelated to MFA work, which was lint-checked).
 
 ---
 

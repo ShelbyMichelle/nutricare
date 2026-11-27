@@ -2,6 +2,7 @@ import { desc } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { educationalContent } from "@/lib/schema";
 
@@ -36,6 +37,8 @@ function serialize(row: typeof educationalContent.$inferSelect) {
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireUserRoute(request);
+  if (isUnauthorizedResponse(auth)) return auth;
   const limitRaw = request.nextUrl.searchParams.get("limit");
   const limit = limitRaw ? Math.min(Number(limitRaw) || 100, 500) : 200;
   const rows = await db
@@ -48,6 +51,8 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireAdminRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
     const [row] = await db
       .insert(educationalContent)

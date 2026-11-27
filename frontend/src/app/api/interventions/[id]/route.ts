@@ -3,8 +3,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { serializeIntervention } from "@/lib/adime-serialize";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
-import { interventions } from "@/lib/schema";
+import { canAccessPatient } from "@/lib/patient-access";
+import { interventions, nutritionDiagnoses } from "@/lib/schema";
 
 const UpdateSchema = z.object({
   patient_id: z.string().min(1).optional(),
@@ -31,7 +33,40 @@ type Params = { params: Promise<{ id: string }> };
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
     const { id } = await params;
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const [existing] = await db
+      .select({ patientId: interventions.patientId, diagnosisId: interventions.diagnosisId })
+      .from(interventions)
+      .where(eq(interventions.id, id))
+      .limit(1);
+    if (!existing || !await canAccessPatient(auth.userId, auth.email, existing.patientId)) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
     const payload = UpdateSchema.parse(await request.json());
+    const patientId = payload.patient_id ?? existing.patientId;
+    if (
+      payload.patient_id !== undefined &&
+      !await canAccessPatient(auth.userId, auth.email, payload.patient_id)
+    ) {
+      return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
+    }
+    const diagnosisId = payload.diagnosis_id !== undefined
+      ? payload.diagnosis_id
+      : existing.diagnosisId;
+    if (
+      diagnosisId &&
+      (payload.patient_id !== undefined || payload.diagnosis_id !== undefined)
+    ) {
+      const [diagnosis] = await db
+        .select({ patientId: nutritionDiagnoses.patientId })
+        .from(nutritionDiagnoses)
+        .where(eq(nutritionDiagnoses.id, diagnosisId))
+        .limit(1);
+      if (!diagnosis || diagnosis.patientId !== patientId) {
+        return NextResponse.json({ detail: "Diagnosis not found" }, { status: 404 });
+      }
+    }
     const [row] = await db
       .update(interventions)
       .set({
@@ -92,8 +127,26 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  await db.delete(interventions).where(eq(interventions.id, id));
-  return new NextResponse(null, { status: 204 });
+export async function DELETE(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const { id } = await params;
+    const [existing] = await db
+      .select({ patientId: interventions.patientId })
+      .from(interventions)
+      .where(eq(interventions.id, id))
+      .limit(1);
+    if (!existing || !await canAccessPatient(auth.userId, auth.email, existing.patientId)) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
+    const [deleted] = await db
+      .delete(interventions)
+      .where(eq(interventions.id, id))
+      .returning({ id: interventions.id });
+    if (!deleted) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    return jsonError(error);
+  }
 }

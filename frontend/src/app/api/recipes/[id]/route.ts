@@ -1,8 +1,10 @@
-import { eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
+import { isAdminUser } from "@/lib/patient-access";
 import { recipes } from "@/lib/schema";
 
 function serialize(row: typeof recipes.$inferSelect) {
@@ -37,21 +39,31 @@ const UpdateSchema = z.object({
 
 type Params = { params: Promise<{ id: string }> };
 
-export async function GET(_request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  const [row] = await db
-    .select()
-    .from(recipes)
-    .where(eq(recipes.id, id))
-    .limit(1);
-  if (!row) {
-    return NextResponse.json({ detail: "Not found" }, { status: 404 });
+export async function GET(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const admin = await isAdminUser(auth.userId);
+    const { id } = await params;
+    const [row] = await db
+      .select()
+      .from(recipes)
+      .where(admin
+        ? eq(recipes.id, id)
+        : and(eq(recipes.id, id), sql`lower(${recipes.createdByEmail}) = ${auth.email.toLowerCase()}`))
+      .limit(1);
+    if (!row) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return NextResponse.json(serialize(row));
+  } catch (error) {
+    return jsonError(error);
   }
-  return NextResponse.json(serialize(row));
 }
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const admin = await isAdminUser(auth.userId);
     const { id } = await params;
     const payload = UpdateSchema.parse(await request.json());
     const [row] = await db
@@ -80,7 +92,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           : {}),
         updatedAt: new Date(),
       })
-      .where(eq(recipes.id, id))
+      .where(admin
+        ? eq(recipes.id, id)
+        : and(eq(recipes.id, id), sql`lower(${recipes.createdByEmail}) = ${auth.email.toLowerCase()}`))
       .returning();
 
     if (!row) {
@@ -92,8 +106,20 @@ export async function PATCH(request: NextRequest, { params }: Params) {
   }
 }
 
-export async function DELETE(_request: NextRequest, { params }: Params) {
-  const { id } = await params;
-  await db.delete(recipes).where(eq(recipes.id, id));
-  return new NextResponse(null, { status: 204 });
+export async function DELETE(request: NextRequest, { params }: Params) {
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const admin = await isAdminUser(auth.userId);
+    const { id } = await params;
+    const deleted = await db.delete(recipes)
+      .where(admin
+        ? eq(recipes.id, id)
+        : and(eq(recipes.id, id), sql`lower(${recipes.createdByEmail}) = ${auth.email.toLowerCase()}`))
+      .returning({ id: recipes.id });
+    if (!deleted.length) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    return new NextResponse(null, { status: 204 });
+  } catch (error) {
+    return jsonError(error);
+  }
 }

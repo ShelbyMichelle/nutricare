@@ -1,10 +1,12 @@
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
+import { canAccessPatient, isAdminUser } from "@/lib/patient-access";
 import { serializeCarePlan } from "@/lib/patient-serialize";
-import { carePlans } from "@/lib/schema";
+import { carePlans, patients } from "@/lib/schema";
 
 const CreateSchema = z.object({
   patient_id: z.string().min(1),
@@ -23,41 +25,73 @@ const CreateSchema = z.object({
 });
 
 export async function GET(request: NextRequest) {
-  const patientId = request.nextUrl.searchParams.get("patient_id");
-  const patientUserEmail = request.nextUrl.searchParams.get(
-    "patient_user_email",
-  );
-  const sort = request.nextUrl.searchParams.get("sort") ?? "-created_at";
-  const order = sort.startsWith("-")
-    ? desc(carePlans.createdAt)
-    : asc(carePlans.createdAt);
+  try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
+    const admin = await isAdminUser(auth.userId);
+    const patientId = request.nextUrl.searchParams.get("patient_id");
+    const requestedPatientEmail = request.nextUrl.searchParams.get("patient_user_email");
+    const sort = request.nextUrl.searchParams.get("sort") ?? "-created_at";
+    if (
+      !admin && requestedPatientEmail &&
+      requestedPatientEmail.toLowerCase() !== auth.email.toLowerCase()
+    ) {
+      return NextResponse.json({ detail: "Forbidden" }, { status: 403 });
+    }
 
-  const rows = patientId
-    ? await db
-        .select()
-        .from(carePlans)
-        .where(eq(carePlans.patientId, patientId))
-        .orderBy(order)
-    : patientUserEmail
-      ? await db
-          .select()
-          .from(carePlans)
-          .where(eq(carePlans.patientUserEmail, patientUserEmail))
-          .orderBy(order)
-      : await db.select().from(carePlans).orderBy(order);
+    const filters: SQL[] = [];
+    if (patientId) filters.push(eq(carePlans.patientId, patientId));
+    if (requestedPatientEmail) {
+      filters.push(eq(carePlans.patientUserEmail, requestedPatientEmail));
+    }
+    if (!admin) {
+      const clinicianOwnsPatient = inArray(
+        carePlans.patientId,
+        db.select({ id: patients.id }).from(patients).where(
+          sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`,
+        ),
+      );
+      const sharedWithPatient = and(
+        eq(carePlans.patientUserEmail, auth.email),
+        eq(carePlans.shared, true),
+      );
+      filters.push(or(clinicianOwnsPatient, sharedWithPatient)!);
+    }
 
-  return NextResponse.json({ items: rows.map(serializeCarePlan) });
+    const order = sort.startsWith("-")
+      ? desc(carePlans.createdAt)
+      : asc(carePlans.createdAt);
+    const rows = await db
+      .select()
+      .from(carePlans)
+      .where(filters.length ? and(...filters) : undefined)
+      .orderBy(order);
+    return NextResponse.json({ items: rows.map(serializeCarePlan) });
+  } catch (error) {
+    return jsonError(error);
+  }
 }
 
 export async function POST(request: NextRequest) {
   try {
+    const auth = await requireUserRoute(request);
+    if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    if (!await canAccessPatient(auth.userId, auth.email, payload.patient_id)) {
+      return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
+    }
+    const [patient] = await db
+      .select({ patientUserEmail: patients.patientUserEmail })
+      .from(patients)
+      .where(eq(patients.id, payload.patient_id))
+      .limit(1);
+    if (!patient) return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
     const [row] = await db
       .insert(carePlans)
       .values({
         id: crypto.randomUUID(),
         patientId: payload.patient_id,
-        patientUserEmail: payload.patient_user_email,
+        patientUserEmail: patient.patientUserEmail,
         title: payload.title,
         dietitianName: payload.dietitian_name,
         condition: payload.condition,
