@@ -8,6 +8,9 @@
     "build": "npm --prefix frontend run build",
     "start": "npm --prefix frontend run start",
     "lint": "npm --prefix frontend run lint",
+    "db:generate": "npm --prefix frontend run db:generate",
+    "db:migrate": "npm --prefix frontend run db:migrate",
+    "db:baseline": "npm --prefix frontend run db:baseline",
     "db:push": "npm --prefix frontend run db:push",
     "db:ensure": "npm --prefix frontend run db:ensure"
   }

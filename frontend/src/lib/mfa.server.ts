@@ -26,10 +26,10 @@ export const MFA_SESSION_HEADER = "x-mfa-session";
 const CHALLENGE_TTL_MS = 1000 * 60 * 10; // 10 minutes
 const OTP_TTL_MS = 1000 * 60 * 5; // 5 minutes
 const DEVICE_TTL_MS = 1000 * 60 * 60 * 24 * 30; // 30 days
-const SMS_RESEND_SECONDS = 30;
 
 export type MfaPurpose = "sign_in" | "manage" | "enroll";
-export type MfaMethod = "totp" | "sms";
+/** Authenticator app only — SMS MFA is not supported. */
+export type MfaMethod = "totp";
 export type MfaOtpPurpose = "sign_in" | "setup" | "proof";
 
 export class MfaServerError extends Error {
@@ -54,10 +54,6 @@ export function hashToken(raw: string) {
 
 function createRawToken() {
   return randomBytes(32).toString("hex");
-}
-
-function createSmsCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
 }
 
 function safeEqualHex(a: string, b: string) {
@@ -94,22 +90,12 @@ export async function getFactorMethods(userId: number): Promise<MfaMethod[]> {
   const factors = await listEnabledFactors(userId);
   return factors
     .map((f) => f.method)
-    .filter((m): m is MfaMethod => m === "totp" || m === "sms");
+    .filter((m): m is MfaMethod => m === "totp");
 }
 
-export async function getPhoneHint(userId: number) {
-  const [sms] = await db
-    .select()
-    .from(mfaFactors)
-    .where(
-      and(
-        eq(mfaFactors.userId, userId),
-        eq(mfaFactors.method, "sms"),
-        eq(mfaFactors.enabled, true),
-      ),
-    )
-    .limit(1);
-  return sms?.phoneHint ?? null;
+/** @deprecated SMS MFA removed — always null. */
+export async function getPhoneHint(_userId: number) {
+  return null;
 }
 
 export async function createChallenge(
@@ -364,71 +350,14 @@ export async function confirmTotp(
 }
 
 export async function issueSmsCode(
-  challenge: MfaChallenge,
-  purpose: MfaOtpPurpose,
-  phoneOverride?: string | null,
-) {
-  let phone = phoneOverride ?? challenge.pendingPhone ?? null;
-  if (!phone && (purpose === "sign_in" || purpose === "proof")) {
-    const [sms] = await db
-      .select()
-      .from(mfaFactors)
-      .where(
-        and(
-          eq(mfaFactors.userId, challenge.userId),
-          eq(mfaFactors.method, "sms"),
-          eq(mfaFactors.enabled, true),
-        ),
-      )
-      .limit(1);
-    phone = sms?.phoneE164 ?? null;
-  }
-  if (!phone) {
-    throw new MfaServerError("No phone number is available for SMS.");
-  }
-
-  // Invalidate unused codes for this purpose on the challenge.
-  await db
-    .update(mfaOtpCodes)
-    .set({ consumedAt: new Date() })
-    .where(
-      and(
-        eq(mfaOtpCodes.challengeId, challenge.id),
-        eq(mfaOtpCodes.purpose, purpose),
-        isNull(mfaOtpCodes.consumedAt),
-      ),
-    );
-
-  const code = createSmsCode();
-  await db.insert(mfaOtpCodes).values({
-    challengeId: challenge.id,
-    codeHash: hashToken(code),
-    purpose,
-    expiresAt: new Date(Date.now() + OTP_TTL_MS),
-  });
-
-  if (purpose === "setup") {
-    await db
-      .update(mfaChallenges)
-      .set({ pendingPhone: phone })
-      .where(eq(mfaChallenges.id, challenge.id));
-  }
-
-  if (process.env.NODE_ENV !== "production") {
-    console.info(
-      `[mfa-sms] user=${challenge.userId} purpose=${purpose} phone=${phone} code=${code}`,
-    );
-  } else {
-    console.info(
-      `[mfa-sms] user=${challenge.userId} purpose=${purpose} phone=${maskPhone(phone)} (configure SMS delivery to send codes)`,
-    );
-  }
-
-  return {
-    ok: true,
-    retry_after: SMS_RESEND_SECONDS,
-    phone_hint: maskPhone(phone),
-  };
+  _challenge: MfaChallenge,
+  _purpose: MfaOtpPurpose,
+  _phoneOverride?: string | null,
+): Promise<never> {
+  throw new MfaServerError(
+    "SMS multi-factor authentication is not available. Use an authenticator app.",
+    501,
+  );
 }
 
 export async function consumeSmsCode(
@@ -460,29 +389,14 @@ export async function consumeSmsCode(
 }
 
 export async function confirmSms(
-  challenge: MfaChallenge,
-  code: string,
-  rememberDevice: boolean,
-) {
-  await consumeSmsCode(challenge, "setup", code);
-  const phone = challenge.pendingPhone;
-  if (!phone) {
-    throw new MfaServerError("Phone setup has not been started.");
-  }
-
-  await upsertFactor(challenge.userId, "sms", {
-    phoneE164: phone,
-    phoneHint: maskPhone(phone),
-  });
-  await db
-    .update(mfaChallenges)
-    .set({ pendingPhone: null })
-    .where(eq(mfaChallenges.id, challenge.id));
-
-  if (challenge.purpose === "manage" || challenge.managementGranted) {
-    return grantManagement(challenge);
-  }
-  return completeSignInFromChallenge(challenge, rememberDevice);
+  _challenge: MfaChallenge,
+  _code: string,
+  _rememberDevice: boolean,
+): Promise<never> {
+  throw new MfaServerError(
+    "SMS multi-factor authentication is not available. Use an authenticator app.",
+    501,
+  );
 }
 
 export async function verifySignInFactor(
@@ -495,23 +409,26 @@ export async function verifySignInFactor(
     throw new MfaServerError("Complete enrollment before verifying.");
   }
 
-  if (method === "totp") {
-    const [factor] = await db
-      .select()
-      .from(mfaFactors)
-      .where(
-        and(
-          eq(mfaFactors.userId, challenge.userId),
-          eq(mfaFactors.method, "totp"),
-          eq(mfaFactors.enabled, true),
-        ),
-      )
-      .limit(1);
-    if (!factor?.secret || !verifyTotpCode(factor.secret, code)) {
-      throw new MfaServerError("Invalid code");
-    }
-  } else {
-    await consumeSmsCode(challenge, "sign_in", code);
+  if (method !== "totp") {
+    throw new MfaServerError(
+      "SMS multi-factor authentication is not available. Use an authenticator app.",
+      501,
+    );
+  }
+
+  const [factor] = await db
+    .select()
+    .from(mfaFactors)
+    .where(
+      and(
+        eq(mfaFactors.userId, challenge.userId),
+        eq(mfaFactors.method, "totp"),
+        eq(mfaFactors.enabled, true),
+      ),
+    )
+    .limit(1);
+  if (!factor?.secret || !verifyTotpCode(factor.secret, code)) {
+    throw new MfaServerError("Invalid code");
   }
 
   if (challenge.purpose === "manage") {
@@ -565,31 +482,34 @@ export async function getMfaStatus(userId: number) {
 
 export async function removeMethod(
   challenge: MfaChallenge,
-  method: MfaMethod,
+  method: MfaMethod | string,
   code: string,
-  proofMethod: MfaMethod,
+  proofMethod: MfaMethod | string,
 ) {
   if (!challenge.managementGranted && challenge.purpose !== "manage") {
     throw new MfaServerError("Your sign-in expired. Sign in again.", 401);
   }
 
-  if (proofMethod === "totp") {
-    const [factor] = await db
-      .select()
-      .from(mfaFactors)
-      .where(
-        and(
-          eq(mfaFactors.userId, challenge.userId),
-          eq(mfaFactors.method, "totp"),
-          eq(mfaFactors.enabled, true),
-        ),
-      )
-      .limit(1);
-    if (!factor?.secret || !verifyTotpCode(factor.secret, code)) {
-      throw new MfaServerError("Invalid code");
-    }
-  } else {
-    await consumeSmsCode(challenge, "proof", code);
+  if (method !== "totp" || proofMethod !== "totp") {
+    throw new MfaServerError(
+      "SMS multi-factor authentication is not available. Use an authenticator app.",
+      501,
+    );
+  }
+
+  const [factor] = await db
+    .select()
+    .from(mfaFactors)
+    .where(
+      and(
+        eq(mfaFactors.userId, challenge.userId),
+        eq(mfaFactors.method, "totp"),
+        eq(mfaFactors.enabled, true),
+      ),
+    )
+    .limit(1);
+  if (!factor?.secret || !verifyTotpCode(factor.secret, code)) {
+    throw new MfaServerError("Invalid code");
   }
 
   const enabled = await getFactorMethods(challenge.userId);
@@ -613,28 +533,35 @@ export async function removeMethod(
   return { ok: true };
 }
 
-export async function forgetDevices(challenge: MfaChallenge, code: string, proofMethod: MfaMethod) {
+export async function forgetDevices(
+  challenge: MfaChallenge,
+  code: string,
+  proofMethod: MfaMethod | string = "totp",
+) {
   if (!challenge.managementGranted && challenge.purpose !== "manage") {
     throw new MfaServerError("Your sign-in expired. Sign in again.", 401);
   }
 
-  if (proofMethod === "totp") {
-    const [factor] = await db
-      .select()
-      .from(mfaFactors)
-      .where(
-        and(
-          eq(mfaFactors.userId, challenge.userId),
-          eq(mfaFactors.method, "totp"),
-          eq(mfaFactors.enabled, true),
-        ),
-      )
-      .limit(1);
-    if (!factor?.secret || !verifyTotpCode(factor.secret, code)) {
-      throw new MfaServerError("Invalid code");
-    }
-  } else {
-    await consumeSmsCode(challenge, "proof", code);
+  if (proofMethod !== "totp") {
+    throw new MfaServerError(
+      "SMS multi-factor authentication is not available. Use an authenticator app.",
+      501,
+    );
+  }
+
+  const [factor] = await db
+    .select()
+    .from(mfaFactors)
+    .where(
+      and(
+        eq(mfaFactors.userId, challenge.userId),
+        eq(mfaFactors.method, "totp"),
+        eq(mfaFactors.enabled, true),
+      ),
+    )
+    .limit(1);
+  if (!factor?.secret || !verifyTotpCode(factor.secret, code)) {
+    throw new MfaServerError("Invalid code");
   }
 
   await db

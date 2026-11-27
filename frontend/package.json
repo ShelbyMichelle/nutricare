@@ -7,6 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node ./scripts/migrate.mjs",
+    "db:baseline": "node ./scripts/baseline-migrations.mjs",
     "db:push": "drizzle-kit push",
     "db:ensure": "node ./scripts/ensure-schema.mjs"
   },

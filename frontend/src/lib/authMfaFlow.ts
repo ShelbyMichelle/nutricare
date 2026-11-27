@@ -3,7 +3,7 @@ import type { MfaChallenge } from "@/lib/authMfa";
 import { loginHref, sanitizeReturnTo } from "@/lib/authReturnTo";
 
 /**
- * Client MFA flow — talks to `/api/auth/mfa/*`.
+ * Client MFA flow — authenticator app (TOTP) only. Talks to `/api/auth/mfa/*`.
  */
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
@@ -53,28 +53,21 @@ export type MfaResumeResult =
 export type MfaSession = {
   verify: (
     code: string,
-    method: "totp" | "sms",
+    method?: "totp",
     rememberDevice?: boolean,
   ) => Promise<MfaSignInResult>;
-  sendSignInCode: () => Promise<unknown>;
   setupAuthenticator: () => Promise<MfaAuthenticatorSetup>;
   confirmAuthenticator: (
     code: string,
     rememberDevice?: boolean,
   ) => Promise<MfaSignInResult>;
-  sendPhoneCode: (phoneNumber: string) => Promise<unknown>;
-  confirmPhone: (
-    code: string,
-    rememberDevice?: boolean,
-  ) => Promise<MfaSignInResult>;
   status: () => Promise<MfaStatus>;
-  sendProofCode: () => Promise<unknown>;
   removeMethod: (
     method: string,
     code: string,
     proofMethod: string,
   ) => Promise<unknown>;
-  forgetDevices: (code: string, proofMethod: string) => Promise<unknown>;
+  forgetDevices: (code: string, proofMethod?: string) => Promise<unknown>;
 };
 
 async function mfaFetch<T>(
@@ -132,26 +125,19 @@ export function mfaSession(challenge: {
   const token = challenge.mfa_session_token ?? "";
 
   return {
-    verify: async (code, method, rememberDevice) =>
+    verify: async (code, _method = "totp", rememberDevice) =>
       persistIfSession(
         await mfaFetch<MfaSignInResult>("/auth/mfa/verify", {
           method: "POST",
           sessionToken: token,
           body: JSON.stringify({
             code,
-            method,
+            method: "totp",
             remember_device: Boolean(rememberDevice),
             mfa_session_token: token,
           }),
         }),
       ),
-
-    sendSignInCode: () =>
-      mfaFetch("/auth/mfa/send-sms", {
-        method: "POST",
-        sessionToken: token,
-        body: JSON.stringify({ mfa_session_token: token }),
-      }),
 
     setupAuthenticator: () =>
       mfaFetch<MfaAuthenticatorSetup>("/auth/mfa/setup/totp", {
@@ -173,40 +159,10 @@ export function mfaSession(challenge: {
         }),
       ),
 
-    sendPhoneCode: (phoneNumber) =>
-      mfaFetch("/auth/mfa/setup/sms", {
-        method: "POST",
-        sessionToken: token,
-        body: JSON.stringify({
-          phone: phoneNumber,
-          mfa_session_token: token,
-        }),
-      }),
-
-    confirmPhone: async (code, rememberDevice) =>
-      persistIfSession(
-        await mfaFetch<MfaSignInResult>("/auth/mfa/confirm/sms", {
-          method: "POST",
-          sessionToken: token,
-          body: JSON.stringify({
-            code,
-            remember_device: Boolean(rememberDevice),
-            mfa_session_token: token,
-          }),
-        }),
-      ),
-
     status: () =>
       mfaFetch<MfaStatus>("/auth/mfa/status", {
         method: "GET",
         sessionToken: token,
-      }),
-
-    sendProofCode: () =>
-      mfaFetch("/auth/mfa/proof/send", {
-        method: "POST",
-        sessionToken: token,
-        body: JSON.stringify({ mfa_session_token: token }),
       }),
 
     removeMethod: (method, code, proofMethod) =>
@@ -221,7 +177,7 @@ export function mfaSession(challenge: {
         }),
       }),
 
-    forgetDevices: (code, proofMethod) =>
+    forgetDevices: (code, proofMethod = "totp") =>
       mfaFetch("/auth/mfa/devices/forget", {
         method: "POST",
         sessionToken: token,
@@ -332,7 +288,6 @@ export async function signInWithProvider(
       501,
     );
   }
-  // Hard navigation preserves returnTo across a full auth restart.
   window.location.href = loginHref(sanitizeReturnTo(returnTo));
 }
 

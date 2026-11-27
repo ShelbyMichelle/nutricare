@@ -15,8 +15,8 @@ export type MfaChallenge = {
   mfa_required: true;
   mfa_session_token?: string;
   next_step?: "enroll" | "verify" | string;
-  mfa_methods?: Array<"totp" | "sms" | string>;
-  methods?: Array<"totp" | "sms" | string>;
+  mfa_methods?: Array<"totp" | string>;
+  methods?: Array<"totp" | string>;
   phone_hint?: string | null;
   [key: string]: unknown;
 };

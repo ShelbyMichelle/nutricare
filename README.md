@@ -21,7 +21,8 @@ NutriCare/
 ├── frontend/            # Entire Next.js app (UI + API + Drizzle)
 │   ├── src/app/         # Pages + /api route handlers
 │   ├── src/lib/         # DB, schema, auth, domain logic
-│   └── scripts/         # Schema bootstrap (db:ensure)
+│   ├── drizzle/         # Versioned SQL migrations (drizzle-kit)
+│   └── scripts/         # migrate / baseline / legacy ensure helpers
 └── README.md
 ```
 
@@ -43,7 +44,13 @@ docker compose up -d
 ```bash
 npm --prefix frontend install
 cp frontend/.env.local.example frontend/.env.local   # if you don't already have .env.local
-npm run db:ensure
+npm run db:migrate
+```
+
+If this database was already created with `db:ensure` / `db:push` and migrate fails on existing tables, baseline once then continue with migrate:
+
+```bash
+npm run db:baseline
 ```
 
 ### 3. Run the app
@@ -55,6 +62,16 @@ npm run dev
 - App: http://localhost:3000
 - Health: http://localhost:3000/api/health
 - Auth: `/login`, `/register`
+
+### Database commands
+
+| Script | Purpose |
+|--------|---------|
+| `npm run db:generate` | Create a new migration from `src/lib/schema.ts` |
+| `npm run db:migrate` | Apply pending migrations |
+| `npm run db:baseline` | Mark pending migrations applied without running SQL (existing DBs) |
+| `npm run db:push` | Dev-only schema push (no migration history) |
+| `npm run db:ensure` | Legacy SQL bootstrap (prefer migrate) |
 
 ## Vercel deployment
 
@@ -68,7 +85,7 @@ Vercel runs **only** the Next.js app. Point the project at the `frontend` direct
 4. Against production `DATABASE_URL`, run once:
 
 ```bash
-npm run db:ensure
+npm run db:migrate
 ```
 
 ### Environment variables

@@ -8,9 +8,9 @@ import {
 } from "@/lib/mfa.server";
 
 const Schema = z.object({
-  method: z.enum(["totp", "sms"]),
+  method: z.enum(["totp"]).default("totp"),
   code: z.string().min(6).max(8),
-  proof_method: z.enum(["totp", "sms"]),
+  proof_method: z.enum(["totp"]).default("totp"),
   mfa_session_token: z.string().optional(),
 });
 

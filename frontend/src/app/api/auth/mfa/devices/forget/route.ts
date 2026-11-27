@@ -9,7 +9,7 @@ import {
 
 const Schema = z.object({
   code: z.string().min(6).max(8),
-  proof_method: z.enum(["totp", "sms"]),
+  proof_method: z.enum(["totp"]).default("totp"),
   mfa_session_token: z.string().optional(),
 });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { MfaMethodSetup } from "@/components/auth/MfaMethodSetup";
 import {
@@ -8,9 +8,7 @@ import {
   MfaHeader,
   MfaNotice,
   RememberDevice,
-  ResendLine,
   useAppInfo,
-  useCooldown,
 } from "@/components/auth/MfaParts";
 import { Button } from "@/components/ui/button";
 import type { MfaChallenge } from "@/lib/authMfa";
@@ -22,15 +20,9 @@ import {
 } from "@/lib/authMfaFlow";
 import { loginHref, sanitizeReturnTo } from "@/lib/authReturnTo";
 
-const SMS_RESEND_SECONDS = 60;
-
-type MfaMethod = "totp" | "sms";
-
 /**
  * Second sign-in step for a login that returned `mfa_required`.
- * Card content — show with `<MfaScreen><MfaFlow … /></MfaScreen>`.
- * `session-record-block` keeps QR / setup key / codes out of session recordings.
- * `onManage(session)` is called instead of finishing when the sign-in was for managing factors.
+ * Authenticator app (TOTP) only — SMS MFA is not supported.
  */
 export function MfaFlow({
   challenge,
@@ -57,12 +49,7 @@ export function MfaFlow({
       {challenge.next_step === "enroll" ? (
         <Enroll session={session} onDone={finish} />
       ) : (
-        <Verify
-          session={session}
-          challenge={challenge}
-          returnTo={returnTo}
-          onDone={finish}
-        />
+        <Verify session={session} returnTo={returnTo} onDone={finish} />
       )}
     </div>
   );
@@ -75,7 +62,7 @@ function Enroll({
   session: MfaSession;
   onDone: (result: MfaSignInResult) => void;
 }) {
-  const [method, setMethod] = useState<MfaMethod | null>(null);
+  const [started, setStarted] = useState(false);
   const info = useAppInfo();
 
   return (
@@ -87,36 +74,26 @@ function Enroll({
             : undefined
         }
         description={
-          method
+          started
             ? null
-            : "Add a second sign-in step to keep your account secure. Choose how you want to get your codes."
+            : "Add an authenticator app as a second sign-in step to keep your account secure."
         }
       />
-      {method ? (
+      {started ? (
         <MfaMethodSetup
           session={session}
-          method={method}
           onDone={(result) => {
             if (result) onDone(result);
           }}
-          onBack={() => setMethod(null)}
+          onBack={() => setStarted(false)}
         />
       ) : (
-        <div className="space-y-3">
-          <Button
-            className="h-12 w-full font-medium"
-            onClick={() => setMethod("totp")}
-          >
-            Set up your authenticator app
-          </Button>
-          <Button
-            variant="outline"
-            className="h-12 w-full font-medium"
-            onClick={() => setMethod("sms")}
-          >
-            Enter your phone number
-          </Button>
-        </div>
+        <Button
+          className="h-12 w-full font-medium"
+          onClick={() => setStarted(true)}
+        >
+          Set up your authenticator app
+        </Button>
       )}
     </>
   );
@@ -124,59 +101,24 @@ function Enroll({
 
 function Verify({
   session,
-  challenge,
   returnTo,
   onDone,
 }: {
   session: MfaSession;
-  challenge: MfaChallenge;
   returnTo: string;
   onDone: (result: MfaSignInResult) => void;
 }) {
-  const methods = (challenge.mfa_methods ??
-    challenge.methods ??
-    ["totp"]) as MfaMethod[];
-  const [method, setMethod] = useState<MfaMethod>(
-    methods.includes("totp") ? "totp" : "sms",
-  );
   const [code, setCode] = useState("");
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const [busy, setBusy] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [cooldown, setCooldown] = useCooldown();
-  const sent = useRef(false);
-  const phone =
-    (typeof challenge.phone_hint === "string" && challenge.phone_hint) ||
-    "your phone";
-
-  const sendCode = async () => {
-    setError(null);
-    setSending(true);
-    try {
-      await session.sendSignInCode();
-      setCooldown(SMS_RESEND_SECONDS);
-    } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
-    } finally {
-      setSending(false);
-    }
-  };
-
-  useEffect(() => {
-    if (method !== "sms" || sent.current) return;
-    sent.current = true;
-    void sendCode();
-    // Intentionally once per SMS method selection.
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- send once on mount/method
-  }, [method]);
 
   const verify = async (value = code) => {
     if (busy || value.length < 6) return;
     setError(null);
     setBusy(true);
     try {
-      onDone(await session.verify(value, method, remember));
+      onDone(await session.verify(value, "totp", remember));
     } catch (err) {
       setError(err instanceof Error ? err : new Error(String(err)));
       setCode("");
@@ -184,7 +126,6 @@ function Verify({
     }
   };
 
-  const other = methods.find((value) => value !== method);
   const loginBack =
     returnTo && returnTo !== "/"
       ? loginHref(sanitizeReturnTo(returnTo))
@@ -196,11 +137,7 @@ function Verify({
       <div className="space-y-4">
         <MfaNotice error={error} />
         <p className="text-center text-sm text-muted-foreground">
-          {method === "totp"
-            ? "Enter the code from your authenticator app"
-            : sending && !cooldown
-              ? `Sending code to ${phone}…`
-              : `Enter the code sent to ${phone}`}
+          Enter the code from your authenticator app
         </p>
         <CodeField
           id="mfa-code"
@@ -217,28 +154,6 @@ function Verify({
           {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
           {busy ? "Verifying..." : "Verify"}
         </Button>
-        {method === "sms" ? (
-          <ResendLine
-            cooldown={cooldown}
-            disabled={sending}
-            onResend={() => void sendCode()}
-          />
-        ) : null}
-        {other ? (
-          <Button
-            variant="outline"
-            className="w-full"
-            onClick={() => {
-              setMethod(other);
-              setCode("");
-              setError(null);
-            }}
-          >
-            {other === "sms"
-              ? "Verify via Text Message"
-              : "Verify via Authenticator App"}
-          </Button>
-        ) : null}
         <div className="text-center">
           <a
             href={loginBack}
