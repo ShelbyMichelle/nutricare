@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { Loader2, Lock, Mail } from "lucide-react";
-import { GoogleIcon } from "@/components/auth/icons";
+import { Loader2 } from "lucide-react";
+import { AuthField } from "@/components/auth/AuthShell";
+import { GoogleIcon, LockIcon, MailIcon } from "@/components/auth/icons";
 import { MfaFlow } from "@/components/auth/MfaFlow";
 import { MfaManage } from "@/components/auth/MfaManage";
 import {
@@ -12,8 +13,6 @@ import {
   useAppInfo,
 } from "@/components/auth/MfaParts";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { MfaChallenge } from "@/lib/authMfa";
 import {
   finishSignIn,
@@ -172,44 +171,30 @@ function ConfirmIdentity({
           ) : null}
           {options.enable_username_password ? (
             <form onSubmit={(event) => void submit(event)} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="mfa-email">Email</Label>
-                <div className="relative">
-                  <Mail
-                    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="mfa-email"
-                    type="email"
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    className="h-12 pl-10"
-                    required
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="mfa-password">Password</Label>
-                <div className="relative">
-                  <Lock
-                    className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
-                    aria-hidden="true"
-                  />
-                  <Input
-                    id="mfa-password"
-                    type="password"
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    className="h-12 pl-10"
-                    required
-                  />
-                </div>
-              </div>
+              <AuthField
+                id="mfa-email"
+                label="Email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@example.com"
+                value={email}
+                onChange={setEmail}
+                icon={
+                  <MailIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                }
+              />
+              <AuthField
+                id="mfa-password"
+                label="Password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="••••••••"
+                value={password}
+                onChange={setPassword}
+                icon={
+                  <LockIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                }
+              />
               <Button
                 type="submit"
                 className="h-12 w-full font-medium"

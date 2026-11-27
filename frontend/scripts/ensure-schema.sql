@@ -640,3 +640,61 @@ CREATE TABLE IF NOT EXISTS practice_submissions (
 );
 
 CREATE INDEX IF NOT EXISTS practice_submissions_user_email_idx ON practice_submissions (user_email);
+
+-- MFA (TOTP + SMS)
+CREATE TABLE IF NOT EXISTS mfa_factors (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  method TEXT NOT NULL,
+  secret TEXT,
+  phone_e164 TEXT,
+  phone_hint TEXT,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS mfa_factors_user_method_unique
+  ON mfa_factors (user_id, method);
+CREATE INDEX IF NOT EXISTS mfa_factors_user_id_idx ON mfa_factors (user_id);
+
+CREATE TABLE IF NOT EXISTS mfa_challenges (
+  id SERIAL PRIMARY KEY,
+  token_hash TEXT NOT NULL UNIQUE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  purpose TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  pending_totp_secret TEXT,
+  pending_phone TEXT,
+  management_granted BOOLEAN NOT NULL DEFAULT FALSE,
+  consumed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS mfa_challenges_token_hash_unique
+  ON mfa_challenges (token_hash);
+CREATE INDEX IF NOT EXISTS mfa_challenges_user_id_idx ON mfa_challenges (user_id);
+
+CREATE TABLE IF NOT EXISTS mfa_otp_codes (
+  id SERIAL PRIMARY KEY,
+  challenge_id INTEGER NOT NULL REFERENCES mfa_challenges(id) ON DELETE CASCADE,
+  code_hash TEXT NOT NULL,
+  purpose TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  consumed_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS mfa_otp_codes_challenge_id_idx ON mfa_otp_codes (challenge_id);
+
+CREATE TABLE IF NOT EXISTS mfa_trusted_devices (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS mfa_trusted_devices_token_hash_unique
+  ON mfa_trusted_devices (token_hash);
+CREATE INDEX IF NOT EXISTS mfa_trusted_devices_user_id_idx ON mfa_trusted_devices (user_id);

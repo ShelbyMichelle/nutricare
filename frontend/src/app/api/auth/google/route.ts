@@ -3,10 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
 import { db } from "@/lib/db";
 import { verifyGoogleCredential } from "@/lib/google";
-import { generateToken } from "@/lib/jwt";
+import { maybeBeginMfa } from "@/lib/mfa.server";
 import { users } from "@/lib/schema";
-import { attachSessionCookie } from "@/lib/session-cookie";
-import { toPublicUser } from "@/lib/users";
 import { GoogleAuthSchema } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
@@ -55,22 +53,15 @@ export async function POST(request: NextRequest) {
       user = updated;
     }
 
-    const accessToken = await generateToken({
-      userId: user.id,
-      email: user.email,
-    });
-
-    const response = NextResponse.json({
-      access_token: accessToken,
-      token_type: "bearer",
-      user: toPublicUser(user),
-    });
-
-    return attachSessionCookie(response, accessToken);
+    const result = await maybeBeginMfa(request, user);
+    return result.response;
   } catch (error) {
     const message =
       error instanceof Error ? error.message : "Invalid Google credential";
     const status = message.includes("not configured") ? 503 : 401;
-    return NextResponse.json({ detail: message }, { status });
+    if (status === 503 || status === 401) {
+      return NextResponse.json({ detail: message }, { status });
+    }
+    return jsonError(error);
   }
 }

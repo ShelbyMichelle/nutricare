@@ -1,20 +1,19 @@
-import { login, loginWithGoogleAccessToken } from "@/lib/api";
+import { login } from "@/lib/api";
 import { saveAuth, type AuthResponse } from "@/lib/auth";
 import { loginHref, sanitizeReturnTo } from "@/lib/authReturnTo";
-import { MfaError, signInWithProvider } from "@/lib/authMfaFlow";
+import {
+  finishSignIn,
+  MfaError,
+  signInWithProvider,
+} from "@/lib/authMfaFlow";
 
 /**
- * Base44 MFA / social handoff helpers.
- *
- * NutriCare does not yet expose `/api/apps/:id/auth/mfa/*`. Email/password and
- * Google OAuth go through `/api/auth/*`. `loginWithMfa` still understands an
- * `mfa_required` response shape so the login page can hand off to `MfaFlow`.
+ * MFA / social handoff helpers for auth pages.
  */
 
 export type MfaChallenge = {
   mfa_required: true;
   mfa_session_token?: string;
-  /** enroll = forced setup; otherwise verify existing factors */
   next_step?: "enroll" | "verify" | string;
   mfa_methods?: Array<"totp" | "sms" | string>;
   methods?: Array<"totp" | "sms" | string>;
@@ -71,17 +70,20 @@ export async function loginWithMfa(
   return data;
 }
 
+/** Continue after an MFA challenge was stored (e.g. Google redirect). */
 export async function continueMfa(
-  _result: { mfa_session_token?: string },
-  _returnTo: string,
-): Promise<never> {
-  throw new MfaError(
-    "MFA is not configured for NutriCare. Use email/password or Google sign-in.",
-    501,
-  );
+  result: { mfa_session_token?: string },
+  returnTo: string,
+) {
+  if (!result.mfa_session_token) {
+    throw new MfaError("MFA session is missing. Sign in again.", 401);
+  }
+  const target = `/mfa?mfa_session_token=${encodeURIComponent(result.mfa_session_token)}&returnTo=${encodeURIComponent(sanitizeReturnTo(returnTo))}`;
+  // Full navigation so /mfa resumes with a clean auth bootstrap.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- intentional hard redirect
+  window.location.href = target;
 }
 
-/** provider: "google" | "microsoft" | "facebook" | "apple" */
 export async function loginWithSocial(
   provider: "google" | "microsoft" | "facebook" | "apple",
   returnTo: string,
@@ -97,12 +99,56 @@ export function loginWithGoogle(returnTo: string) {
   return loginWithSocial("google", returnTo);
 }
 
-/** Complete Google OAuth after the GIS access-token popup. */
-export async function completeGoogleAccessToken(accessToken: string) {
-  const result = await loginWithGoogleAccessToken(accessToken);
-  saveAuth(result);
-  return result;
+/**
+ * Complete Google OAuth after the GIS access-token popup.
+ * May return an MFA challenge instead of a full session.
+ */
+export async function completeGoogleAccessToken(
+  accessToken: string,
+): Promise<LoginWithMfaResult> {
+  const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "/api";
+  const response = await fetch(`${API_URL}/auth/google`, {
+    method: "POST",
+    credentials: "include",
+    cache: "no-store",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ access_token: accessToken }),
+  });
+
+  let data: LoginWithMfaResult & { detail?: string };
+  try {
+    data = (await response.json()) as LoginWithMfaResult & { detail?: string };
+  } catch {
+    throw new Error(`Request failed (${response.status})`);
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      typeof data.detail === "string"
+        ? data.detail
+        : "Unable to sign in with Google",
+    );
+  }
+
+  if (isMfaChallenge(data)) {
+    return data;
+  }
+
+  saveAuth(data);
+  return data;
 }
 
-/** Kept for call sites that still import the plain login helper. */
+/** Finish Google sign-in: MFA challenge → /mfa, else hard redirect. */
+export async function completeGoogleAccessTokenAndRedirect(
+  accessToken: string,
+  returnTo: string,
+) {
+  const result = await completeGoogleAccessToken(accessToken);
+  if (isMfaChallenge(result)) {
+    await continueMfa(result, returnTo);
+    return;
+  }
+  finishSignIn(result.access_token, returnTo);
+}
+
 export { login };

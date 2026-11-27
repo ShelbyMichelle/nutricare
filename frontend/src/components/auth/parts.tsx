@@ -5,8 +5,8 @@ import type { ComponentProps, ReactNode } from "react";
 import { Loader2 } from "lucide-react";
 import { GoogleContinueButton } from "@/components/auth/GoogleContinueButton";
 import { Button } from "@/components/ui/button";
-import { completeGoogleAccessToken } from "@/lib/authMfa";
-import { returnToSearch, sanitizeReturnTo } from "@/lib/authReturnTo";
+import { completeGoogleAccessTokenAndRedirect } from "@/lib/authMfa";
+import { returnToSearch } from "@/lib/authReturnTo";
 
 /** Small pieces the auth pages share. */
 
@@ -75,8 +75,7 @@ export function GoogleButton({
       onError={onError}
       onAccessToken={async (accessToken) => {
         try {
-          await completeGoogleAccessToken(accessToken);
-          window.location.href = sanitizeReturnTo(returnTo);
+          await completeGoogleAccessTokenAndRedirect(accessToken, returnTo);
         } catch (err) {
           onError(
             err instanceof Error

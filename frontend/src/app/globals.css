@@ -155,7 +155,7 @@ h3 {
   border-radius: 0.75rem;
   border: 1px solid hsl(var(--border));
   background: #fff;
-  padding-inline: 0.875rem;
+  /* Padding comes from Input utilities (px-3 / pl-10) so icon fields are not clipped. */
   font-size: 0.875rem;
 }
 

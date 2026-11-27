@@ -2,11 +2,9 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
 import { db } from "@/lib/db";
-import { generateToken } from "@/lib/jwt";
+import { maybeBeginMfa } from "@/lib/mfa.server";
 import { comparePassword } from "@/lib/password";
 import { users } from "@/lib/schema";
-import { attachSessionCookie } from "@/lib/session-cookie";
-import { toPublicUser } from "@/lib/users";
 import { LoginSchema } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
@@ -36,18 +34,8 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const accessToken = await generateToken({
-      userId: user.id,
-      email: user.email,
-    });
-
-    const response = NextResponse.json({
-      access_token: accessToken,
-      token_type: "bearer",
-      user: toPublicUser(user),
-    });
-
-    return attachSessionCookie(response, accessToken);
+    const result = await maybeBeginMfa(request, user);
+    return result.response;
   } catch (error) {
     return jsonError(error);
   }

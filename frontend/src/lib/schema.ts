@@ -32,6 +32,71 @@ export const passwordResetTokens = pgTable("password_reset_tokens", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/** Enrolled MFA factors — at most one totp and one sms per user. */
+export const mfaFactors = pgTable("mfa_factors", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** "totp" | "sms" */
+  method: text("method").notNull(),
+  /** Base32 TOTP secret (totp only). */
+  secret: text("secret"),
+  /** E.164 phone (sms only). */
+  phoneE164: text("phone_e164"),
+  /** Masked display hint, e.g. +265 *** **12 */
+  phoneHint: text("phone_hint"),
+  enabled: boolean("enabled").notNull().default(true),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/**
+ * Short-lived MFA challenge sessions (sign-in verify, forced enroll, or manage).
+ * Raw token is shown to the client once; only the hash is stored.
+ */
+export const mfaChallenges = pgTable("mfa_challenges", {
+  id: serial("id").primaryKey(),
+  tokenHash: text("token_hash").notNull().unique(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  /** "sign_in" | "manage" | "enroll" */
+  purpose: text("purpose").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  /** Pending TOTP secret while setting up authenticator. */
+  pendingTotpSecret: text("pending_totp_secret"),
+  /** Pending E.164 phone while setting up SMS. */
+  pendingPhone: text("pending_phone"),
+  /** After manage verify, challenge may be elevated for factor CRUD. */
+  managementGranted: boolean("management_granted").notNull().default(false),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const mfaOtpCodes = pgTable("mfa_otp_codes", {
+  id: serial("id").primaryKey(),
+  challengeId: integer("challenge_id")
+    .notNull()
+    .references(() => mfaChallenges.id, { onDelete: "cascade" }),
+  codeHash: text("code_hash").notNull(),
+  /** "sign_in" | "setup" | "proof" */
+  purpose: text("purpose").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const mfaTrustedDevices = pgTable("mfa_trusted_devices", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const foods = pgTable("foods", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -559,6 +624,10 @@ export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
 export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 export type NewPasswordResetToken = typeof passwordResetTokens.$inferInsert;
+export type MfaFactor = typeof mfaFactors.$inferSelect;
+export type MfaChallenge = typeof mfaChallenges.$inferSelect;
+export type MfaOtpCode = typeof mfaOtpCodes.$inferSelect;
+export type MfaTrustedDevice = typeof mfaTrustedDevices.$inferSelect;
 export type Food = typeof foods.$inferSelect;
 export type FoodPortion = typeof foodPortions.$inferSelect;
 export type FoodRevision = typeof foodRevisions.$inferSelect;
