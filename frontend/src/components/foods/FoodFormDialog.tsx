@@ -31,6 +31,7 @@ import {
   NUTRIENT_KEYS,
   PREPARATION_STATES,
   PROVENANCE,
+  calculateMafoodsDerivations,
   isMissing,
   nutrientValue,
   type FoodRecord,
@@ -198,6 +199,33 @@ export default function FoodFormDialog({
       for (const nutrient of NUTRIENTS) {
         payload[nutrient.key] =
           form[nutrient.key] === "" ? null : Number(form[nutrient.key]);
+      }
+      const mfctInputs = Object.fromEntries(
+        NUTRIENTS.map(({ key }) => [key, payload[key] as number | null]),
+      );
+      const firstPass = calculateMafoodsDerivations(mfctInputs);
+      const secondPass = calculateMafoodsDerivations({
+        ...mfctInputs,
+        protein_g: mfctInputs.protein_g ?? firstPass.protein_g,
+        available_carbohydrate_g:
+          mfctInputs.available_carbohydrate_g ?? firstPass.available_carbohydrate_g,
+        total_carbohydrate_g:
+          mfctInputs.total_carbohydrate_g ?? firstPass.total_carbohydrate_g,
+      });
+      const thirdPass = calculateMafoodsDerivations({
+        ...mfctInputs,
+        protein_g: mfctInputs.protein_g ?? firstPass.protein_g,
+        available_carbohydrate_g:
+          mfctInputs.available_carbohydrate_g ?? secondPass.available_carbohydrate_g,
+        total_carbohydrate_g:
+          mfctInputs.total_carbohydrate_g ?? secondPass.total_carbohydrate_g,
+      });
+      const derived = { ...firstPass, ...secondPass, ...thirdPass };
+      for (const key of [
+        "protein_g", "available_carbohydrate_g", "total_carbohydrate_g",
+        "energy_kcal", "energy_kj", "vitamin_a_rae_ug", "vitamin_a_re_ug",
+      ] as const) {
+        if (payload[key] == null && derived[key] != null) payload[key] = derived[key];
       }
 
       if (editing && food) {

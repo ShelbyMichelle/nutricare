@@ -522,6 +522,10 @@ export const recipes = pgTable("recipes", {
   purpose: text("purpose").default("general"),
   servings: doublePrecision("servings").default(1),
   cookingYieldPercent: doublePrecision("cooking_yield_percent"),
+  cookingMethod: text("cooking_method"),
+  retainsCookingLiquid: boolean("retains_cooking_liquid"),
+  yieldFactorId: text("yield_factor_id"),
+  calculationVersion: text("calculation_version"),
   finalWeightG: doublePrecision("final_weight_g"),
   retentionNote: text("retention_note"),
   notes: text("notes"),
@@ -531,6 +535,46 @@ export const recipes = pgTable("recipes", {
     .default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Published or measured recipe-level changes in finished weight. Values are
+ * decimals: 0.8 represents a finished weight of 80% of raw weight. */
+export const yieldFactors = pgTable("yield_factors", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  factor: doublePrecision("factor").notNull(),
+  foodId: text("food_id").references(() => foods.id, { onDelete: "set null" }),
+  foodGroup: text("food_group"),
+  cookingMethod: text("cooking_method").notNull(),
+  source: text("source").notNull(),
+  sourceVersion: text("source_version").notNull(),
+  sourceReference: text("source_reference"),
+  status: text("status").notNull().default("draft"),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Nutrient-specific cooking retention values. A record cannot affect a recipe
+ * until a qualified reviewer changes its status to approved. */
+export const retentionFactors = pgTable("retention_factors", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  nutrientCode: text("nutrient_code").notNull(),
+  factor: doublePrecision("factor").notNull(),
+  foodId: text("food_id").references(() => foods.id, { onDelete: "set null" }),
+  foodGroup: text("food_group"),
+  cookingMethod: text("cooking_method").notNull(),
+  retainsCookingLiquid: boolean("retains_cooking_liquid"),
+  source: text("source").notNull(),
+  sourceVersion: text("source_version").notNull(),
+  sourceReference: text("source_reference"),
+  status: text("status").notNull().default("draft"),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
 export const mealPlans = pgTable("meal_plans", {

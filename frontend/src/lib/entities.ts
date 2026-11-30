@@ -142,6 +142,12 @@ export const api = {
     Recipe: entityApi<Record<string, unknown> & { id: string }>(
       "/api/recipes",
     ),
+    YieldFactor: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/yield-factors",
+    ),
+    RetentionFactor: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/retention-factors",
+    ),
     FoodLog: entityApi<Record<string, unknown> & { id: string }>(
       "/api/food-logs",
     ),

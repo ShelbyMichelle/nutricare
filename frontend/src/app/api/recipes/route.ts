@@ -1,11 +1,17 @@
-import { asc, desc, sql } from "drizzle-orm";
+import { asc, desc, inArray, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { isAdminUser } from "@/lib/patient-access";
-import { recipes } from "@/lib/schema";
+import { recipes, retentionFactors, yieldFactors } from "@/lib/schema";
+
+function selectedRetentionIds(ingredients: Array<Record<string, unknown>> | undefined) {
+  return (ingredients ?? []).flatMap((ingredient) => Object.values(
+    (ingredient.retention_factor_ids as Record<string, unknown> | undefined) ?? {},
+  ).filter((id): id is string => typeof id === "string"));
+}
 
 function serialize(row: typeof recipes.$inferSelect) {
   return {
@@ -15,6 +21,10 @@ function serialize(row: typeof recipes.$inferSelect) {
     purpose: row.purpose,
     servings: row.servings,
     cooking_yield_percent: row.cookingYieldPercent,
+    cooking_method: row.cookingMethod,
+    retains_cooking_liquid: row.retainsCookingLiquid,
+    yield_factor_id: row.yieldFactorId,
+    calculation_version: row.calculationVersion,
     final_weight_g: row.finalWeightG,
     retention_note: row.retentionNote,
     notes: row.notes,
@@ -31,6 +41,10 @@ const CreateSchema = z.object({
   purpose: z.string().optional(),
   servings: z.number().optional(),
   cooking_yield_percent: z.number().optional(),
+  cooking_method: z.string().optional(),
+  retains_cooking_liquid: z.boolean().optional(),
+  yield_factor_id: z.string().optional(),
+  calculation_version: z.string().optional(),
   final_weight_g: z.number().optional(),
   retention_note: z.string().optional(),
   notes: z.string().optional(),
@@ -64,6 +78,15 @@ export async function POST(request: NextRequest) {
     const auth = await requireUserRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    if (payload.yield_factor_id) {
+      const [factor] = await db.select({ status: yieldFactors.status }).from(yieldFactors).where(sql`${yieldFactors.id} = ${payload.yield_factor_id}`).limit(1);
+      if (!factor || factor.status !== "approved") return NextResponse.json({ detail: "The selected yield factor is not approved." }, { status: 422 });
+    }
+    const retentionIds = selectedRetentionIds(payload.ingredients);
+    if (retentionIds.length) {
+      const rows = await db.select({ id: retentionFactors.id, status: retentionFactors.status }).from(retentionFactors).where(inArray(retentionFactors.id, retentionIds));
+      if (rows.length !== new Set(retentionIds).size || rows.some((row) => row.status !== "approved")) return NextResponse.json({ detail: "Recipes can use only approved retention factors." }, { status: 422 });
+    }
     const [row] = await db
       .insert(recipes)
       .values({
@@ -74,6 +97,10 @@ export async function POST(request: NextRequest) {
         purpose: payload.purpose,
         servings: payload.servings,
         cookingYieldPercent: payload.cooking_yield_percent,
+        cookingMethod: payload.cooking_method,
+        retainsCookingLiquid: payload.retains_cooking_liquid,
+        yieldFactorId: payload.yield_factor_id,
+        calculationVersion: payload.calculation_version,
         finalWeightG: payload.final_weight_g,
         retentionNote: payload.retention_note,
         notes: payload.notes,

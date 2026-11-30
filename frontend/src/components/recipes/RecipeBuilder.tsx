@@ -32,11 +32,16 @@ import { api } from "@/lib/entities";
 import { fmtDate } from "@/lib/format";
 import {
   RECIPE_PURPOSES,
+  MAFOODS_CALCULATION_VERSION,
+  MAFOODS_RETAINED_NUTRIENTS,
+  NUTRIENT_MAP,
+  byId,
   foodsById,
   recipeBreakdown,
   resolvePortion,
   round,
   type FoodRecord,
+  type RetentionFactorRecord,
   type RecipeRecord,
 } from "@/lib/nutrients";
 
@@ -48,7 +53,10 @@ type IngredientRow = {
   food_name?: string;
   amount: string;
   unit: string;
+  retention_factor_ids?: Partial<Record<(typeof MAFOODS_RETAINED_NUTRIENTS)[number], string>>;
 };
+
+type YieldFactor = { id: string; name: string; factor: number; food_id?: string | null; food_group?: string | null; cooking_method: string; status: string; source: string; source_version: string };
 
 type RecipeBuilderProps = {
   recipeId?: string | null;
@@ -67,6 +75,9 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
       api.entities.Recipe.get(recipeId!) as Promise<RecipeRecord>,
   });
   const recipe = recipeQuery.data;
+  const yieldFactorsQuery = useQuery({ queryKey: ["yield-factors"], queryFn: () => api.entities.YieldFactor.list() as Promise<YieldFactor[]> });
+  const retentionFactorsQuery = useQuery({ queryKey: ["retention-factors"], queryFn: () => api.entities.RetentionFactor.list() as Promise<RetentionFactorRecord[]> });
+  const retentionFactorIndex = byId(retentionFactorsQuery.data ?? []) as Record<string, RetentionFactorRecord>;
 
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -76,6 +87,9 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
     purpose: "general",
     servings: "4",
     cooking_yield_percent: "",
+    cooking_method: "",
+    retains_cooking_liquid: "unknown",
+    yield_factor_id: "",
     final_weight_g: "",
     retention_note: "",
     notes: "",
@@ -94,6 +108,9 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
         recipe.cooking_yield_percent != null
           ? String(recipe.cooking_yield_percent)
           : "",
+      cooking_method: recipe.cooking_method ?? "",
+      retains_cooking_liquid: recipe.retains_cooking_liquid == null ? "unknown" : recipe.retains_cooking_liquid ? "yes" : "no",
+      yield_factor_id: recipe.yield_factor_id ?? "",
       final_weight_g:
         recipe.final_weight_g != null ? String(recipe.final_weight_g) : "",
       retention_note: recipe.retention_note ?? "",
@@ -112,6 +129,7 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
                 ? String(item.grams)
                 : "100",
           unit: typeof item.unit === "string" ? item.unit : "g",
+          retention_factor_ids: (item.retention_factor_ids ?? undefined) as IngredientRow["retention_factor_ids"],
         };
       }),
     });
@@ -166,6 +184,12 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
     });
     return { ...row, food, resolved };
   });
+  const approvedYieldFactors = (yieldFactorsQuery.data ?? []).filter(
+    (factor) => factor.status === "approved" && factor.cooking_method === form.cooking_method,
+  );
+  const selectedYieldFactor = approvedYieldFactors.find(
+    (factor) => factor.id === form.yield_factor_id,
+  );
 
   const breakdown = recipeBreakdown(
     {
@@ -174,13 +198,17 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
       ingredients: ingredientRows.map((row) => ({
         food_id: row.food_id,
         grams: row.resolved.grams ?? 0,
+        retention_factor_ids: row.retention_factor_ids,
       })),
-      cooking_yield_percent: form.cooking_yield_percent,
+      cooking_yield_percent: form.cooking_yield_percent || (selectedYieldFactor ? String(selectedYieldFactor.factor * 100) : ""),
+      cooking_method: form.cooking_method,
+      retains_cooking_liquid: form.retains_cooking_liquid === "unknown" ? null : form.retains_cooking_liquid === "yes",
+      yield_factor_id: form.yield_factor_id || null,
       final_weight_g: form.final_weight_g,
       servings: form.servings,
       retention_note: form.retention_note,
     },
-    foodIndex,
+    foodIndex, retentionFactorIndex,
   );
 
   function payload() {
@@ -191,8 +219,14 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
       servings: Number(form.servings) || 1,
       cooking_yield_percent:
         form.cooking_yield_percent === ""
-          ? undefined
+          ? selectedYieldFactor
+            ? selectedYieldFactor.factor * 100
+            : undefined
           : Number(form.cooking_yield_percent),
+      cooking_method: form.cooking_method || undefined,
+      retains_cooking_liquid: form.retains_cooking_liquid === "unknown" ? undefined : form.retains_cooking_liquid === "yes",
+      yield_factor_id: form.yield_factor_id || undefined,
+      calculation_version: MAFOODS_CALCULATION_VERSION,
       final_weight_g:
         form.final_weight_g === "" ? undefined : Number(form.final_weight_g),
       retention_note: form.retention_note || undefined,
@@ -206,6 +240,7 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
           unit: row.unit,
           unit_label: row.resolved.unitLabel,
           grams: row.resolved.grams ?? null,
+          retention_factor_ids: row.retention_factor_ids,
         })),
     };
   }
@@ -395,6 +430,35 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
             />
           </div>
           <div className="space-y-1">
+            <Label>Cooking method</Label>
+            <Select value={form.cooking_method || "not_recorded"} onValueChange={(value) => setValue("cooking_method")(value === "not_recorded" ? "" : value)}>
+              <SelectTrigger className="soft-input"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="not_recorded">Not recorded</SelectItem>
+                <SelectItem value="boiled">Boiled</SelectItem><SelectItem value="steamed">Steamed</SelectItem>
+                <SelectItem value="fried">Fried</SelectItem><SelectItem value="baked">Baked</SelectItem>
+                <SelectItem value="roasted">Roasted</SelectItem><SelectItem value="simmered">Simmered</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label>Cooking liquid retained?</Label>
+            <Select value={form.retains_cooking_liquid} onValueChange={setValue("retains_cooking_liquid")}>
+              <SelectTrigger className="soft-input"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="unknown">Not recorded</SelectItem><SelectItem value="yes">Yes</SelectItem><SelectItem value="no">No</SelectItem></SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
+            <Label>Approved reference yield</Label>
+            <Select value={form.yield_factor_id || "none"} onValueChange={(value) => setValue("yield_factor_id")(value === "none" ? "" : value)}>
+              <SelectTrigger className="soft-input"><SelectValue placeholder="Measured yield preferred" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">None — use measured yield</SelectItem>
+                {approvedYieldFactors.map((factor) => <SelectItem key={factor.id} value={factor.id}>{factor.name} ({Math.round(factor.factor * 100)}%)</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1">
             <Label>Prepared weight (g)</Label>
             <Input
               type="number"
@@ -405,12 +469,12 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
             />
           </div>
           <div className="space-y-1">
-            <Label>Vitamins retention factors applied</Label>
+            <Label>Retention factor notes</Label>
             <Input
               className="soft-input"
               value={form.retention_note}
               onChange={set("retention_note")}
-              placeholder="e.g. none applied"
+              placeholder="Reference only; does not apply a factor"
             />
           </div>
         </div>
@@ -476,6 +540,32 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
                           }`
                         : "Grams not resolved"}
                     </p>
+                    {form.cooking_method ? (
+                      <details className="mt-2 rounded-lg bg-secondary/50 p-2 text-[11px]">
+                        <summary className="cursor-pointer font-medium">Approved nutrient-retention factors</summary>
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          {MAFOODS_RETAINED_NUTRIENTS.map((nutrient) => {
+                            const options = (retentionFactorsQuery.data ?? []).filter((factor) =>
+                              factor.status === "approved" &&
+                              factor.nutrient_code === nutrient &&
+                              (factor as Record<string, unknown>).cooking_method === form.cooking_method &&
+                              ((factor as Record<string, unknown>).food_id === row.food!.id || (factor as Record<string, unknown>).food_group === row.food!.food_group) &&
+                              ((factor as Record<string, unknown>).retains_cooking_liquid == null || (factor as Record<string, unknown>).retains_cooking_liquid === (form.retains_cooking_liquid === "yes")),
+                            );
+                            if (!options.length || row.food?.nutrients?.[nutrient] == null) return null;
+                            return (
+                              <div key={nutrient} className="space-y-1">
+                                <Label className="text-[10px]">{NUTRIENT_MAP[nutrient].label}</Label>
+                                <Select value={row.retention_factor_ids?.[nutrient] || "none"} onValueChange={(value) => updateRow(row.key, { retention_factor_ids: { ...row.retention_factor_ids, [nutrient]: value === "none" ? undefined : value } })}>
+                                  <SelectTrigger className="h-8 text-[10px]"><SelectValue /></SelectTrigger>
+                                  <SelectContent><SelectItem value="none">No approved factor</SelectItem>{options.map((factor) => <SelectItem key={factor.id} value={factor.id}>{factor.name} ({Math.round(factor.factor * 100)}%)</SelectItem>)}</SelectContent>
+                                </Select>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </details>
+                    ) : null}
                   </>
                 ) : (
                   <p className="mt-1 text-[11px] text-amber-700">
@@ -561,11 +651,21 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
         </div>
 
         <p className="rounded-xl bg-secondary/60 p-3 text-[11px] leading-relaxed text-muted-foreground">
-          Raw and cooked foods are not interchangeable: this calculation sums
-          the ingredient values you selected and does not convert raw values
-          into cooked ones. Add the weighed cooked weight and your retention
-          source to keep the comparison honest.
+          Raw and cooked foods are not interchangeable. This calculation applies
+          only ingredient-specific retention factors with a numeric value and
+          source; a note alone never changes nutrient values. Calculation
+          version: {breakdown.calculationVersion}.
         </p>
+        <details className="rounded-xl border border-border/70 p-3 text-[11px]">
+          <summary className="cursor-pointer font-medium">Ingredient traceability</summary>
+          <ul className="mt-2 space-y-1 text-muted-foreground">
+            {breakdown.ingredientSources.map((source, index) => (
+              <li key={`${source.foodId}-${index}`}>
+                {source.foodCode ?? source.foodId} · {source.preparationState ?? "preparation state not recorded"} · {source.grams == null ? "weight missing" : `${source.grams} g`} · {source.source ?? "source not recorded"}
+              </li>
+            ))}
+          </ul>
+        </details>
       </section>
 
       <section className="surface space-y-2 p-4">

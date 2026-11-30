@@ -4,12 +4,41 @@
 // measures are only converted when a measured weight exists for that food.
 
 export type NutrientKey =
+  | "moisture_g"
+  | "nitrogen_g"
+  | "energy_kj"
   | "energy_kcal"
   | "protein_g"
   | "carb_g"
   | "fat_g"
+  | "total_carbohydrate_g"
   | "fibre_g"
+  | "available_carbohydrate_g"
+  | "ash_g"
+  | "vitamin_a_re_ug"
+  | "vitamin_b6_mg"
+  | "pantothenate_mg"
+  | "biotin_ug"
+  | "vitamin_d_ug"
+  | "vitamin_e_mg"
+  | "saturated_fat_g"
+  | "monounsaturated_fat_g"
+  | "polyunsaturated_fat_g"
+  | "cholesterol_mg"
+  | "total_sugars_g"
+  | "added_sugars_g"
+  | "starch_g"
+  | "copper_mg"
+  | "manganese_ug"
+  | "iodine_ug"
+  | "selenium_ug"
+  | "phytate_mg"
   | "vitamin_a_ug"
+  | "vitamin_a_rae_ug"
+  | "retinol_ug"
+  | "beta_carotene_ug"
+  | "alpha_carotene_ug"
+  | "beta_cryptoxanthin_ug"
   | "vitamin_c_mg"
   | "thiamin_mg"
   | "riboflavin_mg"
@@ -23,6 +52,54 @@ export type NutrientKey =
   | "potassium_mg"
   | "phosphorus_mg"
   | "sodium_mg";
+
+export const MAFOODS_CALCULATION_VERSION = "mafoods-2019-v1";
+
+export const MAFOODS_RETAINED_NUTRIENTS: NutrientKey[] = [
+  "calcium_mg", "iron_mg", "magnesium_mg", "phosphorus_mg", "potassium_mg",
+  "sodium_mg", "zinc_mg", "copper_mg", "thiamin_mg", "riboflavin_mg",
+  "niacin_mg", "vitamin_a_ug", "vitamin_a_rae_ug", "vitamin_b6_mg",
+  "vitamin_b12_ug", "vitamin_c_mg", "folate_ug",
+];
+
+export type MafoodsInputs = Partial<Record<NutrientKey, number | null>>;
+
+/** Deterministic MFCT chapter 3 derivations. Inputs and outputs use g/100 g EP,
+ * except energy (kcal/kJ per 100 g EP) and vitamins (mcg/100 g EP). */
+export function calculateMafoodsDerivations(input: MafoodsInputs) {
+  const derive = (keys: NutrientKey[], fn: (...values: number[]) => number) => {
+    const values = keys.map((key) => numOrNull(input[key]));
+    return values.some((value) => value === null)
+      ? null
+      : fn(...(values as number[]));
+  };
+  const protein = derive(["nitrogen_g"], (n) => n * 6.25);
+  const availableCarbohydrate = derive(
+    ["moisture_g", "protein_g", "fat_g", "fibre_g", "ash_g"],
+    (moisture, prot, fat, fibre, ash) => 100 - moisture - prot - fat - fibre - ash,
+  );
+  const totalCarbohydrate = derive(
+    ["available_carbohydrate_g", "fibre_g"], (available, fibre) => available + fibre,
+  );
+  const energyKcal = derive(
+    ["protein_g", "fat_g", "total_carbohydrate_g"], (prot, fat, carb) => prot * 4 + fat * 9 + carb * 4,
+  );
+  const energyKj = derive(
+    ["protein_g", "fat_g", "total_carbohydrate_g"], (prot, fat, carb) => prot * 17 + fat * 37 + carb * 17,
+  );
+  const vitaminARae = derive(
+    ["retinol_ug", "beta_carotene_ug", "alpha_carotene_ug", "beta_cryptoxanthin_ug"],
+    (retinol, beta, alpha, crypto) => retinol + beta / 12 + alpha / 24 + crypto / 24,
+  );
+  const vitaminARe = derive(
+    ["retinol_ug", "beta_carotene_ug", "alpha_carotene_ug", "beta_cryptoxanthin_ug"],
+    (retinol, beta, alpha, crypto) => retinol + beta / 6 + alpha / 12 + crypto / 12,
+  );
+  return { protein_g: protein, available_carbohydrate_g: availableCarbohydrate,
+    total_carbohydrate_g: totalCarbohydrate, energy_kcal: energyKcal,
+    energy_kj: energyKj, vitamin_a_rae_ug: vitaminARae, vitamin_a_re_ug: vitaminARe,
+    version: MAFOODS_CALCULATION_VERSION };
+}
 
 export type NutrientMeta = {
   key: NutrientKey;
@@ -115,8 +192,26 @@ export type ScaledPart = {
 
 export type RecipeIngredient = {
   food_id: string;
+  food_name?: string | null;
   grams?: number | string | null;
   food?: FoodRecord | null;
+  /** Nutrient key to approved retention-factor ID. Values are resolved from
+   * the reference library, never accepted as recipe-supplied numbers. */
+  retention_factor_ids?: Partial<Record<NutrientKey, string>>;
+};
+
+export type RetentionFactorRecord = {
+  id: string;
+  name: string;
+  nutrient_code: NutrientKey;
+  factor: number;
+  food_id?: string | null;
+  food_group?: string | null;
+  cooking_method?: string | null;
+  retains_cooking_liquid?: boolean | null;
+  source: string;
+  source_version: string;
+  status: "draft" | "pending_review" | "approved" | "rejected" | string;
 };
 
 export type RecipeRecord = {
@@ -126,6 +221,10 @@ export type RecipeRecord = {
   purpose?: string | null;
   ingredients?: RecipeIngredient[];
   cooking_yield_percent?: number | string | null;
+  cooking_method?: string | null;
+  retains_cooking_liquid?: boolean | null;
+  yield_factor_id?: string | null;
+  calculation_version?: string | null;
   final_weight_g?: number | string | null;
   servings?: number | string | null;
   retention_note?: string | null;
@@ -148,6 +247,10 @@ export type MealPlanRecord = {
 };
 
 export const NUTRIENTS: NutrientMeta[] = [
+  { key: "energy_kj", label: "Energy", unit: "kJ", group: "Energy" },
+  { key: "vitamin_a_re_ug", label: "Vitamin A (RE)", unit: "µg", group: "Vitamins" },
+  { key: "moisture_g", label: "Moisture", unit: "g", group: "Proximates" },
+  { key: "nitrogen_g", label: "Nitrogen", unit: "g", group: "Proximates" },
   { key: "energy_kcal", label: "Energy", unit: "kcal", group: "Energy" },
   { key: "protein_g", label: "Protein", unit: "g", group: "Macronutrients" },
   {
@@ -157,6 +260,9 @@ export const NUTRIENTS: NutrientMeta[] = [
     group: "Macronutrients",
   },
   { key: "fat_g", label: "Fat, total", unit: "g", group: "Macronutrients" },
+  { key: "total_carbohydrate_g", label: "Carbohydrate, total", unit: "g", group: "Macronutrients" },
+  { key: "available_carbohydrate_g", label: "Carbohydrate, available", unit: "g", group: "Macronutrients" },
+  { key: "ash_g", label: "Ash", unit: "g", group: "Proximates" },
   {
     key: "fibre_g",
     label: "Dietary fibre",
@@ -170,6 +276,28 @@ export const NUTRIENTS: NutrientMeta[] = [
     group: "Vitamins",
   },
   { key: "vitamin_c_mg", label: "Vitamin C", unit: "mg", group: "Vitamins" },
+  { key: "vitamin_a_rae_ug", label: "Vitamin A (RAE)", unit: "µg", group: "Vitamins" },
+  { key: "retinol_ug", label: "Retinol", unit: "µg", group: "Vitamins" },
+  { key: "beta_carotene_ug", label: "β-carotene", unit: "µg", group: "Vitamins" },
+  { key: "alpha_carotene_ug", label: "α-carotene", unit: "µg", group: "Vitamins" },
+  { key: "beta_cryptoxanthin_ug", label: "β-cryptoxanthin", unit: "µg", group: "Vitamins" },
+  { key: "vitamin_b6_mg", label: "Vitamin B6", unit: "mg", group: "Vitamins" },
+  { key: "pantothenate_mg", label: "Pantothenate", unit: "mg", group: "Vitamins" },
+  { key: "biotin_ug", label: "Biotin", unit: "µg", group: "Vitamins" },
+  { key: "vitamin_d_ug", label: "Vitamin D", unit: "µg", group: "Vitamins" },
+  { key: "vitamin_e_mg", label: "Vitamin E", unit: "mg", group: "Vitamins" },
+  { key: "saturated_fat_g", label: "Saturated fatty acids", unit: "g", group: "Macronutrients" },
+  { key: "monounsaturated_fat_g", label: "Monounsaturated fatty acids", unit: "g", group: "Macronutrients" },
+  { key: "polyunsaturated_fat_g", label: "Polyunsaturated fatty acids", unit: "g", group: "Macronutrients" },
+  { key: "cholesterol_mg", label: "Cholesterol", unit: "mg", group: "Macronutrients" },
+  { key: "total_sugars_g", label: "Total sugars", unit: "g", group: "Macronutrients" },
+  { key: "added_sugars_g", label: "Added sugars", unit: "g", group: "Macronutrients" },
+  { key: "starch_g", label: "Starch", unit: "g", group: "Macronutrients" },
+  { key: "copper_mg", label: "Copper", unit: "mg", group: "Minerals" },
+  { key: "manganese_ug", label: "Manganese", unit: "µg", group: "Minerals" },
+  { key: "iodine_ug", label: "Iodine", unit: "µg", group: "Minerals" },
+  { key: "selenium_ug", label: "Selenium", unit: "µg", group: "Minerals" },
+  { key: "phytate_mg", label: "Phytic acid", unit: "mg", group: "Other" },
   { key: "thiamin_mg", label: "Thiamin (B1)", unit: "mg", group: "Vitamins" },
   {
     key: "riboflavin_mg",
@@ -462,6 +590,7 @@ export function sumScaled(parts: ScaledPart[] = []) {
 export function recipeBreakdown(
   recipe: RecipeRecord | null | undefined,
   foodIndex: Record<string, FoodRecord> = {},
+  retentionFactorIndex: Record<string, RetentionFactorRecord> = {},
 ) {
   const rows = (recipe?.ingredients ?? []).map((row) => ({
     ...row,
@@ -470,14 +599,34 @@ export function recipeBreakdown(
   }));
   const linked = rows.filter((row) => row.food && row.grams > 0);
   const unlinked = rows.filter((row) => !row.food);
+  const unweighed = rows.filter((row) => row.food && row.grams <= 0);
   const weighed = linked.filter((row) => row.grams > 0);
 
-  const { values: totals, missing } = sumScaled(
-    weighed.map((row) => ({
-      label: row.food!.name,
-      values: scaleFood(row.food, row.grams).values,
-    })),
-  );
+  const unadjustedNutrients = new Set<NutrientKey>();
+  const ingredientSources = rows.map((row) => ({
+    foodId: row.food_id,
+    foodCode: row.food?.food_code ?? null,
+    preparationState: row.food?.preparation_state ?? null,
+    grams: row.grams > 0 ? row.grams : null,
+    source: row.food?.source ?? row.food?.provenance ?? null,
+  }));
+  const parts = rows.map((row) => {
+    if (!row.food || row.grams <= 0) {
+      return { label: row.food?.name ?? row.food_name ?? "missing ingredient", values: null };
+    }
+    const values = scaleFood(row.food, row.grams).values;
+    for (const key of MAFOODS_RETAINED_NUTRIENTS) {
+      const factorId = row.retention_factor_ids?.[key];
+      const factor = factorId ? retentionFactorIndex[factorId] : null;
+      if (factor && factor.status === "approved" && factor.nutrient_code === key && Number.isFinite(factor.factor) && factor.factor >= 0 && factor.factor <= 1) {
+        if (values[key] != null) values[key] = values[key]! * factor.factor;
+      } else if (values[key] != null) {
+        unadjustedNutrients.add(key);
+      }
+    }
+    return { label: row.food!.name, values };
+  });
+  const { values: totals, missing } = sumScaled(parts);
 
   const ingredientGrams = weighed.reduce((total, row) => total + row.grams, 0);
   const yieldPct = numOrNull(recipe?.cooking_yield_percent);
@@ -501,6 +650,7 @@ export function recipeBreakdown(
       `${unlinked.length} ingredient line${unlinked.length === 1 ? " no longer matches" : "s no longer match"} a food record and ${unlinked.length === 1 ? "was" : "were"} left out.`,
     );
   }
+  if (unweighed.length) warnings.push(`${unweighed.length} ingredient${unweighed.length === 1 ? " has" : "s have"} no weight; totals for nutrients are incomplete.`);
   if (missing.length) {
     warnings.push(
       `No total for ${missing.map((item) => metaOf(item.key).label).join(", ")}: at least one ingredient has no recorded value for it.`,
@@ -511,11 +661,7 @@ export function recipeBreakdown(
       "No prepared weight or cooking yield recorded, so nutrients per 100 g of the finished dish are not shown.",
     );
   }
-  if (!recipe?.retention_note) {
-    warnings.push(
-      "No vitamin retention factors applied: values are summed from ingredient data without cooking losses.",
-    );
-  }
+  if (unadjustedNutrients.size) warnings.push(`Cooking retention is unadjusted for ${[...unadjustedNutrients].map((key) => metaOf(key).label).join(", ")}; no sourced, versioned factor was supplied.`);
   const partialEdible = weighed.filter((row) => {
     const edible = numOrNull(row.food?.edible_portion_percent);
     return edible !== null && edible < 100;
@@ -541,6 +687,9 @@ export function recipeBreakdown(
     perServing,
     servings,
     warnings,
+    unadjustedNutrients: [...unadjustedNutrients],
+    ingredientSources,
+    calculationVersion: MAFOODS_CALCULATION_VERSION,
   };
 }
 
