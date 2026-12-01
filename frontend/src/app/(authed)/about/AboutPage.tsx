@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useQuery } from "@tanstack/react-query";
 import {
   Info,
@@ -47,7 +48,7 @@ export default function AboutPage() {
   const available = FORMULAS.filter((f) => f.status === "available").length;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5">
+    <div className="space-y-5">
       <header className="surface overflow-hidden">
         <div className="bg-primary px-6 py-7 text-primary-foreground">
           <div className="flex items-center gap-3">
@@ -75,6 +76,34 @@ export default function AboutPage() {
           <Stat label="Roles supported" value={5} />
         </div>
       </header>
+
+      <section className="surface overflow-hidden">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-center">
+          <Image
+            src="/apatsa.jpeg"
+            alt="Apatsa Kabondo, founder of NutriCare"
+            width={1776}
+            height={2220}
+            sizes="(min-width: 640px) 176px, 100vw"
+            className="h-56 w-full rounded-xl object-cover object-top sm:w-44 sm:shrink-0"
+          />
+          <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-primary">
+              Founder, NutriCare
+            </p>
+            <h2 className="mt-1 font-display text-[20px] font-semibold">
+              Apatsa Kabondo
+            </h2>
+            <p className="mt-1 text-[12.5px] text-muted-foreground">
+              Undergraduate, BSc (Hons) Nutrition and Dietetics
+            </p>
+            <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
+              I conceived NutriCare and oversee its product direction and
+              development.
+            </p>
+          </div>
+        </div>
+      </section>
 
       {SECTIONS.map((s) => (
         <section key={s.title} className="surface p-5">
