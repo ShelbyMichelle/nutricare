@@ -1,4 +1,9 @@
-import { NUTRIENT_KEYS, type NutrientKey } from "@/lib/nutrients";
+import {
+  NUTRIENT_KEYS,
+  type NutrientKey,
+  type NutrientOrigin,
+  type NutrientQualifier,
+} from "@/lib/nutrients";
 import type { Food } from "@/lib/schema";
 
 export function extractNutrients(
@@ -52,6 +57,8 @@ export function serializeFood(row: Food) {
     revision: row.revision,
     created_date: row.createdAt?.toISOString() ?? null,
     nutrients,
+    nutrient_qualifiers: row.nutrientQualifiers ?? {},
+    nutrient_origins: row.nutrientOrigins ?? {},
     ...nutrients,
   };
 }
@@ -92,6 +99,8 @@ export function foodInsertValues(
     verifiedAt: optionalDate(payload.verified_at),
     revision: optionalInt(payload.revision) ?? 1,
     nutrients,
+    nutrientQualifiers: parseNutrientQualifiers(payload.nutrient_qualifiers),
+    nutrientOrigins: parseNutrientOrigins(payload.nutrient_origins),
   };
 }
 
@@ -137,7 +146,40 @@ export function foodUpdateValues(
   if ("verified_at" in payload) values.verifiedAt = optionalDate(payload.verified_at);
   if ("revision" in payload) values.revision = optionalInt(payload.revision) ?? 1;
   if (nutrients) values.nutrients = nutrients;
+  if ("nutrient_qualifiers" in payload)
+    values.nutrientQualifiers = parseNutrientQualifiers(payload.nutrient_qualifiers);
+  if ("nutrient_origins" in payload)
+    values.nutrientOrigins = parseNutrientOrigins(payload.nutrient_origins);
   return values;
+}
+
+function parseNutrientQualifiers(value: unknown): Partial<Record<NutrientKey, NutrientQualifier>> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result: Partial<Record<NutrientKey, NutrientQualifier>> = {};
+  for (const [key, raw] of Object.entries(value)) {
+    if (!NUTRIENT_KEYS.includes(key as NutrientKey) || !raw || typeof raw !== "object") continue;
+    const marker = (raw as { marker?: unknown }).marker;
+    const rawValue = (raw as { raw_value?: unknown }).raw_value;
+    if (
+      (marker === "uncertain" || marker === "assumed" || marker === "quality_check") &&
+      typeof rawValue === "string"
+    ) {
+      result[key as NutrientKey] = { marker, raw_value: rawValue };
+    }
+  }
+  return result;
+}
+
+function parseNutrientOrigins(value: unknown): Partial<Record<NutrientKey, NutrientOrigin>> {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return {};
+  const result: Partial<Record<NutrientKey, NutrientOrigin>> = {};
+  for (const [key, raw] of Object.entries(value)) {
+    if (!NUTRIENT_KEYS.includes(key as NutrientKey)) continue;
+    if (raw === "malawi_analytical" || raw === "borrowed") {
+      result[key as NutrientKey] = raw;
+    }
+  }
+  return result;
 }
 
 function optionalString(value: unknown) {

@@ -29,6 +29,20 @@
       "when": 1795772365426,
       "tag": "0003_resource_owners",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796113454000,
+      "tag": "0004_recipe_factor_library",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796113454001,
+      "tag": "0005_mafoods_food_value_metadata",
+      "breakpoints": true
     }
   ]
 }

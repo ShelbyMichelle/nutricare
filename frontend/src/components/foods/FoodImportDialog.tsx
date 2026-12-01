@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select";
 import { api } from "@/lib/entities";
 import {
-  CSV_TEMPLATE_HEADERS,
+  MAFOODS_TEMPLATE_HEADERS,
   buildImportPreview,
   importSummary,
   type ImportMeta,
@@ -39,11 +39,11 @@ import { PROVENANCE, fmtNutrient, type FoodRecord } from "@/lib/nutrients";
 
 const DEFAULT_META: ImportMeta = {
   edition: "MAFOODS 1st edition, 2019",
-  version: "",
+  version: "July 2019 publication",
   source: "Malawian Food Composition Table 2019 (MAFOODS)",
   source_url: "https://mafoods.luanar.ac.mw/composition-table",
   provenance: "mafoods_2019",
-  markVerified: true,
+  markVerified: false,
 };
 
 type FoodImportDialogProps = {
@@ -109,13 +109,15 @@ export default function FoodImportDialog({
           ready.slice(i, i + 100).map((row) => row.record),
         );
       }
+      const markedValues = ready.reduce((total, row) => total + row.markedValues, 0);
+      const borrowedValues = ready.reduce((total, row) => total + row.borrowedValues, 0);
       await api.entities.AuditLog.create({
         actor_email: verifiedBy ?? "administrator",
         actor_role: "admin",
         action: "Food dataset import",
         target_type: "FoodItem",
         target_label: `${ready.length} foods`,
-        details: `File ${fileName || "unnamed"}; edition ${meta.edition || "not stated"}; version ${meta.version || "not stated"}; provenance ${meta.provenance}; source ${meta.source || "not stated"}`,
+        details: `File ${fileName || "unnamed"}; edition ${meta.edition || "not stated"}; version ${meta.version || "not stated"}; provenance ${meta.provenance}; source ${meta.source || "not stated"}; ${markedValues} qualified nutrient values; ${borrowedValues} values explicitly marked borrowed`,
       });
       queryClient.invalidateQueries({ queryKey: ["foods"] });
       toast.success(`${ready.length} foods imported`);
@@ -133,7 +135,7 @@ export default function FoodImportDialog({
   }
 
   function downloadTemplate() {
-    const blob = new Blob([`${CSV_TEMPLATE_HEADERS}\n`], {
+    const blob = new Blob([`${MAFOODS_TEMPLATE_HEADERS}\n`], {
       type: "text/csv;charset=utf-8",
     });
     const url = URL.createObjectURL(blob);
@@ -152,21 +154,22 @@ export default function FoodImportDialog({
         <DialogHeader>
           <DialogTitle>Import an authorised food dataset</DialogTitle>
           <DialogDescription>
-            Import only a file you are permitted to use. Attribute every record to
-            its source; the MAFOODS table and its borrowed values stay the property
-            of their publishers.
+            Import the authorized MAFOODS 2019 data as a normalized CSV. Keep the
+            food code, source reference, per-value source origin, and any printed
+            value markers so the data remains traceable.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-[11.5px] leading-relaxed text-amber-900">
             <p className="flex items-center gap-1.5 font-semibold">
-              <AlertTriangle className="h-3.5 w-3.5" /> Check the licence first
+              <AlertTriangle className="h-3.5 w-3.5" /> Preserve table qualifiers
             </p>
             <p className="mt-1">
-              A public table is not automatically redistributable. Confirm the reuse
-              terms or obtain permission from the rights holder before bulk importing,
-              then keep the edition, version and citation on every record.
+              Blank cells mean missing data. Square brackets mark uncertain values,
+              round brackets mark assumed values, and curly braces with an asterisk
+              mark a quality-check issue. Keep these marks exactly as printed; the
+              importer stores the number and its marker separately.
             </p>
           </div>
 
@@ -189,7 +192,7 @@ export default function FoodImportDialog({
                 className="mt-1 h-9 rounded-lg"
                 value={meta.version}
                 onChange={(event) => updateMeta({ version: event.target.value })}
-                placeholder="e.g. 2019-06"
+                placeholder="e.g. 2019"
               />
             </div>
             <div>
@@ -247,6 +250,14 @@ export default function FoodImportDialog({
             </div>
           </div>
 
+          <p className="rounded-xl bg-secondary/70 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+            The CSV needs one food per row and one nutrient per column. Put source
+            colors into the <strong>Nutrient origins (JSON)</strong> column, for
+            example: {`{"energy_kcal":"original","iron_mg":"borrowed"}`}. Use
+            the downloaded template; PDF table layout and text order are not imported
+            automatically.
+          </p>
+
           <div className="flex flex-wrap items-center gap-2">
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-border px-3 py-2 text-[12px] font-medium">
               <FileUp className="h-3.5 w-3.5" />
@@ -291,6 +302,24 @@ export default function FoodImportDialog({
                   {preview.unmapped
                     .map((item) => `${item.header} (${item.reason})`)
                     .join(", ")}
+                </p>
+              ) : null}
+              {preview?.datasetWarnings?.length ? (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+                  <p className="font-semibold">Dataset coverage needs review</p>
+                  <ul className="mt-1 list-disc pl-4">
+                    {preview.datasetWarnings.map((warning) => (
+                      <li key={warning}>{warning}</li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+              {preview?.rows.some((row) => row.markedValues || row.borrowedValues) ? (
+                <p className="text-[11px] text-muted-foreground">
+                  {preview.rows.reduce((sum, row) => sum + row.markedValues, 0)}
+                  {" "}values carry printed uncertainty/assumption markers;{" "}
+                  {preview.rows.reduce((sum, row) => sum + row.borrowedValues, 0)}
+                  {" "}values are marked as borrowed.
                 </p>
               ) : null}
               <div className="max-h-72 overflow-auto rounded-xl border border-border/70 scrollbar-slim">

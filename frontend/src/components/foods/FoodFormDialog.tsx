@@ -248,12 +248,24 @@ export default function FoodFormDialog({
               `Revised: ${changed.slice(0, 8).join(", ")}${
                 changed.length > 8 ? "…" : ""
               }`,
-            previous: NUTRIENTS.map((nutrient) => ({
-              key: nutrient.key,
-              label: nutrient.label,
-              unit: nutrient.unit,
-              value: nutrientValue(food, nutrient.key),
-            })),
+            previous: [
+              ...NUTRIENTS.map((nutrient) => ({
+                key: nutrient.key,
+                label: nutrient.label,
+                unit: nutrient.unit,
+                value: nutrientValue(food, nutrient.key),
+              })),
+              ...Object.entries(food.nutrient_qualifiers ?? {}).map(([key, qualifier]) => ({
+                key: `${key}_source_marker`,
+                label: `${NUTRIENTS.find((item) => item.key === key)?.label ?? key} source marker`,
+                value: qualifier?.raw_value ?? null,
+              })),
+              ...Object.entries(food.nutrient_origins ?? {}).map(([key, origin]) => ({
+                key: `${key}_origin`,
+                label: `${NUTRIENTS.find((item) => item.key === key)?.label ?? key} source origin`,
+                value: origin ?? null,
+              })),
+            ],
             dataset_edition: food.dataset_edition,
             dataset_version: food.dataset_version,
           });

@@ -140,6 +140,14 @@ export const foods = pgTable("foods", {
   verifiedAt: timestamp("verified_at", { withTimezone: true }),
   revision: integer("revision").notNull().default(1),
   nutrients: jsonb("nutrients").$type<Record<string, number | null>>().default({}),
+  nutrientQualifiers: jsonb("nutrient_qualifiers")
+    .$type<Record<string, { marker: "uncertain" | "assumed" | "quality_check"; raw_value: string }>>()
+    .notNull()
+    .default({}),
+  nutrientOrigins: jsonb("nutrient_origins")
+    .$type<Record<string, "malawi_analytical" | "borrowed">>()
+    .notNull()
+    .default({}),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 

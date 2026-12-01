@@ -110,6 +110,13 @@ export type NutrientMeta = {
 
 export type NutrientValues = Partial<Record<NutrientKey, number | null>>;
 
+export type NutrientQualifier = {
+  marker: "uncertain" | "assumed" | "quality_check";
+  raw_value: string;
+};
+
+export type NutrientOrigin = "malawi_analytical" | "borrowed";
+
 export type FoodRecord = {
   id: string;
   name: string;
@@ -134,6 +141,8 @@ export type FoodRecord = {
   year?: number | null;
   seasonality?: string | null;
   notes?: string | null;
+  nutrient_qualifiers?: Partial<Record<NutrientKey, NutrientQualifier>> | null;
+  nutrient_origins?: Partial<Record<NutrientKey, NutrientOrigin>> | null;
   image_url?: string | null;
   image_credit?: string | null;
   verified?: boolean | null;
@@ -396,6 +405,12 @@ export const DATA_QUALITY = [
     tone: "gray",
     blurb: "No verified nutrient values recorded yet.",
   },
+  {
+    value: "mafoods_published",
+    label: "Published MAFOODS record",
+    tone: "blue",
+    blurb: "Transcribed from the published table; individual values may have different sources or qualifiers.",
+  },
 ] as const;
 
 export const PROVENANCE = [
@@ -435,7 +450,7 @@ export const MAFOODS = {
   title: "Malawian Food Composition Table 2019 (MAFOODS), 1st edition",
   publisher: "Malawi Food Data System, LUANAR",
   url: "https://mafoods.luanar.ac.mw/composition-table",
-  note: "Values must come from an authorised copy of the table. Attribute every imported record to MAFOODS and its original source, and check the reuse licence before importing or republishing the dataset.",
+  note: "Keep each MAFOODS food code, reference, edition, and source marker with its values. Blank cells are missing data; bracketed values have source-specific qualifications and must not be presented as unqualified measurements.",
 };
 
 export const labelOf = (

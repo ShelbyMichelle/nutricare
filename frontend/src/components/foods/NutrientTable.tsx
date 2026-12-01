@@ -49,13 +49,17 @@ export default function NutrientTable({
               <table className="w-full text-left text-[12px]">
                 <tbody>
                   {rows.map((nutrient) => {
+                    const sourceFood =
+                      values && "id" in values ? (values as FoodRecord) : null;
                     const value =
-                      values && "id" in values
-                        ? nutrientValue(values as FoodRecord, nutrient.key)
+                      sourceFood
+                        ? nutrientValue(sourceFood, nutrient.key)
                         : (values as NutrientValues | null | undefined)?.[
                             nutrient.key
                           ];
                     const absent = isMissing(value);
+                    const qualifier = sourceFood?.nutrient_qualifiers?.[nutrient.key];
+                    const origin = sourceFood?.nutrient_origins?.[nutrient.key];
                     return (
                       <tr
                         key={nutrient.key}
@@ -63,6 +67,33 @@ export default function NutrientTable({
                       >
                         <td className={cn("px-3", compact ? "py-1.5" : "py-2")}>
                           {nutrient.label}
+                          {qualifier ? (
+                            <span
+                              className="ml-1.5 rounded bg-amber-100 px-1 py-0.5 text-[9px] font-semibold text-amber-900"
+                              title={`Source marker ${qualifier.raw_value}: ${qualifier.marker.replace("_", " ")}`}
+                            >
+                              {qualifier.marker === "uncertain"
+                                ? "uncertain"
+                                : qualifier.marker === "assumed"
+                                  ? "assumed"
+                                  : "quality note"}
+                            </span>
+                          ) : null}
+                          {origin === "borrowed" ? (
+                            <span
+                              className="ml-1 rounded bg-sky-100 px-1 py-0.5 text-[9px] font-medium text-sky-900"
+                              title="This nutrient value was borrowed from a matched external source."
+                            >
+                              borrowed
+                            </span>
+                          ) : origin === "malawi_analytical" ? (
+                            <span
+                              className="ml-1 rounded bg-emerald-100 px-1 py-0.5 text-[9px] font-medium text-emerald-900"
+                              title="This nutrient value is marked in the publication as original Malawian analytical data."
+                            >
+                              Malawi analysis
+                            </span>
+                          ) : null}
                         </td>
                         <td
                           className={cn(

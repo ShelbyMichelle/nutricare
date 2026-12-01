@@ -9,6 +9,7 @@ import {
   serializeFood,
 } from "@/lib/food-serialize";
 import { foods } from "@/lib/schema";
+import { NUTRIENT_KEYS } from "@/lib/nutrients";
 
 type Params = { params: Promise<{ id: string }> };
 
@@ -29,13 +30,12 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const payload = (await request.json()) as Record<string, unknown>;
-    const hasNutrientKeys = Object.keys(payload).some((key) =>
-      key.match(
-        /^(energy_kcal|protein_g|carb_g|fat_g|fibre_g|iron_mg|zinc_mg|calcium_mg|vitamin_a_ug|vitamin_c_mg|folate_ug|sodium_mg)$/,
-      ),
-    );
+    const changedNutrientKeys = NUTRIENT_KEYS.filter((key) => key in payload);
+    const hasNutrientKeys = changedNutrientKeys.length > 0;
 
     let nutrients: Record<string, number | null> | undefined;
+    let nutrientQualifiers: Record<string, unknown> | undefined;
+    let nutrientOrigins: Record<string, unknown> | undefined;
     if (hasNutrientKeys) {
       const [existing] = await db
         .select()
@@ -46,9 +46,43 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(existing?.nutrients ?? {}),
         ...extractNutrients(payload),
       };
+
+      nutrientQualifiers = { ...(existing?.nutrientQualifiers ?? {}) };
+      nutrientOrigins = { ...(existing?.nutrientOrigins ?? {}) };
+      for (const key of changedNutrientKeys) {
+        const next = extractNutrients({ [key]: payload[key] })[key];
+        const previous = existing?.nutrients?.[key];
+        if (String(previous ?? "") !== String(next ?? "")) {
+          delete nutrientQualifiers[key];
+          delete nutrientOrigins[key];
+          // These are duplicate API keys for the same table value.
+          if (key === "carb_g" || key === "available_carbohydrate_g") {
+            delete nutrientQualifiers.carb_g;
+            delete nutrientQualifiers.available_carbohydrate_g;
+            delete nutrientOrigins.carb_g;
+            delete nutrientOrigins.available_carbohydrate_g;
+          }
+        }
+      }
     }
 
     const values = foodUpdateValues(payload, nutrients);
+    if (nutrientQualifiers) {
+      values.nutrientQualifiers = {
+        ...nutrientQualifiers,
+        ...(payload.nutrient_qualifiers && typeof payload.nutrient_qualifiers === "object"
+          ? payload.nutrient_qualifiers
+          : {}),
+      };
+    }
+    if (nutrientOrigins) {
+      values.nutrientOrigins = {
+        ...nutrientOrigins,
+        ...(payload.nutrient_origins && typeof payload.nutrient_origins === "object"
+          ? payload.nutrient_origins
+          : {}),
+      };
+    }
     const [row] = await db
       .update(foods)
       .set(values)

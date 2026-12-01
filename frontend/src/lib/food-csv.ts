@@ -1,7 +1,7 @@
 // CSV parsing and validation for authorised food-dataset imports.
 // The file is parsed in the browser, previewed row by row, and only written after
-// an administrator confirms. Nothing is estimated: unreadable or qualified values
-// are reported, not filled in.
+// an administrator confirms. Unreadable/limit values stay missing; publication
+// qualifiers and source origins are preserved alongside their numeric values.
 
 import {
   DATA_QUALITY,
@@ -9,6 +9,8 @@ import {
   NUTRIENTS,
   NUTRIENT_KEYS,
   PREPARATION_STATES,
+  type NutrientOrigin,
+  type NutrientQualifier,
   type FoodRecord,
   type NutrientKey,
 } from "@/lib/nutrients";
@@ -37,6 +39,8 @@ export type ImportPreviewRow = {
   duplicateOf: string | null;
   duplicateReason: string | null;
   quality: string;
+  markedValues: number;
+  borrowedValues: number;
 };
 
 function numOrNull(raw: string | number | null | undefined) {
@@ -45,16 +49,46 @@ function numOrNull(raw: string | number | null | undefined) {
   return Number.isFinite(value) ? value : null;
 }
 
+// Column labels used by the 2019 printed table and by a normalized spreadsheet
+// made from it. Multiple spellings are accepted, but no column is guessed from
+// its position: each mapped header is shown in the import preview.
+const MAFOODS_NUTRIENT_ALIASES: Partial<Record<NutrientKey, string[]>> = {
+  moisture_g: ["mois", "mois g"], nitrogen_g: ["n", "n g"],
+  energy_kcal: ["energy kcal", "energy kcal per 100g"],
+  energy_kj: ["energy kj", "energy kj per 100g"], protein_g: ["prot", "prot g"],
+  saturated_fat_g: ["safa", "safa g"], monounsaturated_fat_g: ["mufa", "mufa g"],
+  polyunsaturated_fat_g: ["pufa", "pufa g"], cholesterol_mg: ["chol", "chol mg"],
+  total_carbohydrate_g: ["cho total", "cho total g", "cho total carbohydrate"],
+  available_carbohydrate_g: ["cho avail", "cho avail g", "cho available"],
+  total_sugars_g: ["total sugar", "total sugars", "total sugar g"],
+  added_sugars_g: ["added sugar", "added sugar g"],
+  fibre_g: ["fiber", "fiber g", "dietary fiber"], calcium_mg: ["ca", "ca mg"],
+  iron_mg: ["fe", "fe mg"], magnesium_mg: ["mg", "mg mg"],
+  phosphorus_mg: ["p", "p mg"], potassium_mg: ["k", "k mg"], sodium_mg: ["na", "na mg"],
+  zinc_mg: ["zn", "zn mg"], copper_mg: ["cu", "cu mg"],
+  manganese_ug: ["mn", "mn mcg", "mn ug"], iodine_ug: ["i", "i mcg", "i ug"],
+  selenium_ug: ["se", "se mcg", "se ug"],
+  vitamin_a_rae_ug: ["vita rae", "vita rae mcg", "vit a rae"],
+  vitamin_a_re_ug: ["vita re", "vita re mcg", "vit a re"],
+  thiamin_mg: ["thia", "thia mg", "vit b1"], riboflavin_mg: ["ribo", "ribo mg", "vit b2"],
+  niacin_mg: ["niac", "niac mg", "vit b3"], vitamin_b6_mg: ["vitb6", "vit b6", "vit b6 mg"],
+  folate_ug: ["folate mcg", "folate ug"],
+  vitamin_b12_ug: ["vitb12", "vit b12", "vit b12 mcg", "vit b12 ug"],
+  pantothenate_mg: ["panto", "panto mg"], biotin_ug: ["biot", "biot mcg", "biot ug"],
+  vitamin_c_mg: ["vitc", "vit c", "vit c mg"], vitamin_d_ug: ["vitd", "vit d", "vit d mcg", "vit d ug"],
+  vitamin_e_mg: ["vite", "vit e", "vit e mg"], phytate_mg: ["phytate", "phytate mg"],
+};
+
 export const IMPORT_FIELDS: ImportField[] = [
   {
     key: "food_code",
     label: "Food code",
-    aliases: ["food code", "code", "foodcode", "item code", "mafoods code"],
+    aliases: ["food code", "code", "foodcode", "item code", "mafoods code", "food item code"],
   },
   {
     key: "name",
     label: "Food name",
-    aliases: ["name", "food name", "food", "food description", "description"],
+    aliases: ["name", "food name", "food", "food description", "description", "food item name"],
   },
   {
     key: "english_name",
@@ -69,7 +103,7 @@ export const IMPORT_FIELDS: ImportField[] = [
   {
     key: "food_group",
     label: "Food group",
-    aliases: ["food group", "group", "foodgroup", "category"],
+    aliases: ["food group", "group", "foodgroup", "category", "food group code"],
   },
   {
     key: "preparation_state",
@@ -105,7 +139,12 @@ export const IMPORT_FIELDS: ImportField[] = [
   {
     key: "reference",
     label: "Reference",
-    aliases: ["reference", "citation", "table", "page"],
+    aliases: ["reference", "citation", "table", "page", "reference code", "source reference"],
+  },
+  {
+    key: "nutrient_origins",
+    label: "Nutrient origins (JSON)",
+    aliases: ["nutrient origins", "nutrient origins json", "value origins", "value origins json"],
   },
   {
     key: "year",
@@ -131,6 +170,7 @@ export const IMPORT_FIELDS: ImportField[] = [
       `${nutrient.label.toLowerCase()} (${nutrient.unit})`.toLowerCase(),
       nutrient.key,
       nutrient.key.replace(/_(kcal|g|mg|ug)$/, ""),
+      ...(MAFOODS_NUTRIENT_ALIASES[nutrient.key] ?? []),
     ],
   })),
 ];
@@ -206,6 +246,20 @@ const LEGACY_GROUPS: Record<string, (typeof FOOD_GROUPS)[number]["value"]> = {
 export function normaliseGroup(raw: string) {
   const text = normalise(raw);
   if (!text) return { value: "other" as const, guessed: true };
+  const mafoodsCode = text.match(/\bmw0?([1-8])\b/);
+  if (mafoodsCode) {
+    const byCode: Record<string, (typeof FOOD_GROUPS)[number]["value"]> = {
+      "1": "staples",
+      "2": "legumes",
+      "3": "animal",
+      "4": "vegetables",
+      "5": "fruits",
+      "6": "fats",
+      "7": "baby_foods",
+      "8": "other",
+    };
+    return { value: byCode[mafoodsCode[1]], guessed: false };
+  }
   const legacy = LEGACY_GROUPS[text.replace(/ /g, "_")];
   if (legacy) return { value: legacy, guessed: true };
   const direct = FOOD_GROUPS.find(
@@ -239,6 +293,7 @@ export function normalisePrep(raw: string) {
 
 export function normaliseQuality(raw: string, hasValues: boolean) {
   const text = normalise(raw);
+  if (/mafoods|published table/.test(text)) return "mafoods_published";
   if (/analytic|analytical|measured/.test(text)) return "analytical";
   if (/recipe|calculated/.test(text)) return "recipe_calculated";
   if (/borrow|other database|imported/.test(text)) return "borrowed";
@@ -246,7 +301,11 @@ export function normaliseQuality(raw: string, hasValues: boolean) {
   return hasValues ? "user_entered" : "awaiting_data";
 }
 
-function readNutrient(rawValue: string) {
+function readNutrient(rawValue: string): {
+  value: number | null;
+  warning: string | null;
+  qualifier?: NutrientQualifier;
+} {
   const text = String(rawValue ?? "").trim();
   if (!text) return { value: null as number | null, warning: null as string | null };
   if (/^(tr|trace|tr\.)$/i.test(text)) {
@@ -262,7 +321,23 @@ function readNutrient(rawValue: string) {
       warning: `Value "${text}" is a limit, not a measured amount; left blank.`,
     };
   }
-  const cleaned = text.replace(/,/g, "").replace(/[^0-9.+-]/g, "");
+  let numericText = text;
+  let marker: NutrientQualifier["marker"] | undefined;
+  const wrapped = text.match(/^(\[|\(|\{)\s*(.*?)\s*(\]|\)|\})(\*)?$/);
+  if (wrapped) {
+    numericText = wrapped[2];
+    if (wrapped[1] === "[" && wrapped[3] === "]") marker = "uncertain";
+    else if (wrapped[1] === "(" && wrapped[3] === ")") marker = "assumed";
+    else if (wrapped[1] === "{" && wrapped[3] === "}" && wrapped[4] === "*") {
+      marker = "quality_check";
+    } else {
+      return {
+        value: null,
+        warning: `Could not interpret source marker in "${text}"; left blank for review.`,
+      };
+    }
+  }
+  const cleaned = numericText.replace(/,/g, "").replace(/[^0-9.+-]/g, "");
   const value = numOrNull(cleaned);
   if (value === null) {
     return {
@@ -270,7 +345,94 @@ function readNutrient(rawValue: string) {
       warning: `Could not read "${text}" as a number; left blank for review.`,
     };
   }
+  if (marker) {
+    const descriptions = {
+      uncertain: "The published table marks this value as uncertain.",
+      assumed: "The published table marks this value as assumed.",
+      quality_check:
+        "The published table marks a proximate or ash quality-check issue for this value.",
+    };
+    return {
+      value,
+      warning: descriptions[marker],
+      qualifier: { marker, raw_value: text },
+    };
+  }
+  if (text.includes("*") || /[\[\](){}]/.test(text)) {
+    return {
+      value: null,
+      warning: `Unrecognized source marker in "${text}"; left blank for review.`,
+    };
+  }
   return { value, warning: null };
+}
+
+function parseNutrientOrigins(raw: string, warnings: string[]) {
+  const origins: Partial<Record<NutrientKey, NutrientOrigin>> = {};
+  if (!raw) return origins;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    warnings.push("Nutrient origins must be a JSON object; no per-value origin was imported.");
+    return origins;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    warnings.push("Nutrient origins must be a JSON object; no per-value origin was imported.");
+    return origins;
+  }
+  const nutrientFields = IMPORT_FIELDS.filter((field) => NUTRIENT_KEYS.includes(field.key as NutrientKey));
+  for (const [rawKey, rawOrigin] of Object.entries(parsed)) {
+    const key = normalise(rawKey);
+    const field = nutrientFields.find((candidate) =>
+      [candidate.key, ...candidate.aliases].some((alias) => normalise(alias) === key),
+    );
+    if (!field) {
+      warnings.push(`Unknown nutrient origin key "${rawKey}" was ignored.`);
+      continue;
+    }
+    const originText = normalise(rawOrigin);
+    if (["original", "malawi", "analytical", "malawi analytical", "black"].includes(originText)) {
+      origins[field.key as NutrientKey] = "malawi_analytical";
+    } else if (["borrowed", "factored", "matched", "blue"].includes(originText)) {
+      origins[field.key as NutrientKey] = "borrowed";
+    } else {
+      warnings.push(`Unknown origin "${String(rawOrigin)}" for ${rawKey}; use original or borrowed.`);
+    }
+  }
+  return origins;
+}
+
+export function mafoodsDatasetReview(rows: ImportPreviewRow[]) {
+  const warnings: string[] = [];
+  const coded = rows.filter((row) => /^MW0[1-8]_\d{4}$/i.test(row.record.food_code ?? ""));
+  const uniqueCodes = new Set(coded.map((row) => row.record.food_code!.toUpperCase()));
+  if (uniqueCodes.size !== coded.length) {
+    warnings.push(`${coded.length - uniqueCodes.size} duplicate MAFOODS food code${coded.length - uniqueCodes.size === 1 ? "" : "s"} found.`);
+  }
+  if (rows.length !== 316) {
+    warnings.push(`This file has ${rows.length} rows; the complete 2019 table contains 316 food records.`);
+  }
+  if (coded.length !== rows.length) {
+    warnings.push(`${rows.length - coded.length} rows do not have a recognized MW group and four-digit food code.`);
+  }
+  const expected: Record<string, number> = {
+    MW01: 70, MW02: 19, MW03: 69, MW04: 36,
+    MW05: 25, MW06: 5, MW07: 84, MW08: 8,
+  };
+  if (coded.length === 316) {
+    const counts = new Map<string, number>();
+    for (const row of rows) {
+      const group = row.record.food_code!.slice(0, 4).toUpperCase();
+      counts.set(group, (counts.get(group) ?? 0) + 1);
+    }
+    for (const [group, count] of Object.entries(expected)) {
+      if ((counts.get(group) ?? 0) !== count) {
+        warnings.push(`${group} has ${counts.get(group) ?? 0} records; the publication lists ${count}.`);
+      }
+    }
+  }
+  return warnings;
 }
 
 /** Map one CSV to food records with per-row errors, warnings and duplicate flags. */
@@ -286,6 +448,7 @@ export function buildImportPreview(
       unmapped: [] as Array<{ header: string; reason: string }>,
       rows: [] as ImportPreviewRow[],
       error: "The file needs a header row and at least one food row.",
+      datasetWarnings: [] as string[],
     };
   }
 
@@ -312,6 +475,7 @@ export function buildImportPreview(
       unmapped,
       rows: [] as ImportPreviewRow[],
       error: "No food-name column found in the header row.",
+      datasetWarnings: [] as string[],
     };
   }
 
@@ -354,12 +518,41 @@ export function buildImportPreview(
 
     const prep = normalisePrep(get("preparation_state"));
     const values: Partial<Record<NutrientKey, number | null>> = {};
+    const qualifiers: Partial<Record<NutrientKey, NutrientQualifier>> = {};
     let recorded = 0;
+    let markedValues = 0;
     for (const key of NUTRIENT_KEYS) {
-      const { value, warning } = readNutrient(get(key));
+      const { value, warning, qualifier } = readNutrient(get(key));
       values[key] = value;
       if (value !== null) recorded += 1;
+      if (qualifier) {
+        qualifiers[key] = qualifier;
+        markedValues += 1;
+      }
       if (warning) warnings.push(`${key}: ${warning}`);
+    }
+    // The 2019 table's "CHO avail" is the application's canonical carb_g
+    // value; retain both names because older saved records use carb_g.
+    if (values.available_carbohydrate_g !== undefined) {
+      values.carb_g = values.available_carbohydrate_g;
+      if (qualifiers.available_carbohydrate_g) {
+        qualifiers.carb_g = qualifiers.available_carbohydrate_g;
+      }
+    }
+    const origins = parseNutrientOrigins(get("nutrient_origins"), warnings);
+    if (origins.available_carbohydrate_g) {
+      origins.carb_g = origins.available_carbohydrate_g;
+    }
+    const borrowedValues = Object.values(origins).filter((origin) => origin === "borrowed").length;
+    if (meta.provenance === "mafoods_2019" && recorded && !get("nutrient_origins")) {
+      warnings.push("Per-nutrient source (original Malawi analysis or borrowed value) was not supplied.");
+    } else if (meta.provenance === "mafoods_2019") {
+      const missingOrigins = Object.entries(values).filter(
+        ([key, value]) => value !== null && value !== undefined && !origins[key as NutrientKey],
+      ).length;
+      if (missingOrigins) {
+        warnings.push(`${missingOrigins} recorded nutrient value${missingOrigins === 1 ? " has" : "s have"} no per-value source marker.`);
+      }
     }
     if (!recorded) {
       warnings.push(
@@ -368,6 +561,26 @@ export function buildImportPreview(
     }
 
     const code = get("food_code");
+    let originIncomplete = false;
+    if (meta.provenance === "mafoods_2019") {
+      if (!/^MW0[1-8]_\d{4}$/i.test(code)) {
+        errors.push("MAFOODS records require a code in the format MW01_0001.");
+      } else {
+        const codeGroup = normaliseGroup(code.slice(0, 4));
+        if (get("food_group") && codeGroup.value !== group.value) {
+          errors.push(`Food group ${get("food_group")} conflicts with code ${code.slice(0, 4)}.`);
+        }
+      }
+      if (!get("reference")) {
+        errors.push("MAFOODS records require their printed reference code.");
+      }
+      originIncomplete = recorded > 0 && Object.entries(values).some(
+        ([key, value]) => value !== null && value !== undefined && !origins[key as NutrientKey],
+      );
+      if (prep === "not_stated") {
+        warnings.push("Preparation state is not a separate field; retain it in the published food description if it is part of the name.");
+      }
+    }
     const codeKey = code.trim().toLowerCase();
     const nameKey = `${normalise(name)}|${prep}`;
     let duplicateOf: string | null = null;
@@ -391,7 +604,12 @@ export function buildImportPreview(
     if (codeKey) seenCodes.set(codeKey, { name });
     seenNames.set(nameKey, { name });
 
-    const quality = normaliseQuality(get("data_quality"), recorded > 0);
+    const qualityInput = get("data_quality");
+    const quality =
+      meta.provenance === "mafoods_2019" &&
+      (!qualityInput || normaliseQuality(qualityInput, recorded > 0) === "mafoods_published")
+        ? "mafoods_published"
+        : normaliseQuality(qualityInput, recorded > 0);
     const year = numOrNull(get("year"));
     if (get("year") && year === null) {
       warnings.push(`Could not read year "${get("year")}".`);
@@ -410,14 +628,23 @@ export function buildImportPreview(
       source: get("source") || meta.source || undefined,
       source_url: get("source_url") || meta.source_url || undefined,
       reference: get("reference") || undefined,
-      year: year ?? undefined,
+      year: year ?? (meta.provenance === "mafoods_2019" ? 2019 : undefined),
       notes: get("notes") || undefined,
+      nutrient_qualifiers: qualifiers,
+      nutrient_origins: origins,
       image_url: get("image_url") || undefined,
       dataset_edition: meta.edition || undefined,
       dataset_version: meta.version || undefined,
       provenance: meta.provenance || "mafoods_2019",
-      verified: !!meta.markVerified && !errors.length,
-      verified_by: meta.markVerified ? meta.verifiedBy : undefined,
+      verified:
+        !!meta.markVerified &&
+        !errors.length &&
+        recorded > 0 &&
+        !originIncomplete,
+      verified_by:
+        meta.markVerified && !errors.length && recorded > 0 && !originIncomplete
+          ? meta.verifiedBy
+          : undefined,
       revision: 1,
       ...values,
     } satisfies FoodRecord;
@@ -430,10 +657,19 @@ export function buildImportPreview(
       duplicateOf,
       duplicateReason,
       quality,
+      markedValues,
+      borrowedValues,
     };
   });
 
-  return { headerMap, unmapped, rows, error: null as string | null };
+  return {
+    headerMap,
+    unmapped,
+    rows,
+    error: null as string | null,
+    datasetWarnings:
+      meta.provenance === "mafoods_2019" ? mafoodsDatasetReview(rows) : [],
+  };
 }
 
 export function importSummary(rows: ImportPreviewRow[] = []) {
@@ -445,7 +681,7 @@ export function importSummary(rows: ImportPreviewRow[] = []) {
   };
 }
 
-export const CSV_TEMPLATE_HEADERS = [
+const LEGACY_CSV_TEMPLATE_HEADERS = [
   "Food code",
   "Food name",
   "English name",
@@ -480,3 +716,20 @@ export const CSV_TEMPLATE_HEADERS = [
 ].join(",");
 
 export const DATA_QUALITY_OPTIONS = DATA_QUALITY;
+
+export const MAFOODS_TEMPLATE_HEADERS = [
+  "Food code", "Food name", "English name", "Local names", "Food group",
+  "Preparation state", "Data quality", "Nutrient origins (JSON)",
+  "Moisture (g)", "Energy (kcal)", "Energy (kJ)", "Nitrogen (g)",
+  "Protein (g)", "Fat (g)", "SAFA (g)", "MUFA (g)", "PUFA (g)",
+  "Cholesterol (mg)", "CHO total (g)", "CHO avail (g)", "Total sugars (g)",
+  "Added sugars (g)", "Fibre (g)", "Starch (g)", "Ash (g)",
+  "Calcium (mg)", "Iron (mg)", "Magnesium (mg)", "Phosphorus (mg)",
+  "Potassium (mg)", "Sodium (mg)", "Zinc (mg)", "Copper (mg)",
+  "Manganese (mcg)", "Iodine (mcg)", "Selenium (mcg)",
+  "Vitamin A RAE (mcg)", "Vitamin A RE (mcg)", "Thiamin (mg)",
+  "Riboflavin (mg)", "Niacin (mg)", "Vitamin B6 (mg)", "Folate (mcg)",
+  "Vitamin B12 (mcg)", "Pantothenate (mg)", "Biotin (mcg)",
+  "Vitamin C (mg)", "Vitamin D (mcg)", "Vitamin E (mg)", "Phytate (mg)",
+  "Source", "Reference", "Year", "Notes",
+].join(",");
