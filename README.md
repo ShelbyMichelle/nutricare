@@ -131,3 +131,4 @@ Sessions use an HttpOnly `auth_token` cookie.
 - `POST /api/account/export` returns account, profile, subscriptions, payments, MFA factors (no secrets), portal logs, care plans, appointments, owned/linked patients and ADIME clinical records.
 - Audit logs cover auth (login/logout/password reset/MFA), patient CRUD, assessment/intervention/monitoring mutations, uploads, account export, and existing admin reference-data actions.
 - Login, forgot-password and MFA verify are rate-limited. Password reset bumps `users.session_version` so outstanding JWTs stop working. Self-service profiles cannot claim `clinic_admin` (admin grant only).
+- Admin invites email a 7-day set-password link via Resend. Google/invite accounts can set a password in Settings (or via forgot-password). Clinic administrators manage their team at `/clinic`.

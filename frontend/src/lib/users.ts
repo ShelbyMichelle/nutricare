@@ -7,6 +7,7 @@ export function toPublicUser(user: User) {
     full_name: user.fullName,
     avatar_url: user.avatarUrl,
     role: user.role ?? "user",
+    has_password: Boolean(user.hashedPassword),
     created_date: user.createdAt.toISOString(),
     created_at: user.createdAt.toISOString(),
   };

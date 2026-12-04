@@ -37,15 +37,19 @@ export async function POST(request: NextRequest) {
       .select({
         id: users.id,
         hashedPassword: users.hashedPassword,
+        googleId: users.googleId,
       })
       .from(users)
       .where(eq(users.email, email))
       .limit(1);
 
-    // Only issue a reset token for accounts that can use email/password login.
+    // Issue for any existing account (password reset, Google set-password, or invite activation).
     // Always return the same generic response either way.
-    if (user?.hashedPassword) {
-      await issuePasswordResetToken(user.id, email);
+    let detail = "no_account";
+    if (user) {
+      const purpose = user.hashedPassword ? "reset" : "set";
+      await issuePasswordResetToken(user.id, email, { purpose });
+      detail = purpose === "reset" ? "token_issued" : "set_password_issued";
     }
 
     await writeAuditLog({
@@ -53,7 +57,7 @@ export async function POST(request: NextRequest) {
       action: "auth.password_reset_request",
       targetType: "User",
       targetLabel: email,
-      details: user?.hashedPassword ? "token_issued" : "no_password_account",
+      details: detail,
     });
 
     return NextResponse.json(GENERIC_RESPONSE);

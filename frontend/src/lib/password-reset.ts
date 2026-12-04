@@ -7,6 +7,9 @@ import { hashPassword } from "@/lib/password";
 import { passwordResetTokens, users } from "@/lib/schema";
 
 const RESET_TOKEN_TTL_MS = 1000 * 60 * 60; // 1 hour
+const INVITE_TOKEN_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
+
+export type PasswordLinkPurpose = "reset" | "invite" | "set";
 
 export function hashResetToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
@@ -16,8 +19,8 @@ export function createRawResetToken() {
   return randomBytes(32).toString("hex");
 }
 
-export function getResetTokenExpiry(from = new Date()) {
-  return new Date(from.getTime() + RESET_TOKEN_TTL_MS);
+export function getResetTokenExpiry(from = new Date(), ttlMs = RESET_TOKEN_TTL_MS) {
+  return new Date(from.getTime() + ttlMs);
 }
 
 export function getAppOrigin() {
@@ -28,10 +31,76 @@ export function getAppOrigin() {
   );
 }
 
-export async function issuePasswordResetToken(userId: number, email: string) {
+function emailCopy(purpose: PasswordLinkPurpose, resetUrl: string) {
+  if (purpose === "invite") {
+    return {
+      subject: "You're invited to NutriCare",
+      text: [
+        "You have been invited to NutriCare.",
+        "",
+        "Open this link to set your password and activate your account (expires in 7 days):",
+        resetUrl,
+        "",
+        "If you did not expect this invitation, you can ignore this email.",
+      ].join("\n"),
+      html: `
+        <p>You have been invited to NutriCare.</p>
+        <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Set your password</a></p>
+        <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
+        <p style="color:#666;font-size:14px">This link expires in 7 days. If you did not expect this invitation, you can ignore this email.</p>
+      `.trim(),
+    };
+  }
+  if (purpose === "set") {
+    return {
+      subject: "Set your NutriCare password",
+      text: [
+        "Set a password for your NutriCare account.",
+        "",
+        `Open this link to choose a password (expires in 1 hour):`,
+        resetUrl,
+        "",
+        "If you did not request this, you can ignore this email.",
+      ].join("\n"),
+      html: `
+        <p>Set a password for your NutriCare account.</p>
+        <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Set password</a></p>
+        <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
+        <p style="color:#666;font-size:14px">This link expires in 1 hour. If you did not request this, you can ignore this email.</p>
+      `.trim(),
+    };
+  }
+  return {
+    subject: "Reset your NutriCare password",
+    text: [
+      "We received a request to reset your NutriCare password.",
+      "",
+      `Open this link to choose a new password (expires in 1 hour):`,
+      resetUrl,
+      "",
+      "If you did not request this, you can ignore this email.",
+    ].join("\n"),
+    html: `
+      <p>We received a request to reset your NutriCare password.</p>
+      <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Reset password</a></p>
+      <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
+      <p style="color:#666;font-size:14px">This link expires in 1 hour. If you did not request this, you can ignore this email.</p>
+    `.trim(),
+  };
+}
+
+export async function issuePasswordResetToken(
+  userId: number,
+  email: string,
+  options?: { purpose?: PasswordLinkPurpose; ttlMs?: number },
+) {
+  const purpose = options?.purpose ?? "reset";
+  const ttlMs =
+    options?.ttlMs ??
+    (purpose === "invite" ? INVITE_TOKEN_TTL_MS : RESET_TOKEN_TTL_MS);
   const rawToken = createRawResetToken();
   const tokenHash = hashResetToken(rawToken);
-  const expiresAt = getResetTokenExpiry();
+  const expiresAt = getResetTokenExpiry(new Date(), ttlMs);
 
   // Invalidate any unused tokens for this user.
   await db
@@ -51,33 +120,22 @@ export async function issuePasswordResetToken(userId: number, email: string) {
   });
 
   const resetUrl = `${getAppOrigin()}/reset-password?token=${rawToken}`;
+  const copy = emailCopy(purpose, resetUrl);
 
   const emailResult = await sendEmail({
     to: email,
-    subject: "Reset your NutriCare password",
-    text: [
-      "We received a request to reset your NutriCare password.",
-      "",
-      `Open this link to choose a new password (expires in 1 hour):`,
-      resetUrl,
-      "",
-      "If you did not request this, you can ignore this email.",
-    ].join("\n"),
-    html: `
-      <p>We received a request to reset your NutriCare password.</p>
-      <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Reset password</a></p>
-      <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
-      <p style="color:#666;font-size:14px">This link expires in 1 hour. If you did not request a reset, you can ignore this email.</p>
-    `.trim(),
+    subject: copy.subject,
+    text: copy.text,
+    html: copy.html,
   });
 
   if (!emailResult.sent) {
-    console.error(`[password-reset] Failed to email reset link for user ${userId}`);
+    console.error(`[password-reset] Failed to email ${purpose} link for user ${userId}`);
   } else if (emailResult.development) {
-    console.info(`[password-reset] Dev reset link for user ${userId}: ${resetUrl}`);
+    console.info(`[password-reset] Dev ${purpose} link for user ${userId}: ${resetUrl}`);
   }
 
-  return { rawToken, resetUrl, expiresAt, emailed: emailResult.sent };
+  return { rawToken, resetUrl, expiresAt, emailed: emailResult.sent, purpose };
 }
 
 export async function resetPasswordWithToken(rawToken: string, newPassword: string) {
@@ -102,10 +160,13 @@ export async function resetPasswordWithToken(rawToken: string, newPassword: stri
 
   await db
     .update(users)
-    .set({ hashedPassword: await hashPassword(newPassword) })
+    .set({
+      hashedPassword: await hashPassword(newPassword),
+      emailVerified: true,
+    })
     .where(eq(users.id, tokenRow.userId));
 
-  // Drop outstanding sessions after a password reset.
+  // Drop outstanding sessions after a password reset/set.
   await bumpSessionVersion(tokenRow.userId);
 
   await db

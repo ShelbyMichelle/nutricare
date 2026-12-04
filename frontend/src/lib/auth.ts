@@ -4,6 +4,7 @@ export type AuthUser = {
   full_name: string | null;
   avatar_url: string | null;
   role?: string | null;
+  has_password?: boolean;
   created_at: string;
   created_date?: string;
 };

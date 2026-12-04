@@ -15,12 +15,17 @@ import {
 } from "@/lib/patient-access";
 import { clinicMemberships, userProfiles, users } from "@/lib/schema";
 
-const CreateSchema = z.object({
-  clinic_id: z.string().min(1),
-  user_id: z.number().int().positive(),
-  role: z.enum(CLINIC_MEMBER_ROLES).optional(),
-  status: z.enum(["active", "invited", "revoked"]).optional(),
-});
+const CreateSchema = z
+  .object({
+    clinic_id: z.string().min(1),
+    user_id: z.number().int().positive().optional(),
+    email: z.string().email().optional(),
+    role: z.enum(CLINIC_MEMBER_ROLES).optional(),
+    status: z.enum(["active", "invited", "revoked"]).optional(),
+  })
+  .refine((value) => value.user_id != null || Boolean(value.email?.trim()), {
+    message: "user_id or email is required",
+  });
 
 export async function GET(request: NextRequest) {
   try {
@@ -88,10 +93,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: "Forbidden" }, { status: 403 });
     }
 
+    let userId = payload.user_id;
+    if (!userId && payload.email) {
+      const [byEmail] = await db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, payload.email.trim().toLowerCase()))
+        .limit(1);
+      userId = byEmail?.id;
+    }
+    if (!userId) {
+      return NextResponse.json({ detail: "User not found" }, { status: 404 });
+    }
+
     const [account] = await db
       .select({ id: users.id })
       .from(users)
-      .where(eq(users.id, payload.user_id))
+      .where(eq(users.id, userId))
       .limit(1);
     if (!account) {
       return NextResponse.json({ detail: "User not found" }, { status: 404 });
@@ -99,7 +117,7 @@ export async function POST(request: NextRequest) {
 
     const row = await upsertClinicMembership({
       clinicId: payload.clinic_id,
-      userId: payload.user_id,
+      userId,
       role,
       status: payload.status ?? "active",
     });
@@ -113,7 +131,7 @@ export async function POST(request: NextRequest) {
       })
       .where(
         and(
-          eq(userProfiles.userId, payload.user_id),
+          eq(userProfiles.userId, userId),
         ),
       );
 

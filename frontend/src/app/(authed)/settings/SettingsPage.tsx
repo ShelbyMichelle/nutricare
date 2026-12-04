@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { setPassword } from "@/lib/api";
 import { api } from "@/lib/entities";
 import { fmtDate } from "@/lib/format";
 import {
@@ -41,7 +42,7 @@ type FormState = {
 export default function SettingsPage() {
   const { profile, user, role, subscription, refresh, isAdmin } =
     useWorkspace();
-  const { logout } = useAuth();
+  const { logout, refresh: refreshAuth } = useAuth();
   const [form, setForm] = useState<FormState>({
     full_name: profile?.full_name ?? user?.full_name ?? "",
     phone: profile?.phone ?? "",
@@ -52,6 +53,9 @@ export default function SettingsPage() {
   });
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState("");
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [workspaceRole, setWorkspaceRole] = useState<string | null>(null);
   const [healthFocus, setHealthFocus] = useState<HealthFocus[] | null>(null);
   const [healthFocusOther, setHealthFocusOther] = useState<string | null>(null);
@@ -131,6 +135,38 @@ export default function SettingsPage() {
     }
   }
 
+  async function savePassword(e: FormEvent) {
+    e.preventDefault();
+    if (newPassword.length < 8) {
+      toast.error("Password must be at least 8 characters");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
+    setBusy("password");
+    try {
+      const hasPassword = Boolean(user?.has_password);
+      await setPassword({
+        new_password: newPassword,
+        ...(hasPassword ? { current_password: currentPassword } : {}),
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      await refreshAuth();
+      await refresh();
+      toast.success(hasPassword ? "Password updated" : "Password set");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not update password",
+      );
+    } finally {
+      setBusy("");
+    }
+  }
+
   async function requestDeletion() {
     if (!user) {
       toast.error("You must be signed in to request deletion");
@@ -190,7 +226,11 @@ export default function SettingsPage() {
                 value={selectedRole}
                 onChange={(e) => setWorkspaceRole(e.target.value)}
               >
-                {WORKSPACE_ROLES.map((item) => (
+                {WORKSPACE_ROLES.filter(
+                  (item) =>
+                    item !== "clinic_admin" ||
+                    selectedRole === "clinic_admin",
+                ).map((item) => (
                   <option key={item} value={item}>{ROLE_META[item].label}</option>
                 ))}
               </select>
@@ -288,6 +328,72 @@ export default function SettingsPage() {
               className="rounded-xl"
             >
               {busy === "profile" ? "Saving…" : "Save profile"}
+            </Button>
+          </div>
+        </form>
+      </section>
+
+      <section className="surface p-5">
+        <h2 className="flex items-center gap-2 text-[16px] font-semibold">
+          <ShieldCheck className="h-4 w-4 text-primary" /> Password
+        </h2>
+        <p className="mt-1 text-[12px] text-muted-foreground">
+          {user?.has_password
+            ? "Change the password used for email sign-in."
+            : "This account signed in with Google or an invite. Set a password to also use email sign-in."}
+        </p>
+        <form onSubmit={savePassword} className="mt-4 grid gap-3 sm:grid-cols-2">
+          {user?.has_password ? (
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="current-password">Current password</Label>
+              <Input
+                id="current-password"
+                type="password"
+                autoComplete="current-password"
+                className="soft-input"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                required
+              />
+            </div>
+          ) : null}
+          <div className="space-y-2">
+            <Label htmlFor="new-password">New password</Label>
+            <Input
+              id="new-password"
+              type="password"
+              autoComplete="new-password"
+              className="soft-input"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              minLength={8}
+              required
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="confirm-password">Confirm password</Label>
+            <Input
+              id="confirm-password"
+              type="password"
+              autoComplete="new-password"
+              className="soft-input"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              minLength={8}
+              required
+            />
+          </div>
+          <div className="sm:col-span-2 flex justify-end">
+            <Button
+              type="submit"
+              disabled={busy === "password"}
+              className="rounded-xl"
+            >
+              {busy === "password"
+                ? "Saving…"
+                : user?.has_password
+                  ? "Update password"
+                  : "Set password"}
             </Button>
           </div>
         </form>

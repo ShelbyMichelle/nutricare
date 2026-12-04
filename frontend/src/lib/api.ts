@@ -114,6 +114,21 @@ export async function resetPassword(input: {
   });
 }
 
+export async function setPassword(input: {
+  new_password: string;
+  current_password?: string;
+}): Promise<AuthResponse & { detail?: string }> {
+  const data = await request<AuthResponse & { detail?: string }>(
+    "/auth/set-password",
+    {
+      method: "POST",
+      body: JSON.stringify(input),
+    },
+  );
+  saveAuth(data);
+  return data;
+}
+
 export async function getMe(): Promise<AuthUser> {
   const data = await request<AuthResponse>("/auth/me");
   saveAuth(data);
