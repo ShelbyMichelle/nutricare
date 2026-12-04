@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import AssessmentHistory from "@/components/adime/AssessmentHistory";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -33,7 +34,34 @@ const emptyLab = (): LabValue => ({
   value: "",
   unit: "",
   date: todayISO(),
+  reference_range: "",
+  comment: "",
 });
+
+const LAB_PRESETS: Array<{ name: string; unit: string }> = [
+  { name: "Haemoglobin", unit: "g/dL" },
+  { name: "Glucose (fasting)", unit: "mmol/L" },
+  { name: "HbA1c", unit: "%" },
+  { name: "Creatinine", unit: "µmol/L" },
+  { name: "Urea", unit: "mmol/L" },
+  { name: "Sodium", unit: "mmol/L" },
+  { name: "Potassium", unit: "mmol/L" },
+  { name: "ALT", unit: "U/L" },
+  { name: "AST", unit: "U/L" },
+  { name: "Total cholesterol", unit: "mmol/L" },
+  { name: "Triglycerides", unit: "mmol/L" },
+];
+
+const CLINICAL_FINDINGS = [
+  { id: "oedema", label: "Oedema" },
+  { id: "thrush", label: "Oral thrush" },
+  { id: "dysphagia", label: "Dysphagia / swallowing difficulty" },
+  { id: "diarrhoea", label: "Diarrhoea" },
+  { id: "vomiting", label: "Vomiting" },
+  { id: "pressure_injury", label: "Pressure injury" },
+  { id: "reduced_mobility", label: "Reduced mobility" },
+  { id: "wasting", label: "Visible wasting" },
+] as const;
 
 const EMPTY = {
   assessment_date: todayISO(),
@@ -83,6 +111,14 @@ export default function AssessmentPanel({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [labs, setLabs] = useState<LabValue[]>([emptyLab()]);
+  const [findingChecks, setFindingChecks] = useState<Record<string, boolean>>(
+    {},
+  );
+  const defaultMuacGroup =
+    patient?.age_years != null && patient.age_years < 5
+      ? "child_6_59"
+      : "adult";
+  const [muacGroup, setMuacGroup] = useState(defaultMuacGroup);
   const [form, setForm] = useState<FormState>({
     ...EMPTY,
     weight_kg: toText(patient?.baseline_weight_kg),
@@ -134,6 +170,75 @@ export default function AssessmentPanel({
     return res.error ? null : res;
   }, [form.weight_kg, form.previous_weight_kg]);
 
+  const usualWeightLoss = useMemo(() => {
+    if (!form.weight_kg || !form.usual_weight_kg) return null;
+    const formula = getFormula("weight_loss_usual");
+    if (!formula) return null;
+    const res = calculate(formula, {
+      usual: form.usual_weight_kg,
+      current: form.weight_kg,
+    });
+    return res.error ? null : res;
+  }, [form.weight_kg, form.usual_weight_kg]);
+
+  const muacClass = useMemo(() => {
+    if (!form.muac_cm) return null;
+    const formula = getFormula("muac_classification");
+    if (!formula) return null;
+    const res = calculate(formula, {
+      group: muacGroup,
+      muac: form.muac_cm,
+    });
+    return res.error ? null : res;
+  }, [form.muac_cm, muacGroup]);
+
+  function syncFindingsText(nextChecks: Record<string, boolean>) {
+    const phrases = CLINICAL_FINDINGS.filter((f) => nextChecks[f.id]).map(
+      (f) => f.label,
+    );
+    setForm((f) => {
+      let text = f.clinical_findings;
+      for (const item of CLINICAL_FINDINGS) {
+        const re = new RegExp(
+          `(?:^|;\\s*)${item.label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?=;|$)`,
+          "gi",
+        );
+        text = text.replace(re, "").replace(/^;\s*|;\s*$/g, "").trim();
+        text = text.replace(/;\s*;/g, "; ").trim();
+      }
+      if (phrases.length) {
+        text = text
+          ? `${text.replace(/;?\s*$/, "")}; ${phrases.join("; ")}`
+          : phrases.join("; ");
+      }
+      return { ...f, clinical_findings: text };
+    });
+  }
+
+  function toggleFinding(id: string, checked: boolean) {
+    const next = { ...findingChecks, [id]: checked };
+    setFindingChecks(next);
+    syncFindingsText(next);
+  }
+
+  function addLabPreset(preset: { name: string; unit: string }) {
+    setLabs((rows) => {
+      const blankIdx = rows.findIndex((r) => !r.name.trim());
+      const row: LabValue = {
+        name: preset.name,
+        value: "",
+        unit: preset.unit,
+        date: todayISO(),
+        reference_range: "",
+        comment: "",
+      };
+      if (blankIdx >= 0) {
+        return rows.map((r, i) => (i === blankIdx ? row : r));
+      }
+      return [...rows, row];
+    });
+  }
+
   function startEdit(record: Assessment) {
     setEditingId(record.id);
     setErrors({});
@@ -151,8 +256,19 @@ export default function AssessmentPanel({
             value: toText(l.value),
             unit: l.unit ?? "",
             date: l.date ?? todayISO(),
+            reference_range: toText(l.reference_range),
+            comment: toText(l.comment),
           }))
         : [emptyLab()],
+    );
+    const findingsLower = (record.clinical_findings ?? "").toLowerCase();
+    setFindingChecks(
+      Object.fromEntries(
+        CLINICAL_FINDINGS.map((f) => [
+          f.id,
+          findingsLower.includes(f.label.toLowerCase()),
+        ]),
+      ),
     );
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -161,6 +277,7 @@ export default function AssessmentPanel({
     setEditingId(null);
     setErrors({});
     setLabs([emptyLab()]);
+    setFindingChecks({});
     setForm({
       ...EMPTY,
       assessment_date: todayISO(),
@@ -231,6 +348,7 @@ export default function AssessmentPanel({
       setEditingId(null);
       setErrors({});
       setLabs([emptyLab()]);
+      setFindingChecks({});
       setForm({
         ...EMPTY,
         assessment_date: todayISO(),
@@ -337,6 +455,21 @@ export default function AssessmentPanel({
               />
             </Field>
             <Field
+              label="MUAC group (display only)"
+              hint="Chooses which formula cut-offs to show — not a diagnosis"
+            >
+              <Select value={muacGroup} onValueChange={setMuacGroup}>
+                <SelectTrigger className="soft-input">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="child_6_59">Child 6–59 months</SelectItem>
+                  <SelectItem value="plw">Pregnant / lactating</SelectItem>
+                  <SelectItem value="adult">Non-pregnant adult</SelectItem>
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field
               label="Head circumference"
               unit="cm"
               error={errors.head_circumference_cm}
@@ -441,6 +574,34 @@ export default function AssessmentPanel({
                   : "Add previous weight"}
               </p>
             </div>
+            <div className="rounded-xl bg-muted px-3.5 py-2.5">
+              <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                vs usual weight (display)
+              </p>
+              <p className="mt-0.5 text-[15px] font-semibold text-foreground">
+                {usualWeightLoss
+                  ? `${usualWeightLoss.interpretation?.label ?? ""} (${fmtNumber(usualWeightLoss.value)}%)`
+                  : "Add usual and current weight"}
+              </p>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
+                Formula library display only — not a screening score.
+              </p>
+            </div>
+            <div className="rounded-xl bg-muted px-3.5 py-2.5">
+              <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
+                MUAC classification (display)
+              </p>
+              <p className="mt-0.5 text-[15px] font-semibold text-foreground">
+                {muacClass
+                  ? muacClass.interpretation?.label
+                  : "Add MUAC to classify"}
+              </p>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-muted-foreground">
+                {muacGroup === "child_6_59"
+                  ? "WHO/UNICEF 6–59 month cut-offs from the formula library."
+                  : "Adult/PLW bands follow common CMAM practice — confirm the national protocol. Not a diagnosis."}
+              </p>
+            </div>
           </div>
           <Field
             className="mt-3.5"
@@ -459,69 +620,113 @@ export default function AssessmentPanel({
           <h2 className="text-[16px] font-semibold">
             Biochemical data and clinical findings
           </h2>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {LAB_PRESETS.map((preset) => (
+              <Button
+                key={preset.name}
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-7 rounded-lg text-[11px]"
+                onClick={() => addLabPreset(preset)}
+              >
+                + {preset.name}
+              </Button>
+            ))}
+          </div>
           <div className="mt-4 space-y-3">
             {labs.map((lab, i) => (
               <div
                 key={i}
-                className="grid gap-2 sm:grid-cols-[1.4fr_0.7fr_0.7fr_1fr_auto]"
+                className="space-y-2 rounded-xl border border-border/70 p-2.5"
               >
-                <Input
-                  placeholder="Test (e.g. Hb, creatinine)"
-                  className="soft-input"
-                  value={lab.name}
-                  onChange={(e) =>
-                    setLabs(
-                      labs.map((l, idx) =>
-                        idx === i ? { ...l, name: e.target.value } : l,
-                      ),
-                    )
-                  }
-                />
-                <Input
-                  placeholder="Value"
-                  className="soft-input"
-                  value={lab.value ?? ""}
-                  onChange={(e) =>
-                    setLabs(
-                      labs.map((l, idx) =>
-                        idx === i ? { ...l, value: e.target.value } : l,
-                      ),
-                    )
-                  }
-                />
-                <Input
-                  placeholder="Unit"
-                  className="soft-input"
-                  value={lab.unit ?? ""}
-                  onChange={(e) =>
-                    setLabs(
-                      labs.map((l, idx) =>
-                        idx === i ? { ...l, unit: e.target.value } : l,
-                      ),
-                    )
-                  }
-                />
-                <Input
-                  type="date"
-                  className="soft-input"
-                  value={lab.date ?? todayISO()}
-                  onChange={(e) =>
-                    setLabs(
-                      labs.map((l, idx) =>
-                        idx === i ? { ...l, date: e.target.value } : l,
-                      ),
-                    )
-                  }
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => setLabs(labs.filter((_, idx) => idx !== i))}
-                  aria-label="Remove laboratory row"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                <div className="grid gap-2 sm:grid-cols-[1.4fr_0.7fr_0.7fr_1fr_auto]">
+                  <Input
+                    placeholder="Test (e.g. Hb, creatinine)"
+                    className="soft-input"
+                    value={lab.name}
+                    onChange={(e) =>
+                      setLabs(
+                        labs.map((l, idx) =>
+                          idx === i ? { ...l, name: e.target.value } : l,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    placeholder="Value"
+                    className="soft-input"
+                    value={lab.value ?? ""}
+                    onChange={(e) =>
+                      setLabs(
+                        labs.map((l, idx) =>
+                          idx === i ? { ...l, value: e.target.value } : l,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    placeholder="Unit"
+                    className="soft-input"
+                    value={lab.unit ?? ""}
+                    onChange={(e) =>
+                      setLabs(
+                        labs.map((l, idx) =>
+                          idx === i ? { ...l, unit: e.target.value } : l,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    type="date"
+                    className="soft-input"
+                    value={lab.date ?? todayISO()}
+                    onChange={(e) =>
+                      setLabs(
+                        labs.map((l, idx) =>
+                          idx === i ? { ...l, date: e.target.value } : l,
+                        ),
+                      )
+                    }
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => setLabs(labs.filter((_, idx) => idx !== i))}
+                    aria-label="Remove laboratory row"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <Input
+                    placeholder="Reference range (lab-reported)"
+                    className="soft-input"
+                    value={lab.reference_range ?? ""}
+                    onChange={(e) =>
+                      setLabs(
+                        labs.map((l, idx) =>
+                          idx === i
+                            ? { ...l, reference_range: e.target.value }
+                            : l,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    placeholder="Comment"
+                    className="soft-input"
+                    value={lab.comment ?? ""}
+                    onChange={(e) =>
+                      setLabs(
+                        labs.map((l, idx) =>
+                          idx === i ? { ...l, comment: e.target.value } : l,
+                        ),
+                      )
+                    }
+                  />
+                </div>
               </div>
             ))}
             <Button
@@ -534,10 +739,33 @@ export default function AssessmentPanel({
               <Plus className="h-3.5 w-3.5" /> Add laboratory value
             </Button>
           </div>
+          <div className="mt-4">
+            <p className="text-[12px] font-medium">Clinical findings checklist</p>
+            <p className="mt-0.5 text-[11px] text-muted-foreground">
+              Adds labelled phrases into the findings text. Not a scored
+              screening tool.
+            </p>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {CLINICAL_FINDINGS.map((item) => (
+                <label
+                  key={item.id}
+                  className="flex items-center gap-2 text-[12.5px]"
+                >
+                  <Checkbox
+                    checked={!!findingChecks[item.id]}
+                    onCheckedChange={(v) =>
+                      toggleFinding(item.id, v === true)
+                    }
+                  />
+                  {item.label}
+                </label>
+              ))}
+            </div>
+          </div>
           <div className="mt-4 field-grid">
             <Field
               label="Clinical findings"
-              hint="Oedema, wasting, pressure injuries, oral health, GI symptoms"
+              hint="Editable free text — checklist phrases appear here"
             >
               <Textarea
                 className="min-h-[80px]"

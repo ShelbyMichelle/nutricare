@@ -64,6 +64,20 @@
       "when": 1796113454004,
       "tag": "0008_food_market_prices",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796113454005,
+      "tag": "0009_meal_planner_governance",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796400000000,
+      "tag": "0010_adime_goals_structured",
+      "breakpoints": true
     }
   ]
 }

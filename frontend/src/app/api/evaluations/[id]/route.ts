@@ -14,6 +14,15 @@ const UpdateSchema = z.object({
   intervention_id: z.string().nullable().optional(),
   evaluation_date: z.string().min(1).optional(),
   outcome: z.string().nullable().optional(),
+  goal_outcomes: z
+    .array(
+      z.object({
+        goal_id: z.string(),
+        status: z.string(),
+        note: z.string().nullable().optional(),
+      }),
+    )
+    .optional(),
   summary: z.string().nullable().optional(),
   barriers: z.string().nullable().optional(),
   next_steps: z.string().nullable().optional(),
@@ -72,6 +81,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           ? { evaluationDate: payload.evaluation_date }
           : {}),
         ...(payload.outcome !== undefined ? { outcome: payload.outcome } : {}),
+        ...(payload.goal_outcomes !== undefined
+          ? { goalOutcomes: payload.goal_outcomes }
+          : {}),
         ...(payload.summary !== undefined ? { summary: payload.summary } : {}),
         ...(payload.barriers !== undefined
           ? { barriers: payload.barriers }

@@ -14,6 +14,17 @@ const CreateSchema = z.object({
   diagnosis_id: z.string().optional(),
   intervention_date: z.string().min(1),
   goals: z.string().optional(),
+  goals_structured: z
+    .array(
+      z.object({
+        id: z.string(),
+        text: z.string(),
+        metric: z.string().nullable().optional(),
+        target: z.string().nullable().optional(),
+        timeframe: z.string().nullable().optional(),
+      }),
+    )
+    .optional(),
   energy_kcal: z.number().optional(),
   protein_g: z.number().optional(),
   carb_g: z.number().optional(),
@@ -90,6 +101,7 @@ export async function POST(request: NextRequest) {
         diagnosisId: payload.diagnosis_id,
         interventionDate: payload.intervention_date,
         goals: payload.goals,
+        goalsStructured: payload.goals_structured ?? [],
         energyKcal: payload.energy_kcal,
         proteinG: payload.protein_g,
         carbG: payload.carb_g,

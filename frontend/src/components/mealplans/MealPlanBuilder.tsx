@@ -4,7 +4,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AlertTriangle, ArrowLeft, Save, Sparkles, Trash2, X } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowLeft,
+  Printer,
+  Save,
+  Sparkles,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import FoodPicker from "@/components/foods/FoodPicker";
 import NutrientTable from "@/components/foods/NutrientTable";
@@ -840,7 +848,25 @@ export default function MealPlanBuilder({
             {form.title || "New meal plan"}
           </h1>
         </div>
-        <div className="flex gap-1.5">
+        <div className="flex gap-1.5 print:hidden">
+          {planId && form.patient_id ? (
+            <Button size="sm" variant="outline" asChild>
+              <Link
+                href={`/patients/${form.patient_id}/report?sections=meal_plan`}
+              >
+                <Printer className="h-3.5 w-3.5" /> Print plan
+              </Link>
+            </Button>
+          ) : planId ? (
+            <Button
+              size="sm"
+              variant="outline"
+              type="button"
+              onClick={() => window.print()}
+            >
+              <Printer className="h-3.5 w-3.5" /> Print plan
+            </Button>
+          ) : null}
           <Button size="sm" onClick={save} disabled={busy}>
             <Save className="h-3.5 w-3.5" /> {busy ? "Saving…" : "Save"}
           </Button>

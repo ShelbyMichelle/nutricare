@@ -77,7 +77,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-border/70 bg-white/70 backdrop-blur lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[264px] flex-col border-r border-border/70 bg-white/70 backdrop-blur print:hidden lg:flex">
         <div className="px-6 pb-4 pt-6">
           <BrandMark />
         </div>
@@ -93,7 +93,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border/70 bg-background/85 px-3 py-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center justify-between gap-2 border-b border-border/70 bg-background/85 px-3 py-3 backdrop-blur print:hidden lg:hidden">
         <button
           type="button"
           onClick={() => setOpen(true)}
@@ -155,7 +155,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </Sheet>
 
       <div className="lg:pl-[264px]">
-        <div className="hidden items-center justify-between gap-4 border-b border-border/60 bg-white/50 px-8 py-3.5 backdrop-blur lg:flex">
+        <div className="hidden items-center justify-between gap-4 border-b border-border/60 bg-white/50 px-8 py-3.5 backdrop-blur print:hidden lg:flex">
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <span
               className={cn(
@@ -215,7 +215,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
           {children}
         </main>
 
-        <footer className="mx-auto w-full max-w-6xl px-4 pb-24 pt-2 text-center text-[11px] text-muted-foreground sm:px-6 lg:pb-10">
+        <footer className="mx-auto w-full max-w-6xl px-4 pb-24 pt-2 text-center text-[11px] text-muted-foreground print:hidden sm:px-6 lg:pb-10">
           <p>
             NutriCare · Nutrition care platform for Malawi ·{" "}
             <Link
@@ -230,7 +230,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <nav
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-border/70 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur print:hidden lg:hidden"
         aria-label="Quick navigation"
       >
         <ul className="flex items-stretch justify-around">

@@ -14,6 +14,17 @@ const UpdateSchema = z.object({
   diagnosis_id: z.string().nullable().optional(),
   intervention_date: z.string().min(1).optional(),
   goals: z.string().nullable().optional(),
+  goals_structured: z
+    .array(
+      z.object({
+        id: z.string(),
+        text: z.string(),
+        metric: z.string().nullable().optional(),
+        target: z.string().nullable().optional(),
+        timeframe: z.string().nullable().optional(),
+      }),
+    )
+    .optional(),
   energy_kcal: z.number().nullable().optional(),
   protein_g: z.number().nullable().optional(),
   carb_g: z.number().nullable().optional(),
@@ -81,6 +92,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           ? { interventionDate: payload.intervention_date }
           : {}),
         ...(payload.goals !== undefined ? { goals: payload.goals } : {}),
+        ...(payload.goals_structured !== undefined
+          ? { goalsStructured: payload.goals_structured }
+          : {}),
         ...(payload.energy_kcal !== undefined
           ? { energyKcal: payload.energy_kcal }
           : {}),

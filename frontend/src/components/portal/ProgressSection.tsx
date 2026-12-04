@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Activity, Plus } from "lucide-react";
+import { Activity, Plus, Printer } from "lucide-react";
 import { toast } from "sonner";
 import TrendLines from "@/components/charts/TrendLines";
 import { Button } from "@/components/ui/button";
@@ -137,9 +138,16 @@ export default function ProgressSection({ heightCm }: ProgressSectionProps) {
   return (
     <div className="space-y-4">
       <section className="surface p-5">
-        <h2 className="flex items-center gap-2 text-[17px] font-semibold">
-          <Activity className="h-4 w-4 text-primary" /> Weight progress
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-[17px] font-semibold">
+            <Activity className="h-4 w-4 text-primary" /> Weight progress
+          </h2>
+          <Button asChild size="sm" variant="outline" className="rounded-lg">
+            <Link href="/portal/progress-report">
+              <Printer className="h-3.5 w-3.5" /> Print my progress
+            </Link>
+          </Button>
+        </div>
         <form
           onSubmit={addWeight}
           className="mt-3 flex flex-wrap items-end gap-2"

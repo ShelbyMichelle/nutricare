@@ -3,6 +3,22 @@ export type LabValue = {
   value?: string;
   unit?: string;
   date?: string;
+  reference_range?: string;
+  comment?: string;
+};
+
+export type StructuredGoal = {
+  id: string;
+  text: string;
+  metric?: string | null;
+  target?: string | null;
+  timeframe?: string | null;
+};
+
+export type GoalOutcome = {
+  goal_id: string;
+  status: "met" | "partially_met" | "not_met" | "ongoing" | string;
+  note?: string | null;
 };
 
 export type Assessment = {
@@ -56,6 +72,7 @@ export type Intervention = {
   diagnosis_id?: string | null;
   intervention_date: string;
   goals?: string | null;
+  goals_structured?: StructuredGoal[] | null;
   energy_kcal?: number | null;
   protein_g?: number | null;
   carb_g?: number | null;
@@ -93,6 +110,7 @@ export type Evaluation = {
   intervention_id?: string | null;
   evaluation_date: string;
   outcome?: string | null;
+  goal_outcomes?: GoalOutcome[] | null;
   summary?: string | null;
   barriers?: string | null;
   next_steps?: string | null;
@@ -110,4 +128,6 @@ export type PatientRecords = {
 export type AdimePatient = {
   baseline_weight_kg?: number | null;
   baseline_height_cm?: number | null;
+  age_years?: number | null;
+  sex?: string | null;
 };

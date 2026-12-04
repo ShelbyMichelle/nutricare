@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import ReportPage from "./ReportPage";
 
@@ -11,5 +12,9 @@ type Props = {
 
 export default async function Page({ params }: Props) {
   const { patientId } = await params;
-  return <ReportPage patientId={patientId} />;
+  return (
+    <Suspense fallback={<div className="surface h-56 animate-pulse" />}>
+      <ReportPage patientId={patientId} />
+    </Suspense>
+  );
 }

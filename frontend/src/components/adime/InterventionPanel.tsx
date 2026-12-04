@@ -2,7 +2,15 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Calculator, CalendarClock, PencilLine, Save, X } from "lucide-react";
+import {
+  Calculator,
+  CalendarClock,
+  PencilLine,
+  Plus,
+  Save,
+  Trash2,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
@@ -20,9 +28,18 @@ import type {
   AdimePatient,
   Intervention,
   PatientRecords,
+  StructuredGoal,
 } from "@/lib/adime-types";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
+
+const emptyGoal = (): StructuredGoal => ({
+  id: crypto.randomUUID(),
+  text: "",
+  metric: "",
+  target: "",
+  timeframe: "",
+});
 
 const EMPTY = {
   diagnosis_id: "",
@@ -71,7 +88,18 @@ export default function InterventionPanel({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [proteinPerKg, setProteinPerKg] = useState("0.83");
+  const [structuredGoals, setStructuredGoals] = useState<StructuredGoal[]>([
+    emptyGoal(),
+    emptyGoal(),
+  ]);
   const [form, setForm] = useState<FormState>({ ...EMPTY });
+
+  function goalsTextFromStructured(rows: StructuredGoal[]) {
+    return rows
+      .map((g) => g.text.trim())
+      .filter(Boolean)
+      .join("\n");
+  }
 
   const set = (key: keyof FormState) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -122,12 +150,44 @@ export default function InterventionPanel({
     next.intervention_date = toText(record.intervention_date) || todayISO();
     next.status = record.status ?? "active";
     setForm(next);
+    const structured = (record.goals_structured ?? []).filter((g) =>
+      g.text?.trim(),
+    );
+    if (structured.length) {
+      setStructuredGoals(
+        structured.map((g) => ({
+          id: g.id || crypto.randomUUID(),
+          text: g.text ?? "",
+          metric: g.metric ?? "",
+          target: g.target ?? "",
+          timeframe: g.timeframe ?? "",
+        })),
+      );
+    } else if (record.goals?.trim()) {
+      setStructuredGoals(
+        record.goals
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .slice(0, 5)
+          .map((text) => ({
+            id: crypto.randomUUID(),
+            text,
+            metric: "",
+            target: "",
+            timeframe: "",
+          })),
+      );
+    } else {
+      setStructuredGoals([emptyGoal(), emptyGoal()]);
+    }
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function cancelEdit() {
     setEditingId(null);
     setErrors({});
+    setStructuredGoals([emptyGoal(), emptyGoal()]);
     setForm({
       ...EMPTY,
       diagnosis_id: activeDiagnosis?.id ?? "",
@@ -137,7 +197,18 @@ export default function InterventionPanel({
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    const found = validateIntervention(form);
+    const cleanedGoals = structuredGoals
+      .map((g) => ({
+        ...g,
+        text: g.text.trim(),
+        metric: g.metric?.trim() || null,
+        target: g.target?.trim() || null,
+        timeframe: g.timeframe?.trim() || null,
+      }))
+      .filter((g) => g.text);
+    const goalsText =
+      goalsTextFromStructured(cleanedGoals) || form.goals.trim();
+    const found = validateIntervention({ ...form, goals: goalsText });
     setErrors(found);
     if (hasErrors(found)) {
       toast.error("Check the highlighted fields before saving.");
@@ -149,7 +220,8 @@ export default function InterventionPanel({
         patient_id: patientId,
         diagnosis_id: form.diagnosis_id || undefined,
         intervention_date: form.intervention_date,
-        goals: form.goals,
+        goals: goalsText,
+        goals_structured: cleanedGoals,
         energy_kcal: num(form.energy_kcal),
         protein_g: num(form.protein_g),
         carb_g: num(form.carb_g),
@@ -174,6 +246,7 @@ export default function InterventionPanel({
       );
       setEditingId(null);
       setErrors({});
+      setStructuredGoals([emptyGoal(), emptyGoal()]);
       setForm({
         ...EMPTY,
         diagnosis_id: form.diagnosis_id,
@@ -222,18 +295,113 @@ export default function InterventionPanel({
             ) : null}
           </div>
           <div className="mt-4 space-y-3.5">
-            <Field
-              label="Nutrition goals"
-              error={errors.goals}
-              hint="Behavioural and measurable where possible"
-            >
-              <Textarea
-                className="min-h-[70px]"
-                value={form.goals}
-                onChange={set("goals")}
-                placeholder="e.g. Gain 2 kg over 8 weeks; eat a protein food at every meal"
-              />
-            </Field>
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <p className="text-[12.5px] font-medium">Structured goals</p>
+                  <p className="text-[11px] text-muted-foreground">
+                    2–5 measurable goals. Free-text goals field stays in sync
+                    for reports.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-8 rounded-lg"
+                  disabled={structuredGoals.length >= 5}
+                  onClick={() =>
+                    setStructuredGoals((rows) => [...rows, emptyGoal()])
+                  }
+                >
+                  <Plus className="h-3.5 w-3.5" /> Add goal
+                </Button>
+              </div>
+              {errors.goals ? (
+                <p className="text-[11px] text-destructive">{errors.goals}</p>
+              ) : null}
+              {structuredGoals.map((goal, idx) => (
+                <div
+                  key={goal.id}
+                  className="space-y-2 rounded-xl border border-border/70 p-2.5"
+                >
+                  <div className="flex gap-2">
+                    <Input
+                      className="soft-input flex-1"
+                      placeholder={`Goal ${idx + 1} e.g. Gain 2 kg over 8 weeks`}
+                      value={goal.text}
+                      onChange={(e) =>
+                        setStructuredGoals((rows) =>
+                          rows.map((g) =>
+                            g.id === goal.id
+                              ? { ...g, text: e.target.value }
+                              : g,
+                          ),
+                        )
+                      }
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      disabled={structuredGoals.length <= 1}
+                      onClick={() =>
+                        setStructuredGoals((rows) =>
+                          rows.filter((g) => g.id !== goal.id),
+                        )
+                      }
+                      aria-label="Remove goal"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <Input
+                      className="soft-input"
+                      placeholder="Metric (optional)"
+                      value={goal.metric ?? ""}
+                      onChange={(e) =>
+                        setStructuredGoals((rows) =>
+                          rows.map((g) =>
+                            g.id === goal.id
+                              ? { ...g, metric: e.target.value }
+                              : g,
+                          ),
+                        )
+                      }
+                    />
+                    <Input
+                      className="soft-input"
+                      placeholder="Target (optional)"
+                      value={goal.target ?? ""}
+                      onChange={(e) =>
+                        setStructuredGoals((rows) =>
+                          rows.map((g) =>
+                            g.id === goal.id
+                              ? { ...g, target: e.target.value }
+                              : g,
+                          ),
+                        )
+                      }
+                    />
+                    <Input
+                      className="soft-input"
+                      placeholder="Timeframe (optional)"
+                      value={goal.timeframe ?? ""}
+                      onChange={(e) =>
+                        setStructuredGoals((rows) =>
+                          rows.map((g) =>
+                            g.id === goal.id
+                              ? { ...g, timeframe: e.target.value }
+                              : g,
+                          ),
+                        )
+                      }
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
             <div className="grid gap-3.5 sm:grid-cols-2">
               <Field
                 label="Linked diagnosis"

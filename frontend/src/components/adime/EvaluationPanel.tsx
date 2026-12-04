@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   CalendarClock,
@@ -24,7 +24,12 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { hasErrors, validateEvaluation } from "@/lib/adime-validation";
-import type { Evaluation, PatientRecords } from "@/lib/adime-types";
+import type {
+  Evaluation,
+  GoalOutcome,
+  PatientRecords,
+  StructuredGoal,
+} from "@/lib/adime-types";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO, TONE_CLASSES } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -73,7 +78,20 @@ export default function EvaluationPanel({
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [form, setForm] = useState<FormState>({ ...EMPTY });
+  const [form, setForm] = useState<FormState>({
+    ...EMPTY,
+    intervention_id: activeIntervention?.id ?? "",
+  });
+  const [goalOutcomes, setGoalOutcomes] = useState<GoalOutcome[]>([]);
+  const [outcomesBoundTo, setOutcomesBoundTo] = useState<string | null>(null);
+  const [seenActiveId, setSeenActiveId] = useState(activeIntervention?.id ?? "");
+
+  if (!editingId && (activeIntervention?.id ?? "") !== seenActiveId) {
+    setSeenActiveId(activeIntervention?.id ?? "");
+    if (!form.intervention_id && activeIntervention?.id) {
+      setForm((f) => ({ ...f, intervention_id: activeIntervention.id }));
+    }
+  }
 
   const set = (key: keyof FormState) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
@@ -85,19 +103,74 @@ export default function EvaluationPanel({
     );
   };
 
-  useEffect(() => {
-    if (editingId) return;
-    setForm((f) => ({
-      ...f,
-      intervention_id: f.intervention_id || activeIntervention?.id || "",
-    }));
-  }, [activeIntervention?.id, editingId]);
-
   const target =
     interventions.find((i) => i.id === form.intervention_id) ?? null;
   const diagnosis = target
     ? records.diagnoses.find((d) => d.id === target.diagnosis_id)
     : null;
+
+  const targetGoals: StructuredGoal[] = (
+    target?.goals_structured?.length
+      ? target.goals_structured
+      : (target?.goals ?? "")
+          .split("\n")
+          .map((line) => line.trim())
+          .filter(Boolean)
+          .map((text) => ({
+            id: `legacy-${text.slice(0, 24)}`,
+            text,
+          }))
+  ) as StructuredGoal[];
+
+  function syncGoalOutcomes(
+    goals: StructuredGoal[],
+    existing: GoalOutcome[] = [],
+  ) {
+    setGoalOutcomes(
+      goals.map((g) => {
+        const prev = existing.find((o) => o.goal_id === g.id);
+        return {
+          goal_id: g.id,
+          status: prev?.status ?? "ongoing",
+          note: prev?.note ?? "",
+        };
+      }),
+    );
+  }
+
+  if (!editingId && form.intervention_id !== outcomesBoundTo) {
+    setOutcomesBoundTo(form.intervention_id || null);
+    syncGoalOutcomes(targetGoals);
+  }
+
+  function hintForGoal(goal: StructuredGoal) {
+    if (!latestObservation) return null;
+    const metric = (goal.metric ?? goal.text).toLowerCase();
+    const bits: string[] = [];
+    if (
+      latestObservation.weight_kg != null &&
+      (metric.includes("weight") || metric.includes("kg"))
+    ) {
+      bits.push(`latest weight ${fmtNumber(latestObservation.weight_kg)} kg`);
+    }
+    if (
+      latestObservation.energy_adequacy_percent != null &&
+      (metric.includes("energy") || metric.includes("kcal"))
+    ) {
+      bits.push(
+        `energy ${Math.round(latestObservation.energy_adequacy_percent)}% of target`,
+      );
+    }
+    if (
+      latestObservation.protein_adequacy_percent != null &&
+      metric.includes("protein")
+    ) {
+      bits.push(
+        `protein ${Math.round(latestObservation.protein_adequacy_percent)}% of target`,
+      );
+    }
+    return bits.length ? bits.join(" · ") : null;
+  }
 
   function startEdit(record: Evaluation) {
     setEditingId(record.id);
@@ -110,6 +183,21 @@ export default function EvaluationPanel({
     next.outcome = record.outcome ?? "partially_met";
     next.intervention_id = record.intervention_id ?? "";
     setForm(next);
+    const linked =
+      interventions.find((i) => i.id === record.intervention_id) ?? null;
+    const goals = (
+      linked?.goals_structured?.length
+        ? linked.goals_structured
+        : (linked?.goals ?? "")
+            .split("\n")
+            .map((line) => line.trim())
+            .filter(Boolean)
+            .map((text) => ({
+              id: `legacy-${text.slice(0, 24)}`,
+              text,
+            }))
+    ) as StructuredGoal[];
+    syncGoalOutcomes(goals, record.goal_outcomes ?? []);
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -121,6 +209,9 @@ export default function EvaluationPanel({
       intervention_id: activeIntervention?.id ?? "",
       evaluation_date: todayISO(),
     });
+    syncGoalOutcomes(
+      (activeIntervention?.goals_structured as StructuredGoal[]) ?? [],
+    );
   }
 
   async function save(e: React.FormEvent) {
@@ -138,6 +229,11 @@ export default function EvaluationPanel({
         intervention_id: form.intervention_id || undefined,
         evaluation_date: form.evaluation_date,
         outcome: form.outcome,
+        goal_outcomes: goalOutcomes.map((o) => ({
+          goal_id: o.goal_id,
+          status: o.status,
+          note: o.note?.trim() || null,
+        })),
         summary: form.summary,
         barriers: form.barriers,
         next_steps: form.next_steps,
@@ -161,6 +257,7 @@ export default function EvaluationPanel({
         evaluation_date: todayISO(),
         outcome: form.outcome,
       });
+      syncGoalOutcomes(targetGoals);
     } catch (err) {
       toast.error(
         err instanceof Error ? err.message : "Could not save the evaluation",
@@ -219,12 +316,26 @@ export default function EvaluationPanel({
         <div className="mt-4 space-y-3.5">
           <div className="grid gap-3.5 sm:grid-cols-2">
             <Field label="Intervention under review">
-              <Select
-                value={form.intervention_id || undefined}
-                onValueChange={(v) =>
-                  setForm((f) => ({ ...f, intervention_id: v }))
-                }
-              >
+                <Select
+                  value={form.intervention_id || undefined}
+                  onValueChange={(v) => {
+                    setForm((f) => ({ ...f, intervention_id: v }));
+                    const linked = interventions.find((i) => i.id === v);
+                    const goals = (
+                      linked?.goals_structured?.length
+                        ? linked.goals_structured
+                        : (linked?.goals ?? "")
+                            .split("\n")
+                            .map((line) => line.trim())
+                            .filter(Boolean)
+                            .map((text) => ({
+                              id: `legacy-${text.slice(0, 24)}`,
+                              text,
+                            }))
+                    ) as StructuredGoal[];
+                    syncGoalOutcomes(goals);
+                  }}
+                >
                 <SelectTrigger className="soft-input">
                   <SelectValue placeholder="Select an intervention" />
                 </SelectTrigger>
@@ -259,9 +370,17 @@ export default function EvaluationPanel({
               <p className="text-[10.5px] font-semibold uppercase tracking-wide text-primary/70">
                 What is being measured
               </p>
-              <p className="mt-1 text-[12px] leading-relaxed text-foreground">
-                Goals: {target.goals || "none recorded"}
-              </p>
+              {targetGoals.length ? (
+                <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[12px] text-foreground">
+                  {targetGoals.map((g) => (
+                    <li key={g.id}>{g.text}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-[12px] text-foreground">
+                  Goals: none recorded
+                </p>
+              )}
               <p className="mt-1 text-[11.5px] text-muted-foreground">
                 Targets{" "}
                 {target.energy_kcal
@@ -296,7 +415,99 @@ export default function EvaluationPanel({
             </div>
           ) : null}
 
-          <Field label="Outcome" error={errors.outcome}>
+          {targetGoals.length ? (
+            <div className="space-y-2">
+              <p className="text-[12.5px] font-medium">Per-goal status</p>
+              <p className="text-[11px] text-muted-foreground">
+                Set each goal manually. Monitoring hints are suggestions only.
+              </p>
+              {targetGoals.map((goal) => {
+                const row =
+                  goalOutcomes.find((o) => o.goal_id === goal.id) ?? {
+                    goal_id: goal.id,
+                    status: "ongoing",
+                    note: "",
+                  };
+                const hint = hintForGoal(goal);
+                return (
+                  <div
+                    key={goal.id}
+                    className="space-y-2 rounded-xl border border-border/70 p-2.5"
+                  >
+                    <p className="text-[12.5px] font-medium">{goal.text}</p>
+                    {hint ? (
+                      <p className="text-[11px] text-muted-foreground">
+                        Suggested from monitoring: {hint}
+                      </p>
+                    ) : null}
+                    <div className="grid gap-2 sm:grid-cols-[0.9fr_1.1fr]">
+                      <Select
+                        value={row.status}
+                        onValueChange={(v) =>
+                          setGoalOutcomes((rows) => {
+                            const exists = rows.some(
+                              (o) => o.goal_id === goal.id,
+                            );
+                            if (!exists) {
+                              return [
+                                ...rows,
+                                { goal_id: goal.id, status: v, note: "" },
+                              ];
+                            }
+                            return rows.map((o) =>
+                              o.goal_id === goal.id
+                                ? { ...o, status: v }
+                                : o,
+                            );
+                          })
+                        }
+                      >
+                        <SelectTrigger className="soft-input">
+                          <SelectValue />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {OUTCOMES.map((o) => (
+                            <SelectItem key={o.value} value={o.value}>
+                              {o.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <Input
+                        className="soft-input"
+                        placeholder="Note (optional)"
+                        value={row.note ?? ""}
+                        onChange={(e) =>
+                          setGoalOutcomes((rows) => {
+                            const exists = rows.some(
+                              (o) => o.goal_id === goal.id,
+                            );
+                            if (!exists) {
+                              return [
+                                ...rows,
+                                {
+                                  goal_id: goal.id,
+                                  status: "ongoing",
+                                  note: e.target.value,
+                                },
+                              ];
+                            }
+                            return rows.map((o) =>
+                              o.goal_id === goal.id
+                                ? { ...o, note: e.target.value }
+                                : o,
+                            );
+                          })
+                        }
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+
+          <Field label="Overall outcome" error={errors.outcome}>
             <Select
               value={form.outcome}
               onValueChange={(v) => setForm((f) => ({ ...f, outcome: v }))}

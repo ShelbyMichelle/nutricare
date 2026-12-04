@@ -478,6 +478,18 @@ export const interventions = pgTable("interventions", {
   diagnosisId: text("diagnosis_id"),
   interventionDate: text("intervention_date").notNull(),
   goals: text("goals"),
+  goalsStructured: jsonb("goals_structured")
+    .$type<
+      Array<{
+        id: string;
+        text: string;
+        metric?: string | null;
+        target?: string | null;
+        timeframe?: string | null;
+      }>
+    >()
+    .notNull()
+    .default([]),
   energyKcal: doublePrecision("energy_kcal"),
   proteinG: doublePrecision("protein_g"),
   carbG: doublePrecision("carb_g"),
@@ -519,6 +531,16 @@ export const evaluations = pgTable("evaluations", {
   interventionId: text("intervention_id"),
   evaluationDate: text("evaluation_date").notNull(),
   outcome: text("outcome"),
+  goalOutcomes: jsonb("goal_outcomes")
+    .$type<
+      Array<{
+        goal_id: string;
+        status: string;
+        note?: string | null;
+      }>
+    >()
+    .notNull()
+    .default([]),
   summary: text("summary"),
   barriers: text("barriers"),
   nextSteps: text("next_steps"),

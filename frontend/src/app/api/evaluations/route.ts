@@ -14,6 +14,15 @@ const CreateSchema = z.object({
   intervention_id: z.string().optional(),
   evaluation_date: z.string().min(1),
   outcome: z.string().optional(),
+  goal_outcomes: z
+    .array(
+      z.object({
+        goal_id: z.string(),
+        status: z.string(),
+        note: z.string().nullable().optional(),
+      }),
+    )
+    .optional(),
   summary: z.string().optional(),
   barriers: z.string().optional(),
   next_steps: z.string().optional(),
@@ -81,6 +90,7 @@ export async function POST(request: NextRequest) {
         interventionId: payload.intervention_id,
         evaluationDate: payload.evaluation_date,
         outcome: payload.outcome,
+        goalOutcomes: payload.goal_outcomes ?? [],
         summary: payload.summary,
         barriers: payload.barriers,
         nextSteps: payload.next_steps,
