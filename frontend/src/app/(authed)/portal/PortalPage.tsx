@@ -10,7 +10,7 @@ import ProgressSection from "@/components/portal/ProgressSection";
 import { asArray } from "@/hooks/usePatientRecords";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
-import { HEALTH_FOCUS_OPTIONS } from "@/lib/nav";
+import { focusLabel, matchesFocus } from "@/lib/health-focus";
 import type { CarePlan } from "@/lib/patient-types";
 
 type EducationItem = {
@@ -26,15 +26,6 @@ type LinkedPatient = {
   id: string;
   patient_user_email?: string | null;
   baseline_height_cm?: number | null;
-};
-
-const FOCUS_TERMS: Record<string, string[]> = {
-  diabetes: ["diabetes", "blood glucose", "blood sugar"],
-  weight_loss: ["weight loss", "weight management", "overweight"],
-  weight_gain: ["weight gain", "underweight", "healthy weight"],
-  heart_health: ["heart", "hypertension", "blood pressure"],
-  pregnancy: ["pregnancy", "maternal", "antenatal"],
-  child_nutrition: ["child", "children", "infant", "complementary feeding"],
 };
 
 export default function PortalPage() {
@@ -82,25 +73,9 @@ export default function PortalPage() {
   const articles = (educationQuery.data ?? [])
     .filter((c) => c.status === "published")
     .filter((c) => c.audience === "patient" || c.audience === "all")
-    .filter((c) => {
-      const focuses = profile?.health_focus ?? [];
-      if (!focuses.length || focuses.includes("general_wellness")) return true;
-      const condition = c.condition?.toLowerCase().trim();
-      if (!condition) return true;
-      return focuses.some((focus) =>
-        focus === "other" ||
-        (FOCUS_TERMS[focus] ?? []).some((term) => condition.includes(term)),
-      );
-    })
+    .filter((c) => matchesFocus(c.condition, profile?.health_focus))
     .slice(0, 4);
-  const focusLabel = (profile?.health_focus ?? [])
-    .map((focus) =>
-      focus === "other"
-        ? profile?.health_focus_other || "Another health goal"
-        : HEALTH_FOCUS_OPTIONS.find((item) => item.value === focus)?.label,
-    )
-    .filter(Boolean)
-    .join(" · ");
+  const focusChip = focusLabel(profile);
 
   return (
     <PremiumGate title="Premium care portal">
@@ -133,10 +108,10 @@ export default function PortalPage() {
         </p>
       </div>
 
-      {focusLabel && (
+      {focusChip && (
         <section className="surface p-4">
           <p className="label-xs">Your health focus</p>
-          <h2 className="mt-1 text-[15px] font-semibold">{focusLabel}</h2>
+          <h2 className="mt-1 text-[15px] font-semibold">{focusChip}</h2>
           <p className="mt-1 text-[12px] text-muted-foreground">
             Your food log, progress tracking, care plan and related learning resources are ready below.
           </p>
