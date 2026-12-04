@@ -518,22 +518,24 @@ export default function MonitoringPanel({
           <div className="mb-1 flex items-baseline justify-between">
             <h3 className="text-[14px] font-semibold">Growth indicators</h3>
             <span className="text-[10.5px] text-muted-foreground">
-              reference tables not bundled
+              use Formula library
             </span>
           </div>
           <div className="space-y-2 text-[12px] leading-relaxed text-muted-foreground">
             <p>
               Height and weight trends are plotted above. WHO weight-for-age,
-              height-for-age and weight-for-height Z-scores are{" "}
-              <span className="font-semibold text-foreground">not</span>{" "}
-              calculated: they need the official WHO LMS tables, so the library
-              keeps them marked as planned. Record the WHO Anthro reference and
-              version with any Z-score you enter.
+              length-for-age and weight-for-length Z-scores (birth–24 months)
+              and MUAC classification are available in the{" "}
+              <span className="font-semibold text-foreground">
+                Formula library
+              </span>
+              . Record the indicator and table version with any Z-score you use
+              in the care record.
             </p>
             <p>
-              MUAC is charted above; its classification cut-offs differ by age,
-              pregnancy status and setting, so it is left to the clinic&apos;s
-              agreed reference instead of being guessed.
+              MUAC trends are charted above; classify against WHO/UNICEF (or
+              national) cut-offs via the MUAC calculator rather than from
+              memory.
             </p>
           </div>
         </div>

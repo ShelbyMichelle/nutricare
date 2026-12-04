@@ -4,6 +4,13 @@
 // never estimates a value. No formula here prescribes treatment.
 
 import type { Tone } from "@/lib/format";
+import {
+  WHO_LMS_SOURCE,
+  whoGrowthZScore,
+  whoZInterpretation,
+  type GrowthIndicator,
+  type GrowthSex,
+} from "@/lib/who-growth";
 
 type SelectOption = { value: string; label: string };
 
@@ -48,7 +55,10 @@ export type FormulaDefinition = {
   units: string;
   inputs: FormulaField[];
   compute?: (inputs: FormulaInputs) => number;
-  interpret?: (value: number) => FormulaInterpretation;
+  interpret?: (
+    value: number,
+    inputs?: FormulaInputs,
+  ) => FormulaInterpretation;
   detail?: (inputs: FormulaInputs, total: number) => FormulaDetail[];
   example?: {
     inputs: FormulaInputs;
@@ -612,51 +622,307 @@ export const FORMULAS: FormulaDefinition[] = [
     id: "adult_fluid",
     name: "Adult fluid requirement (mL/kg)",
     category: "Fluids",
-    status: "planned",
-    equation: "Not implemented",
+    status: "available",
+    equation:
+      "Daily fluid (mL) = body weight (kg) × selected rate (mL/kg/day)",
     units: "mL/day",
-    inputs: [],
-    plannedNote:
-      "mL/kg fluid estimates vary by source, clinical condition and losses, and no single equation is accepted for all adults. Planned only after the reference set used by the clinic is agreed and documented. Until then, set fluid targets from the care plan and clinical assessment.",
-    reference: "To be confirmed against the clinic's adopted guideline.",
-    applicability: "Adults.",
-    limitations: "No verified universal equation is bundled.",
-    warnings: ["Never use this library to prescribe intravenous fluids."],
+    inputs: [
+      {
+        key: "weight",
+        label: "Body weight",
+        unit: "kg",
+        min: 30,
+        max: 250,
+        step: 0.1,
+      },
+      {
+        key: "rate",
+        label: "Maintenance rate",
+        type: "select",
+        options: [
+          {
+            value: "25",
+            label: "25 mL/kg/day (older / restricted)",
+          },
+          {
+            value: "30",
+            label: "30 mL/kg/day (usual adult maintenance)",
+          },
+          {
+            value: "35",
+            label: "35 mL/kg/day (higher end of maintenance)",
+          },
+        ],
+      },
+    ],
+    compute: ({ weight, rate }) => num(weight) * num(rate),
+    detail: ({ weight, rate }, total) => [
+      {
+        label: "Rate used",
+        value: `${num(rate)} mL/kg/day × ${num(weight)} kg`,
+      },
+      {
+        label: "Estimated daily fluid",
+        value: `${Math.round(total)} mL/day (${round1(total / 1000)} L/day)`,
+      },
+    ],
+    example: {
+      inputs: { weight: 70, rate: "30" },
+      working: "70 × 30",
+      result: "2100 mL/day",
+    },
+    reference:
+      "Common clinical nutrition maintenance range ≈25–35 mL/kg/day for adults (e.g. ESPEN practical guidance and hospital nutrition manuals). Select the rate used by the clinic protocol.",
+    applicability:
+      "Adults needing a starting oral/enteral maintenance fluid estimate.",
+    limitations:
+      "Not for acute resuscitation, burns, heart/renal failure, fever, GI losses or IV prescribing. Adjust for clinical losses and restrictions.",
+    warnings: [
+      "Never use this library to prescribe intravenous fluids.",
+      "Choose the rate that matches the clinic guideline; document which rate was used.",
+    ],
+    tests: [
+      { inputs: { weight: 70, rate: "30" }, expected: 2100 },
+      { inputs: { weight: 60, rate: "25" }, expected: 1500 },
+    ],
   },
   {
     id: "growth_zscore",
     name: "Growth Z-scores (WHO child growth standards)",
     category: "Growth & paediatrics",
-    status: "planned",
+    status: "available",
     equation: "Z = ((measurement ÷ M)^L − 1) ÷ (L × S)  — LMS method",
     units: "Z-score",
-    inputs: [],
-    plannedNote:
-      "Requires the WHO LMS reference tables for weight-for-age, length/height-for-age, weight-for-length and BMI-for-age. The tables are not bundled, so no Z-score is calculated here. Use WHO Anthro software or the official WHO tables and record the source.",
-    reference: "WHO Child Growth Standards. Geneva: World Health Organization; 2006.",
+    inputs: [
+      {
+        key: "indicator",
+        label: "Indicator",
+        type: "select",
+        options: [
+          { value: "wfa", label: "Weight-for-age" },
+          { value: "lfa", label: "Length-for-age" },
+          { value: "wfl", label: "Weight-for-length" },
+        ],
+      },
+      {
+        key: "sex",
+        label: "Sex",
+        type: "select",
+        options: SEX,
+      },
+      {
+        key: "age_months",
+        label: "Age (completed months) — for WFA / LFA",
+        unit: "months",
+        min: 0,
+        max: 24,
+        step: 0.1,
+      },
+      {
+        key: "length_cm",
+        label: "Recumbent length — for WFL (and optional check)",
+        unit: "cm",
+        min: 45,
+        max: 110,
+        step: 0.1,
+      },
+      {
+        key: "measurement",
+        label: "Measurement (kg for weight indicators, cm for length-for-age)",
+        unit: "kg or cm",
+        min: 1,
+        max: 30,
+        step: 0.01,
+      },
+    ],
+    compute: (inputs) => {
+      const indicator = String(inputs.indicator) as GrowthIndicator;
+      const sex = String(inputs.sex) as GrowthSex;
+      const measurement = num(inputs.measurement);
+      const index =
+        indicator === "wfl" ? num(inputs.length_cm) : num(inputs.age_months);
+      if (indicator !== "wfl" && !Number.isFinite(num(inputs.age_months))) {
+        throw new Error("Enter age in completed months (0–24).");
+      }
+      if (indicator === "wfl" && !Number.isFinite(num(inputs.length_cm))) {
+        throw new Error("Enter recumbent length (45–110 cm) for weight-for-length.");
+      }
+      const result = whoGrowthZScore({
+        indicator,
+        sex,
+        measurement,
+        index,
+      });
+      if (result.error === "out_of_range") {
+        throw new Error(
+          indicator === "wfl"
+            ? "Length is outside the bundled WHO weight-for-length table (45–110 cm)."
+            : "Age is outside the bundled WHO tables (birth to 24 completed months).",
+        );
+      }
+      if (result.error || result.z == null) {
+        throw new Error("Could not calculate a Z-score from these inputs.");
+      }
+      return result.z;
+    },
+    interpret: (value) => whoZInterpretation(value),
+    detail: (inputs, total) => {
+      const indicator = String(inputs.indicator);
+      const labels: Record<string, string> = {
+        wfa: "Weight-for-age",
+        lfa: "Length-for-age",
+        wfl: "Weight-for-length",
+      };
+      return [
+        {
+          label: "Indicator",
+          value: labels[indicator] ?? indicator,
+        },
+        {
+          label: "Z-score",
+          value: String(Math.round(total * 100) / 100),
+        },
+        {
+          label: "Table coverage",
+          value: "WHO Child Growth Standards, birth–24 months (CDC LMS tables)",
+        },
+      ];
+    },
+    example: {
+      inputs: {
+        indicator: "wfa",
+        sex: "male",
+        age_months: 9,
+        length_cm: 70,
+        measurement: 8.9,
+      },
+      working: "LMS Z from WHO WFA boy tables at 9 months for 8.9 kg (near median)",
+      result: "≈ 0 Z",
+    },
+    reference: `WHO Child Growth Standards. Geneva: WHO; 2006. LMS tables: ${WHO_LMS_SOURCE}`,
     applicability:
-      "Children 0–5 years (and 5–19 years with the WHO 2007 reference).",
+      "Infants and children from birth to 24 completed months for weight-for-age, length-for-age and weight-for-length. For 24–60 months or BMI-for-age, use WHO Anthro / official expansion tables.",
     limitations:
-      "The LMS coefficients must come from the official tables; they are deliberately not entered by hand.",
-    warnings: ["Do not estimate Z-scores from memory or approximation."],
+      "Bundled tables cover birth–24 months only (CDC redistribution of WHO LMS). Standing height-for-age 24–60 months and BMI-for-age are not included yet.",
+    warnings: [
+      "Record which indicator and table were used.",
+      "Z-scores support assessment; they are not a diagnosis on their own.",
+    ],
+    tests: [
+      // Median weight at 9 months for boys ≈ 8.9014 kg → Z ≈ 0
+      {
+        inputs: {
+          indicator: "wfa",
+          sex: "male",
+          age_months: 9,
+          length_cm: 70,
+          measurement: 8.9014,
+        },
+        expected: 0,
+      },
+      // Length-for-age median for girls at 12 months = 74.015 cm → Z ≈ 0
+      {
+        inputs: {
+          indicator: "lfa",
+          sex: "female",
+          age_months: 12,
+          length_cm: 70,
+          measurement: 74.015,
+        },
+        expected: 0,
+      },
+    ],
   },
   {
     id: "muac_classification",
     name: "MUAC classification",
     category: "Growth & paediatrics",
-    status: "planned",
-    equation: "Classification by age- and group-specific cut-offs",
+    status: "available",
+    equation: "Classify MUAC (cm) using WHO/UNICEF age-group cut-offs",
     units: "cm",
-    inputs: [],
-    plannedNote:
-      "Cut-offs differ by age group, pregnancy status and setting. MUAC is captured in the assessment; classification is marked planned until the clinic's reference cut-offs are configured.",
+    inputs: [
+      {
+        key: "group",
+        label: "Group",
+        type: "select",
+        options: [
+          { value: "child_6_59", label: "Child 6–59 months" },
+          {
+            value: "plw",
+            label: "Pregnant / lactating woman (adult MUAC)",
+          },
+          { value: "adult", label: "Non-pregnant adult" },
+        ],
+      },
+      {
+        key: "muac",
+        label: "MUAC",
+        unit: "cm",
+        min: 5,
+        max: 50,
+        step: 0.1,
+      },
+    ],
+    compute: ({ muac }) => num(muac),
+    interpret: (value, inputs) => {
+      const group = String(inputs?.group ?? "child_6_59");
+      if (group === "child_6_59") {
+        if (value < 11.5) {
+          return { label: "SAM (MUAC < 11.5 cm)", tone: "red" };
+        }
+        if (value < 12.5) {
+          return { label: "MAM (MUAC 11.5 to < 12.5 cm)", tone: "yellow" };
+        }
+        return { label: "Not acute malnutrition by MUAC (≥ 12.5 cm)", tone: "green" };
+      }
+      // Adult / PLW: common humanitarian screening cut-offs
+      if (value < 19) {
+        return { label: "Severe (MUAC < 19 cm)", tone: "red" };
+      }
+      if (value < 21) {
+        return {
+          label: "Moderate risk (MUAC 19 to < 21 cm)",
+          tone: "yellow",
+        };
+      }
+      if (value < 23) {
+        return {
+          label: "At risk / mild (MUAC 21 to < 23 cm)",
+          tone: "yellow",
+        };
+      }
+      return { label: "Above common adult risk cut-offs (≥ 23 cm)", tone: "green" };
+    },
+    detail: (inputs, total) => {
+      const group = String(inputs.group);
+      const cut =
+        group === "child_6_59"
+          ? "SAM < 11.5 cm; MAM 11.5–<12.5 cm; ≥12.5 cm not AM by MUAC (WHO/UNICEF)"
+          : "Common adult/PLW screening: <19 severe; 19–<21 moderate; 21–<23 at risk; ≥23 above risk cut-offs";
+      return [
+        { label: "MUAC", value: `${round1(total)} cm` },
+        { label: "Cut-offs applied", value: cut },
+      ];
+    },
+    example: {
+      inputs: { group: "child_6_59", muac: 11.2 },
+      working: "11.2 cm compared with WHO/UNICEF 6–59 month cut-offs",
+      result: "SAM (< 11.5 cm)",
+    },
     reference:
-      "WHO/UNICEF community-based management of acute malnutrition guidance.",
+      "WHO/UNICEF. WHO child growth standards and the identification of severe acute malnutrition in infants and children. Geneva: WHO; 2009. Adult/PLW cut-offs follow common CMAM/humanitarian screening practice (document the national protocol in use).",
     applicability:
-      "Children 6–59 months, pregnant/lactating women, adults (setting-specific).",
-    limitations: "Reference cut-offs are not bundled.",
+      "Children 6–59 months (standard WHO/UNICEF). Adults and pregnant/lactating women using commonly cited screening thresholds — confirm against national CMAM guidelines.",
+    limitations:
+      "National protocols may use different adult/PLW cut-offs. Oedema and WHZ remain part of SAM/MAM case definition for children.",
     warnings: [
       "MUAC alone does not diagnose malnutrition; use with the full assessment.",
+      "For adults/PLW, verify the clinic or national cut-offs before programme decisions.",
+    ],
+    tests: [
+      { inputs: { group: "child_6_59", muac: 11.2 }, expected: 11.2 },
+      { inputs: { group: "child_6_59", muac: 12.0 }, expected: 12.0 },
+      { inputs: { group: "adult", muac: 22.5 }, expected: 22.5 },
     ],
   },
 ];
@@ -700,9 +966,32 @@ export function calculate(
       if (!raw) return { error: `Choose a value for ${field.label}.` };
       continue;
     }
+    // Conditional fields: age only required for WFA/LFA; length for WFL
+    if (
+      formula.id === "growth_zscore" &&
+      field.key === "age_months" &&
+      inputs.indicator === "wfl"
+    ) {
+      continue;
+    }
+    if (
+      formula.id === "growth_zscore" &&
+      field.key === "length_cm" &&
+      inputs.indicator !== "wfl"
+    ) {
+      continue;
+    }
     const value = Number(raw);
-    if (!Number.isFinite(value) || value <= 0) {
-      return { error: `${field.label} must be a positive number.` };
+    const allowsZero = field.min === 0;
+    if (!Number.isFinite(value) || (!allowsZero && value <= 0)) {
+      return {
+        error: allowsZero
+          ? `${field.label} must be a number.`
+          : `${field.label} must be a positive number.`,
+      };
+    }
+    if (allowsZero && value < 0) {
+      return { error: `${field.label} cannot be negative.` };
     }
     if (field.min != null && value < field.min) {
       return { error: `${field.label} must be at least ${field.min}.` };
@@ -712,7 +1001,17 @@ export function calculate(
     }
   }
 
-  const value = formula.compute(inputs);
+  let value: number;
+  try {
+    value = formula.compute(inputs);
+  } catch (error) {
+    return {
+      error:
+        error instanceof Error
+          ? error.message
+          : "The inputs do not produce a valid result.",
+    };
+  }
   if (!Number.isFinite(value)) {
     return { error: "The inputs do not produce a valid result." };
   }
@@ -720,7 +1019,9 @@ export function calculate(
   return {
     value,
     display: `${round1(value)} ${formula.units}`,
-    interpretation: formula.interpret ? formula.interpret(value) : null,
+    interpretation: formula.interpret
+      ? formula.interpret(value, inputs)
+      : null,
     detail: formula.detail ? formula.detail(inputs, value) : null,
   };
 }

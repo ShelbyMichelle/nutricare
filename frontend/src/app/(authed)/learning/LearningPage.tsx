@@ -237,10 +237,10 @@ export default function LearningPage() {
               Why some formulas are marked planned
             </AccordionTrigger>
             <AccordionContent className="text-[12px] leading-relaxed text-muted-foreground">
-              Growth Z-scores and MUAC classification need official WHO
-              reference tables. Entering coefficients from memory would be
-              unsafe, so NutriCare leaves them uncalculated until the tables are
-              added and checked.
+              Available formulas only run when a published equation or bundled
+              official table is present (for example WHO LMS tables for infant
+              Z-scores). Anything without a verified source stays planned and
+              never invents a number.
             </AccordionContent>
           </AccordionItem>
         </Accordion>

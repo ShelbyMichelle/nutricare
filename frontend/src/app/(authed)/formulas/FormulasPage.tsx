@@ -41,7 +41,8 @@ export default function FormulasPage() {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           {availableCount} of {FORMULAS.length} formulas are implemented with a
           published source and built-in test cases. Formulas that need reference
-          tables we do not bundle are marked planned and never estimate a value.
+          official tables are not yet bundled stay planned and never invent a
+          value.
         </p>
       </header>
 

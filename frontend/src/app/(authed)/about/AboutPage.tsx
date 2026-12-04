@@ -29,7 +29,7 @@ const SECTIONS = [
   },
   {
     title: "Formula sources",
-    body: "Formulas marked available carry their published reference, applicability, limitations and built-in test cases. Formulas that need official reference tables we do not bundle — such as WHO growth Z-scores — are marked planned and never estimate a value.",
+    body: "Formulas marked available carry their published reference, applicability, limitations and built-in test cases. Where reference tables are required (for example WHO growth Z-scores), only bundled official LMS tables are used — nothing is estimated from memory.",
   },
   {
     title: "Privacy",
