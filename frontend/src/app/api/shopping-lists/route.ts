@@ -2,7 +2,8 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { serializeFood } from "@/lib/food-serialize";
 import { isAdminUser } from "@/lib/patient-access";
@@ -47,7 +48,7 @@ async function loadPlanOwned(planId: string, email: string, admin: boolean) {
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const admin = await isAdminUser(auth.userId);
     const mealPlanId = request.nextUrl.searchParams.get("meal_plan_id");
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const admin = await isAdminUser(auth.userId);
     const payload = CreateSchema.parse(await request.json());

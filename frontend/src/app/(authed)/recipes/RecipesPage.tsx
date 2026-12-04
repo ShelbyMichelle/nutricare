@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, Copy, Plus, UtensilsCrossed } from "lucide-react";
 import { toast } from "sonner";
+import PremiumGate from "@/components/PremiumGate";
 import { Button } from "@/components/ui/button";
 import { useFoodLibrary } from "@/hooks/useFoodLibrary";
 import { asArray } from "@/hooks/usePatientRecords";
@@ -76,6 +77,7 @@ export default function RecipesPage() {
   }
 
   return (
+    <PremiumGate title="Premium recipe workspace">
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -195,5 +197,6 @@ export default function RecipesPage() {
         </div>
       )}
     </div>
+    </PremiumGate>
   );
 }

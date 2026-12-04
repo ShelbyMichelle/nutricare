@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, Info, Search, ShieldCheck } from "lucide-react";
 import {
@@ -39,10 +40,24 @@ type EducationArticle = {
 };
 
 export default function EducationPage() {
-  const { role } = useWorkspace();
+  const { role, isAdmin } = useWorkspace();
+  const searchParams = useSearchParams();
+  const deepLinkId = searchParams.get("id");
   const [search, setSearch] = useState("");
-  const [audience, setAudience] = useState("all");
-  const [active, setActive] = useState<EducationArticle | null>(null);
+  const [audienceOverride, setAudienceOverride] = useState<string | null>(
+    null,
+  );
+  /** undefined = follow ?id=; null = dialog closed; string = user-opened article */
+  const [pickedId, setPickedId] = useState<string | null | undefined>(
+    undefined,
+  );
+  const [seenDeepLink, setSeenDeepLink] = useState(deepLinkId);
+  if (deepLinkId !== seenDeepLink) {
+    setSeenDeepLink(deepLinkId);
+    setPickedId(undefined);
+  }
+  const audience =
+    audienceOverride ?? (role === "patient" ? "patient" : "all");
 
   const contentQuery = useQuery({
     queryKey: ["education"],
@@ -55,6 +70,7 @@ export default function EducationPage() {
   const items = useMemo(() => {
     const term = search.trim().toLowerCase();
     return (contentQuery.data ?? []).filter((c) => {
+      if (!isAdmin && c.status !== "published") return false;
       const matchTerm =
         !term ||
         c.title?.toLowerCase().includes(term) ||
@@ -66,7 +82,16 @@ export default function EducationPage() {
         c.audience === "all";
       return matchTerm && matchAudience;
     });
-  }, [contentQuery.data, search, audience]);
+  }, [contentQuery.data, search, audience, isAdmin]);
+
+  const activeId = pickedId === undefined ? deepLinkId : pickedId;
+  const active = useMemo(() => {
+    if (!activeId) return null;
+    const found = (contentQuery.data ?? []).find((c) => c.id === activeId);
+    if (!found) return null;
+    if (!isAdmin && found.status !== "published") return null;
+    return found;
+  }, [activeId, contentQuery.data, isAdmin]);
 
   return (
     <div className="space-y-5">
@@ -76,9 +101,9 @@ export default function EducationPage() {
           Education library
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Reviewed articles you can use in counselling sessions and share with
-          patients. Educational information is not a diagnosis and does not
-          replace individual advice.
+          {role === "patient"
+            ? "Reviewed articles about food and health for your care. Educational information is not a diagnosis and does not replace advice from your own health team."
+            : "Reviewed articles you can use in counselling sessions and share with patients. Educational information is not a diagnosis and does not replace individual advice."}
         </p>
       </header>
 
@@ -98,7 +123,7 @@ export default function EducationPage() {
         </div>
         <Select
           value={audience}
-          onValueChange={(v) => setAudience(v ?? "all")}
+          onValueChange={(v) => setAudienceOverride(v ?? "all")}
         >
           <SelectTrigger className="h-10 rounded-xl sm:w-[180px]">
             <SelectValue />
@@ -117,7 +142,7 @@ export default function EducationPage() {
           <button
             key={c.id}
             type="button"
-            onClick={() => setActive(c)}
+            onClick={() => setPickedId(c.id)}
             className="surface flex flex-col p-4 text-left transition hover:-translate-y-0.5 hover:border-primary/25"
           >
             <div className="flex items-center justify-between gap-2">
@@ -160,7 +185,12 @@ export default function EducationPage() {
         )}
       </div>
 
-      <Dialog open={!!active} onOpenChange={(v) => !v && setActive(null)}>
+      <Dialog
+        open={!!active}
+        onOpenChange={(v) => {
+          if (!v) setPickedId(null);
+        }}
+      >
         <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto scrollbar-slim">
           {active && (
             <>

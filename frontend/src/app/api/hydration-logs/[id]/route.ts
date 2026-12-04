@@ -1,7 +1,8 @@
 import { and, eq, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { hydrationLogs } from "@/lib/schema";
 
@@ -9,7 +10,7 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function DELETE(request: NextRequest, { params }: Params) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const [deleted] = await db

@@ -2,7 +2,8 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { canAccessPatient } from "@/lib/patient-access";
 import { dietaryAssessments } from "@/lib/schema";
@@ -45,7 +46,7 @@ type Params = { params: Promise<{ id: string }> };
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
     const { id } = await params;
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const [existing] = await db
       .select({ patientId: dietaryAssessments.patientId })
@@ -108,7 +109,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(request: NextRequest, { params }: Params) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
     const [existing] = await db

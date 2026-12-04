@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Building2, FileText, Search, Users } from "lucide-react";
+import PremiumGate from "@/components/PremiumGate";
 import RegisterPatientDialog from "@/components/patients/RegisterPatientDialog";
 import { Input } from "@/components/ui/input";
 import {
@@ -72,6 +73,7 @@ export default function PatientsPage() {
   const goToPatient = (p: Patient) => router.push(`/patients/${p.id}`);
 
   return (
+    <PremiumGate title="Premium patient workspace">
     <div className="space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -251,5 +253,6 @@ export default function PatientsPage() {
         </div>
       )}
     </div>
+    </PremiumGate>
   );
 }

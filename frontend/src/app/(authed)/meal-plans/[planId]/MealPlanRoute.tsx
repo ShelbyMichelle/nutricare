@@ -1,5 +1,6 @@
 "use client";
 
+import PremiumGate from "@/components/PremiumGate";
 import MealPlanBuilder from "@/components/mealplans/MealPlanBuilder";
 
 export default function MealPlanRoute({
@@ -12,9 +13,11 @@ export default function MealPlanRoute({
   patientId?: string;
 }) {
   return (
-    <MealPlanBuilder
-      planId={planId === "new" ? null : planId}
-      prefill={{ recipe, patientId }}
-    />
+    <PremiumGate title="Premium meal planner">
+      <MealPlanBuilder
+        planId={planId === "new" ? null : planId}
+        prefill={{ recipe, patientId }}
+      />
+    </PremiumGate>
   );
 }

@@ -2,7 +2,8 @@ import { asc, desc, inArray, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { isAdminUser } from "@/lib/patient-access";
 import { recipes, retentionFactors, yieldFactors } from "@/lib/schema";
@@ -53,7 +54,7 @@ const CreateSchema = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-  const auth = await requireUserRoute(request);
+  const auth = await requirePremiumRoute(request);
   if (isUnauthorizedResponse(auth)) return auth;
   const admin = await isAdminUser(auth.userId);
   const sort = request.nextUrl.searchParams.get("sort") ?? "name";
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
     if (payload.yield_factor_id) {

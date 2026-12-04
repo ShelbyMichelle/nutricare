@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { BookOpenCheck, Info, Settings } from "lucide-react";
+import PremiumGate from "@/components/PremiumGate";
 import CarePlanSection from "@/components/portal/CarePlanSection";
 import FoodLogSection from "@/components/portal/FoodLogSection";
 import ProgressSection from "@/components/portal/ProgressSection";
@@ -18,6 +19,13 @@ type EducationItem = {
   summary?: string | null;
   audience?: string | null;
   condition?: string | null;
+  status?: string | null;
+};
+
+type LinkedPatient = {
+  id: string;
+  patient_user_email?: string | null;
+  baseline_height_cm?: number | null;
 };
 
 const FOCUS_TERMS: Record<string, string[]> = {
@@ -50,6 +58,12 @@ export default function PortalPage() {
         await api.entities.EducationalContent.list("-created_date"),
       ) as EducationItem[],
   });
+  const linkedPatientQuery = useQuery({
+    queryKey: ["patients", "self", user?.email],
+    enabled: !!user,
+    queryFn: async () =>
+      asArray(await api.entities.Patient.list()) as LinkedPatient[],
+  });
 
   const plan = (plansQueryLocal.data ?? []).find((p) => p.shared !== false);
   const targets = plan
@@ -59,7 +73,14 @@ export default function PortalPage() {
         fluid: plan.fluid_target_ml,
       }
     : null;
+  const heightCm =
+    (linkedPatientQuery.data ?? []).find(
+      (p) =>
+        (p.patient_user_email ?? "").toLowerCase() ===
+        (user?.email ?? "").toLowerCase(),
+    )?.baseline_height_cm ?? null;
   const articles = (educationQuery.data ?? [])
+    .filter((c) => c.status === "published")
     .filter((c) => c.audience === "patient" || c.audience === "all")
     .filter((c) => {
       const focuses = profile?.health_focus ?? [];
@@ -82,6 +103,7 @@ export default function PortalPage() {
     .join(" · ");
 
   return (
+    <PremiumGate title="Premium care portal">
     <div className="space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -125,7 +147,7 @@ export default function PortalPage() {
 
       <FoodLogSection targets={targets} />
 
-      <ProgressSection heightCm={null} />
+      <ProgressSection heightCm={heightCm} />
 
       <section className="surface p-5">
         <div className="flex items-center justify-between">
@@ -143,7 +165,7 @@ export default function PortalPage() {
           {articles.map((a) => (
             <Link
               key={a.id}
-              href="/education"
+              href={`/education?id=${encodeURIComponent(a.id)}`}
               className="rounded-xl border border-border/70 p-3 transition hover:bg-accent/40"
             >
               <p className="text-[12.5px] font-semibold">{a.title}</p>
@@ -160,5 +182,6 @@ export default function PortalPage() {
         </div>
       </section>
     </div>
+    </PremiumGate>
   );
 }

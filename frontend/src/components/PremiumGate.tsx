@@ -34,9 +34,9 @@ export default function PremiumGate({
       </span>
       <h2 className="mt-3 text-lg font-semibold">{title}</h2>
       <p className="mt-1 max-w-md text-[13px] leading-relaxed text-muted-foreground">
-        Your premium trial has ended, so patient records and the ADIME workflow
-        are paused. Your account, the formula library, the food database and the
-        education library stay open.
+        Premium access is required for patient records, ADIME, meal plans,
+        recipes and the care portal. Your account, the formula library, the food
+        database and the education library stay open.
       </p>
       <p className="mt-2 text-[11.5px] text-muted-foreground">
         Status: {subscription?.status ?? "no subscription"} · premium access

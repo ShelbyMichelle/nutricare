@@ -2,7 +2,9 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireAdminRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
+import { isAdminUser } from "@/lib/patient-access";
 import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import { conditionPathways } from "@/lib/schema";
@@ -74,8 +76,11 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
-    const auth = await requireAdminRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
+    if (!(await isAdminUser(auth.userId))) {
+      return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
+    }
     const { id } = await params;
     const payload = UpdateSchema.parse(await request.json());
     const [row] = await db
@@ -131,8 +136,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(request: NextRequest, { params }: Params) {
   try {
-    const auth = await requireAdminRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
+    if (!(await isAdminUser(auth.userId))) {
+      return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
+    }
     const { id } = await params;
     const [deleted] = await db
       .delete(conditionPathways)

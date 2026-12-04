@@ -2,7 +2,8 @@ import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import {
@@ -109,7 +110,7 @@ async function loadVisiblePlan(
 
 export async function GET(request: NextRequest, { params }: Params) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const admin = await isAdminUser(auth.userId);
     const { id } = await params;
@@ -124,7 +125,7 @@ export async function GET(request: NextRequest, { params }: Params) {
 export async function PATCH(request: NextRequest, { params }: Params) {
   try {
     const { id } = await params;
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const admin = await isAdminUser(auth.userId);
     const existing = await loadVisiblePlan(id, auth.userId, auth.email, admin);
@@ -330,7 +331,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
 export async function DELETE(request: NextRequest, { params }: Params) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const admin = await isAdminUser(auth.userId);
     const { id } = await params;

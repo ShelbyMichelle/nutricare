@@ -2,11 +2,8 @@ import { asc, desc } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import {
-  isUnauthorizedResponse,
-  requireAdminRoute,
-  requireUserRoute,
-} from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { writeAuditLog } from "@/lib/audit.server";
 import { CONDITION_PATHWAY_SEEDS } from "@/lib/condition-pathway-seeds";
 import { db } from "@/lib/db";
@@ -99,7 +96,7 @@ async function ensurePathwaySeeds() {
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     await ensurePathwaySeeds();
     const admin = await isAdminUser(auth.userId);
@@ -125,8 +122,11 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requireAdminRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
+    if (!(await isAdminUser(auth.userId))) {
+      return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
+    }
     const payload = CreateSchema.parse(await request.json());
     const [row] = await db
       .insert(conditionPathways)

@@ -2,7 +2,8 @@ import { and, asc, desc, eq, or, sql, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import {
   getClinicAdminClinicName,
@@ -35,7 +36,7 @@ const CreateSchema = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
 
     const admin = await isAdminUser(auth.userId);
@@ -56,15 +57,17 @@ export async function GET(request: NextRequest) {
     const filters: SQL[] = [];
     if (!admin) {
       const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
+      const selfLink = sql`lower(${patients.patientUserEmail}) = ${auth.email.toLowerCase()}`;
       if (clinicName) {
         filters.push(
           or(
             ownership,
+            selfLink,
             sql`lower(trim(both from coalesce(${patients.clinicName}, ''))) = ${clinicName}`,
           )!,
         );
       } else {
-        filters.push(ownership);
+        filters.push(or(ownership, selfLink)!);
       }
     } else if (requestedOwner) {
       filters.push(
@@ -89,7 +92,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
     const [row] = await db

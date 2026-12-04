@@ -2,7 +2,8 @@ import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
-import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import { isUnauthorizedResponse } from "@/lib/auth-middleware";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { dietaryAssessments, patients } from "@/lib/schema";
@@ -42,7 +43,7 @@ function serialize(row: typeof dietaryAssessments.$inferSelect) {
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const patientId = request.nextUrl.searchParams.get("patient_id");
     const admin = await isAdminUser(auth.userId);
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const auth = await requireUserRoute(request);
+    const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
     if (!await canAccessPatient(auth.userId, auth.email, payload.patient_id)) {

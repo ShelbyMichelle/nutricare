@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, Plus, Utensils } from "lucide-react";
+import PremiumGate from "@/components/PremiumGate";
 import { Button } from "@/components/ui/button";
 import { useFoodLibrary } from "@/hooks/useFoodLibrary";
 import { useWorkspace } from "@/hooks/useWorkspace";
@@ -67,6 +68,7 @@ export default function MealPlansPage() {
   const canReview = isAdmin || role === "clinic_admin";
 
   return (
+    <PremiumGate title="Premium meal planner">
     <div className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-2">
         <div>
@@ -190,5 +192,6 @@ export default function MealPlansPage() {
         </div>
       )}
     </div>
+    </PremiumGate>
   );
 }

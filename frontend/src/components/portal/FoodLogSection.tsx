@@ -2,8 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Droplets, Plus, Trash2, Utensils } from "lucide-react";
+import { Droplets, Plus, Trash2, Utensils, X } from "lucide-react";
 import { toast } from "sonner";
+import PortionInput from "@/components/foods/PortionInput";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
@@ -15,10 +16,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { asArray } from "@/hooks/usePatientRecords";
+import { useFoodLibrary } from "@/hooks/useFoodLibrary";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 import { fmtNumber, todayISO } from "@/lib/format";
-import type { FoodRecord } from "@/lib/nutrients";
+import {
+  resolvePortion,
+  type FoodRecord,
+} from "@/lib/nutrients";
 
 const MEALS = [
   { value: "breakfast", label: "Breakfast" },
@@ -42,6 +47,8 @@ type WaterLog = {
   id: string;
   log_date?: string;
   volume_ml?: number | null;
+  created_at?: string | null;
+  created_date?: string | null;
 };
 
 type FoodLogSectionProps = {
@@ -52,25 +59,38 @@ type FoodLogSectionProps = {
   } | null;
 };
 
+function nutrientsFromGrams(food: FoodRecord, grams: number) {
+  const scale = grams / 100;
+  return {
+    energy:
+      food.energy_kcal != null
+        ? String(Math.round(food.energy_kcal * scale))
+        : "",
+    protein:
+      food.protein_g != null
+        ? String(Number((food.protein_g * scale).toFixed(1)))
+        : "",
+  };
+}
+
 export default function FoodLogSection({ targets }: FoodLogSectionProps) {
   const { user } = useWorkspace();
   const queryClient = useQueryClient();
+  const { foods, portionsByFood } = useFoodLibrary();
   const [date, setDate] = useState(todayISO());
   const [meal, setMeal] = useState("breakfast");
+  const [selectedFood, setSelectedFood] = useState<FoodRecord | null>(null);
   const [entry, setEntry] = useState({
     food: "",
-    grams: "100",
+    amount: "100",
+    unit: "g",
     energy: "",
     protein: "",
   });
   const [busy, setBusy] = useState(false);
   const [waterBusy, setWaterBusy] = useState(false);
+  const [customMl, setCustomMl] = useState("");
 
-  const foodsQuery = useQuery({
-    queryKey: ["foods"],
-    queryFn: async () =>
-      asArray(await api.entities.FoodItem.list()) as FoodRecord[],
-  });
   const logsQuery = useQuery({
     queryKey: ["food-logs", user?.email],
     enabled: !!user,
@@ -91,9 +111,16 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
   const todaysLogs = (logsQuery.data ?? []).filter(
     (l) => (l.log_date ?? "").slice(0, 10) === date,
   );
-  const todaysWater = (waterQuery.data ?? []).filter(
-    (l) => (l.log_date ?? "").slice(0, 10) === date,
-  );
+  const todaysWater = useMemo(() => {
+    return (waterQuery.data ?? [])
+      .filter((l) => (l.log_date ?? "").slice(0, 10) === date)
+      .slice()
+      .sort((a, b) => {
+        const ta = a.created_at ?? a.created_date ?? "";
+        const tb = b.created_at ?? b.created_date ?? "";
+        return ta.localeCompare(tb);
+      });
+  }, [waterQuery.data, date]);
 
   const totals = todaysLogs.reduce(
     (acc, l) => ({
@@ -107,33 +134,81 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
     0,
   );
 
+  const selectedPortions = selectedFood
+    ? (portionsByFood[selectedFood.id] ?? [])
+    : [];
+
   const matches = useMemo(() => {
     const term = entry.food.trim().toLowerCase();
-    if (!term) return [];
-    return (foodsQuery.data ?? [])
+    if (!term || selectedFood) return [];
+    return foods
       .filter(
         (f) =>
           f.name?.toLowerCase().includes(term) ||
           f.local_names?.toLowerCase().includes(term),
       )
       .slice(0, 5);
-  }, [entry.food, foodsQuery.data]);
+  }, [entry.food, foods, selectedFood]);
+
+  function applyAmountUnit(
+    food: FoodRecord,
+    amount: string,
+    unit: string,
+    portions = portionsByFood[food.id] ?? [],
+  ) {
+    const resolved = resolvePortion({ food, portions, amount, unit });
+    const grams = resolved.grams;
+    if (grams != null && grams > 0) {
+      return { ...nutrientsFromGrams(food, grams), grams };
+    }
+    return { energy: "", protein: "", grams: null as number | null };
+  }
 
   function pickFood(food: FoodRecord) {
-    const grams = Number(entry.grams) || 100;
-    const scale = grams / 100;
-    setEntry((e) => ({
-      ...e,
+    const portions = portionsByFood[food.id] ?? [];
+    const hasMeasure = portions.some((p) => p.grams != null);
+    const unit = hasMeasure ? portions.find((p) => p.grams != null)!.id : "g";
+    const nextAmount = hasMeasure ? "1" : "100";
+    const nutrients = applyAmountUnit(food, nextAmount, unit, portions);
+    setSelectedFood(food);
+    setEntry({
       food: food.name,
-      energy:
-        food.energy_kcal != null
-          ? String(Math.round(food.energy_kcal * scale))
-          : "",
-      protein:
-        food.protein_g != null
-          ? String(Number((food.protein_g * scale).toFixed(1)))
-          : "",
-    }));
+      amount: nextAmount,
+      unit,
+      energy: nutrients.energy,
+      protein: nutrients.protein,
+    });
+  }
+
+  function clearSelectedFood() {
+    setSelectedFood(null);
+    setEntry({ food: "", amount: "100", unit: "g", energy: "", protein: "" });
+  }
+
+  function onAmountChange(value: string) {
+    setEntry((s) => {
+      if (!selectedFood) return { ...s, amount: value };
+      const nutrients = applyAmountUnit(selectedFood, value, s.unit);
+      return {
+        ...s,
+        amount: value,
+        energy: nutrients.energy,
+        protein: nutrients.protein,
+      };
+    });
+  }
+
+  function onUnitChange(value: string) {
+    setEntry((s) => {
+      if (!selectedFood) return { ...s, unit: value };
+      const nutrients = applyAmountUnit(selectedFood, s.amount, value);
+      return {
+        ...s,
+        unit: value,
+        energy: nutrients.energy,
+        protein: nutrients.protein,
+      };
+    });
   }
 
   async function addEntry(e: React.FormEvent) {
@@ -143,6 +218,29 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
       toast.error("Add what you ate.");
       return;
     }
+
+    let amountG: number | undefined;
+    if (selectedFood) {
+      const resolved = resolvePortion({
+        food: selectedFood,
+        portions: selectedPortions,
+        amount: entry.amount,
+        unit: entry.unit,
+      });
+      if (resolved.error || resolved.grams == null || resolved.grams <= 0) {
+        toast.error(resolved.error || "Enter a portion amount we can weigh.");
+        return;
+      }
+      amountG = resolved.grams;
+    } else {
+      const grams = Number(entry.amount);
+      if (!Number.isFinite(grams) || grams <= 0) {
+        toast.error("Enter the amount in grams.");
+        return;
+      }
+      amountG = grams;
+    }
+
     setBusy(true);
     try {
       await api.entities.FoodLog.create({
@@ -150,14 +248,14 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
         log_date: date,
         meal,
         food_name: entry.food.trim(),
-        amount_g: entry.grams ? Number(entry.grams) : undefined,
+        amount_g: amountG,
         energy_kcal: entry.energy ? Number(entry.energy) : undefined,
         protein_g: entry.protein ? Number(entry.protein) : undefined,
       });
       await queryClient.invalidateQueries({
         queryKey: ["food-logs", user.email],
       });
-      setEntry({ food: "", grams: "100", energy: "", protein: "" });
+      clearSelectedFood();
       toast.success("Added to today's log");
     } catch (err) {
       toast.error(
@@ -178,6 +276,10 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
 
   async function addWater(ml: number) {
     if (!user?.email) return;
+    if (!Number.isFinite(ml) || ml <= 0) {
+      toast.error("Enter a water amount in mL.");
+      return;
+    }
     setWaterBusy(true);
     try {
       await api.entities.HydrationLog.create({
@@ -188,9 +290,48 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
       await queryClient.invalidateQueries({
         queryKey: ["water-logs", user.email],
       });
+      toast.success(`Added ${fmtNumber(ml, 0)} mL`);
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not save water entry",
+      );
     } finally {
       setWaterBusy(false);
     }
+  }
+
+  async function removeWater(log: WaterLog) {
+    if (!user?.email) return;
+    setWaterBusy(true);
+    try {
+      await api.entities.HydrationLog.delete(log.id);
+      await queryClient.invalidateQueries({
+        queryKey: ["water-logs", user.email],
+      });
+      toast.success("Water entry removed");
+    } catch (err) {
+      toast.error(
+        err instanceof Error ? err.message : "Could not remove water entry",
+      );
+    } finally {
+      setWaterBusy(false);
+    }
+  }
+
+  async function undoLastWater() {
+    const last = todaysWater[todaysWater.length - 1];
+    if (!last) {
+      toast.error("No water entries to undo.");
+      return;
+    }
+    await removeWater(last);
+  }
+
+  async function addCustomWater(e: React.FormEvent) {
+    e.preventDefault();
+    const ml = Number(customMl);
+    await addWater(ml);
+    setCustomMl("");
   }
 
   const energyPct = targets?.energy
@@ -246,48 +387,105 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
         </div>
 
         <form onSubmit={addEntry} className="mt-3 space-y-2">
-          <div className="grid gap-2 sm:grid-cols-[1.6fr_0.7fr_0.9fr]">
+          <div className="grid gap-2 sm:grid-cols-[1.6fr_1fr_0.9fr]">
             <div className="relative">
-              <Input
-                value={entry.food}
-                onChange={(e) =>
-                  setEntry((s) => ({ ...s, food: e.target.value }))
-                }
-                placeholder="What did you eat? e.g. nsima, beans, usipa"
-                className="h-10 rounded-xl"
-                aria-label="Food eaten"
-              />
-              {matches.length > 0 && entry.food ? (
-                <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-border bg-white shadow-lg">
-                  {matches.map((f) => (
-                    <li key={f.id}>
-                      <button
-                        type="button"
-                        onClick={() => pickFood(f)}
-                        className="flex w-full items-center justify-between px-3 py-2 text-left text-[12px] hover:bg-accent/60"
-                      >
-                        <span>{f.name}</span>
-                        <span className="text-[10.5px] text-muted-foreground">
-                          {f.energy_kcal != null
-                            ? `${fmtNumber(f.energy_kcal, 0)} kcal/100g`
-                            : "values pending"}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+              {selectedFood ? (
+                <div className="flex h-10 items-center gap-2 rounded-xl border border-border bg-white px-2">
+                  {selectedFood.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={selectedFood.image_url}
+                      alt=""
+                      className="h-7 w-7 rounded-md object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-7 w-7 place-items-center rounded-md bg-muted text-[10px] text-muted-foreground">
+                      Food
+                    </span>
+                  )}
+                  <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">
+                    {selectedFood.name}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    onClick={clearSelectedFood}
+                    aria-label="Clear selected food"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <Input
+                    value={entry.food}
+                    onChange={(e) =>
+                      setEntry((s) => ({ ...s, food: e.target.value }))
+                    }
+                    placeholder="What did you eat? e.g. nsima, beans, usipa"
+                    className="h-10 rounded-xl"
+                    aria-label="Food eaten"
+                  />
+                  {matches.length > 0 && entry.food ? (
+                    <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-xl border border-border bg-white shadow-lg">
+                      {matches.map((f) => (
+                        <li key={f.id}>
+                          <button
+                            type="button"
+                            onClick={() => pickFood(f)}
+                            className="flex w-full items-center gap-2 px-3 py-2 text-left text-[12px] hover:bg-accent/60"
+                          >
+                            {f.image_url ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={f.image_url}
+                                alt=""
+                                className="h-8 w-8 shrink-0 rounded-md object-cover"
+                              />
+                            ) : (
+                              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-md bg-muted text-[9px] text-muted-foreground">
+                                —
+                              </span>
+                            )}
+                            <span className="min-w-0 flex-1 truncate">
+                              {f.name}
+                            </span>
+                            <span className="shrink-0 text-[10.5px] text-muted-foreground">
+                              {f.energy_kcal != null
+                                ? `${fmtNumber(f.energy_kcal, 0)} kcal/100g`
+                                : "values pending"}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </>
+              )}
             </div>
-            <Input
-              type="number"
-              value={entry.grams}
-              onChange={(e) =>
-                setEntry((s) => ({ ...s, grams: e.target.value }))
-              }
-              placeholder="grams"
-              className="h-10 rounded-xl"
-              aria-label="Amount in grams"
-            />
+            {selectedFood ? (
+              <PortionInput
+                food={selectedFood}
+                portions={selectedPortions}
+                amount={entry.amount}
+                unit={entry.unit}
+                onAmount={onAmountChange}
+                onUnit={onUnitChange}
+              />
+            ) : (
+              <Input
+                type="number"
+                value={entry.amount}
+                onChange={(e) =>
+                  setEntry((s) => ({ ...s, amount: e.target.value }))
+                }
+                placeholder="grams"
+                className="h-10 rounded-xl"
+                aria-label="Amount in grams"
+              />
+            )}
             <Select value={meal} onValueChange={setMeal}>
               <SelectTrigger className="h-10 rounded-xl">
                 <SelectValue />
@@ -331,8 +529,9 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
             </Button>
           </div>
           <p className="text-[10.5px] text-muted-foreground">
-            Picking a food from the database fills energy and protein when
-            verified values exist. You can type them yourself if you know them.
+            Pick a food to use household measures (cup, ladle, handful) when
+            weights exist. Free-text entries use grams. Energy and protein fill
+            from verified values when available.
           </p>
         </form>
 
@@ -376,9 +575,23 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
       </section>
 
       <section className="surface p-5">
-        <h2 className="flex items-center gap-2 text-[16px] font-semibold">
-          <Droplets className="h-4 w-4 text-primary" /> Water
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 text-[16px] font-semibold">
+            <Droplets className="h-4 w-4 text-primary" /> Water
+          </h2>
+          {todaysWater.length > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-8 rounded-lg text-[11.5px]"
+              disabled={waterBusy}
+              onClick={() => void undoLastWater()}
+            >
+              Undo last
+            </Button>
+          ) : null}
+        </div>
         <p className="mt-1 text-[12.5px] text-muted-foreground">
           {fmtNumber(waterTotal, 0)} mL today
           {targets?.fluid
@@ -402,12 +615,63 @@ export default function FoodLogSection({ targets }: FoodLogSectionProps) {
               size="sm"
               className="rounded-lg"
               disabled={waterBusy}
-              onClick={() => addWater(ml)}
+              onClick={() => void addWater(ml)}
             >
               + {ml} mL
             </Button>
           ))}
         </div>
+        <form
+          onSubmit={addCustomWater}
+          className="mt-2 flex flex-wrap items-center gap-2"
+        >
+          <Input
+            type="number"
+            min="1"
+            step="1"
+            value={customMl}
+            onChange={(e) => setCustomMl(e.target.value)}
+            placeholder="Custom mL"
+            className="h-9 w-[120px] rounded-lg"
+            aria-label="Custom water amount in millilitres"
+          />
+          <Button
+            type="submit"
+            variant="outline"
+            size="sm"
+            className="h-9 rounded-lg"
+            disabled={waterBusy || !customMl}
+          >
+            Add
+          </Button>
+        </form>
+        <ul className="mt-3 divide-y divide-border/70">
+          {todaysWater.map((l) => (
+            <li
+              key={l.id}
+              className="flex items-center justify-between gap-3 py-2"
+            >
+              <p className="text-[12.5px] font-medium">
+                {fmtNumber(l.volume_ml, 0)} mL
+              </p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                disabled={waterBusy}
+                onClick={() => void removeWater(l)}
+                aria-label="Remove water entry"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </Button>
+            </li>
+          ))}
+          {todaysWater.length === 0 ? (
+            <li className="py-2 text-[12px] text-muted-foreground">
+              No water logged for this day yet.
+            </li>
+          ) : null}
+        </ul>
       </section>
     </div>
   );
