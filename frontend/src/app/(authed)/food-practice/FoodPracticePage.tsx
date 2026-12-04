@@ -119,8 +119,8 @@ export default function FoodPracticePage() {
           <p className="mt-1 max-w-md text-[12.5px] leading-relaxed text-muted-foreground">
             Exercises need at least three foods with recorded energy, protein,
             carbohydrate and fat. Currently {usableCount} food
-            {usableCount === 1 ? "" : "s"} qualify. An administrator can import
-            an authorised dataset or enter values from the cited table.
+            {usableCount === 1 ? "" : "s"} qualify. An administrator can review
+            imported MAFOODS foods or enter values from the cited table.
           </p>
         </div>
       ) : (

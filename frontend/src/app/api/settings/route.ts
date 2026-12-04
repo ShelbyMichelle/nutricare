@@ -7,7 +7,7 @@ import { db } from "@/lib/db";
 import { appSettings, userProfiles, users } from "@/lib/schema";
 
 const DEFAULTS = {
-  trial_days: 7,
+  trial_days: 30,
   currency: "MWK",
   airtel_number: "0992587360",
   tnm_number: "0883241810",

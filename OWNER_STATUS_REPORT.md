@@ -87,7 +87,7 @@ Approximately **80+ API routes** support areas including:
 6. **SMS MFA** — discarded; authenticator app only.\r\n7. **Email verification OTP on register** — not used; register creates a session immediately (different from the old Base44 flow).
 
 ### 4.3 Clinical / data completeness
-8. **MAFOODS dataset** — not bundled; requires licensed import.
+8. **MAFOODS dataset** — owner confirmed authorised digital use. Load via `tools/prepare_mafoods_db_payload.py` then `tools/import_mafoods_db.mjs` (316 foods). Records import as unverified for admin review.
 9. **WHO growth LMS / some formulas** — deliberately marked “planned” (not estimated without official tables).
 10. **Seed/demo content** — limited or absent for foods and education cases.
 11. **Offline sync** — explicitly unimplemented.

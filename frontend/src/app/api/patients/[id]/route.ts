@@ -1,10 +1,10 @@
-import { and, eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
-import { isAdminUser } from "@/lib/patient-access";
+import { canManagePatient, canViewPatient } from "@/lib/patient-access";
 import { serializePatient } from "@/lib/patient-serialize";
 import { patients } from "@/lib/schema";
 
@@ -36,12 +36,13 @@ export async function GET(request: NextRequest, { params }: Params) {
     const auth = await requireUserRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
-    const admin = await isAdminUser(auth.userId);
-    const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
+    if (!(await canViewPatient(auth.userId, auth.email, id))) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
     const [row] = await db
       .select()
       .from(patients)
-      .where(admin ? eq(patients.id, id) : and(eq(patients.id, id), ownership))
+      .where(eq(patients.id, id))
       .limit(1);
     if (!row) {
       return NextResponse.json({ detail: "Not found" }, { status: 404 });
@@ -57,9 +58,10 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     const { id } = await params;
     const auth = await requireUserRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
-    const admin = await isAdminUser(auth.userId);
+    if (!(await canManagePatient(auth.userId, auth.email, id))) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
     const payload = UpdateSchema.parse(await request.json());
-    const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
     const [row] = await db
       .update(patients)
       .set({
@@ -107,7 +109,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           : {}),
         updatedAt: new Date(),
       })
-      .where(admin ? eq(patients.id, id) : and(eq(patients.id, id), ownership))
+      .where(eq(patients.id, id))
       .returning();
 
     if (!row) {
@@ -124,11 +126,12 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     const auth = await requireUserRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
-    const admin = await isAdminUser(auth.userId);
-    const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
+    if (!(await canManagePatient(auth.userId, auth.email, id))) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
     const [row] = await db
       .delete(patients)
-      .where(admin ? eq(patients.id, id) : and(eq(patients.id, id), ownership))
+      .where(eq(patients.id, id))
       .returning({ id: patients.id });
     if (!row) return NextResponse.json({ detail: "Not found" }, { status: 404 });
     return new NextResponse(null, { status: 204 });

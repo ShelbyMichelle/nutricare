@@ -7,8 +7,10 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
+import nextEnv from "@next/env";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+nextEnv.loadEnvConfig(join(__dirname, ".."));
 const migrationsFolder = join(__dirname, "..", "drizzle");
 const connectionString =
   process.env.DATABASE_URL ??

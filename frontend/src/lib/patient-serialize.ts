@@ -78,6 +78,8 @@ export function serializeProfile(row: UserProfile) {
     user_id: row.userId,
     user_email: row.userEmail,
     role_selected: row.roleSelected,
+    health_focus: row.healthFocus,
+    health_focus_other: row.healthFocusOther,
     full_name: row.fullName,
     phone: row.phone,
     clinic_name: row.clinicName,

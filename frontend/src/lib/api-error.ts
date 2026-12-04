@@ -21,6 +21,17 @@ export function errorStatus(error: unknown, fallback = 400) {
     return (error as { status: number }).status;
   }
   if (error instanceof ZodError) return 400;
+  // PostgreSQL SQLSTATE codes identify server-side query/schema failures; do
+  // not report these as client input errors just because the route catches them.
+  if (
+    error &&
+    typeof error === "object" &&
+    "code" in error &&
+    typeof (error as { code?: unknown }).code === "string" &&
+    /^[0-9A-Z]{5}$/.test((error as { code: string }).code)
+  ) {
+    return 500;
+  }
   return fallback;
 }
 

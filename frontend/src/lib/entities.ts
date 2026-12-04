@@ -139,6 +139,12 @@ export const api = {
     MealPlan: entityApi<Record<string, unknown> & { id: string }>(
       "/api/meal-plans",
     ),
+    ConditionPathway: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/condition-pathways",
+    ),
+    ShoppingList: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/shopping-lists",
+    ),
     Recipe: entityApi<Record<string, unknown> & { id: string }>(
       "/api/recipes",
     ),

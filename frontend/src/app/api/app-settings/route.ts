@@ -78,7 +78,7 @@ export async function POST(request: NextRequest) {
       .values({
         id: crypto.randomUUID(),
         key: payload.key ?? "global",
-        trialDays: payload.trial_days ?? 7,
+        trialDays: payload.trial_days ?? 30,
         currency: payload.currency ?? "MWK",
         airtelNumber: payload.airtel_number,
         tnmNumber: payload.tnm_number,

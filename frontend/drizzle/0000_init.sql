@@ -1,7 +1,7 @@
 CREATE TABLE "app_settings" (
 	"id" text PRIMARY KEY NOT NULL,
 	"key" text DEFAULT 'global' NOT NULL,
-	"trial_days" integer DEFAULT 7 NOT NULL,
+	"trial_days" integer DEFAULT 30 NOT NULL,
 	"currency" text DEFAULT 'MWK' NOT NULL,
 	"airtel_number" text,
 	"tnm_number" text,

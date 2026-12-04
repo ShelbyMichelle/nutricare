@@ -18,6 +18,15 @@ type FoodPickerProps = {
   excludeIds?: string[];
 };
 
+function foodSearchScore(food: FoodRecord) {
+  let score = 0;
+  if (food.provenance === "mafoods_2019") score += 100;
+  if (food.food_code) score += 10;
+  if (food.verified) score += 5;
+  score += foodCompleteness(food).recorded;
+  return score;
+}
+
 /** Search across the food database and pick one food. */
 export default function FoodPicker({
   foods = [],
@@ -44,6 +53,7 @@ export default function FoodPicker({
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query)),
       )
+      .sort((a, b) => foodSearchScore(b) - foodSearchScore(a))
       .slice(0, 8);
   }, [term, foods, excluded]);
 
@@ -62,6 +72,7 @@ export default function FoodPicker({
         <ul className="mt-2 divide-y divide-border/60 overflow-hidden rounded-xl border border-border/70">
           {results.map((food) => {
             const { recorded, total } = foodCompleteness(food);
+            const isMafoods = food.provenance === "mafoods_2019";
             return (
               <li key={food.id}>
                 <button
@@ -78,8 +89,8 @@ export default function FoodPicker({
                     </span>
                     <span className="block truncate text-[11px] text-muted-foreground">
                       {[
-                        food.local_names,
                         food.food_code,
+                        food.local_names,
                         labelOf(
                           [...FOOD_GROUPS],
                           food.food_group,
@@ -90,17 +101,24 @@ export default function FoodPicker({
                         .join(" · ")}
                     </span>
                   </span>
-                  <span
-                    className={cn(
-                      "shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                      recorded === 0
-                        ? "bg-amber-50 text-amber-800"
-                        : recorded < total
-                          ? "bg-sky-50 text-sky-800"
-                          : "bg-emerald-50 text-emerald-800",
-                    )}
-                  >
-                    {recorded === 0 ? "no values" : `${recorded}/${total}`}
+                  <span className="flex shrink-0 items-center gap-1.5">
+                    {isMafoods ? (
+                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
+                        MAFOODS
+                      </span>
+                    ) : null}
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                        recorded === 0
+                          ? "bg-amber-50 text-amber-800"
+                          : recorded < total
+                            ? "bg-sky-50 text-sky-800"
+                            : "bg-emerald-50 text-emerald-800",
+                      )}
+                    >
+                      {recorded === 0 ? "no values" : `${recorded}/${total}`}
+                    </span>
                   </span>
                 </button>
               </li>
@@ -110,8 +128,8 @@ export default function FoodPicker({
       ) : null}
       {term.trim() && !results.length ? (
         <p className="mt-2 rounded-xl border border-dashed border-border px-3 py-2 text-[11.5px] text-muted-foreground">
-          No food matches “{term}”. An administrator can add local foods or
-          import an authorised dataset.
+          No food matches “{term}”. Try a MAFOODS code (e.g. MW01_0001) or ask
+          an administrator to add a local food.
         </p>
       ) : null}
     </div>

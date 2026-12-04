@@ -73,7 +73,7 @@ export default function AdminPlansPage() {
     if (settings.isSuccess && !settingsForm) {
       const s = settings.data ?? {};
       setSettingsForm({
-        trial_days: s.trial_days ?? 7,
+        trial_days: s.trial_days ?? 30,
         currency: s.currency ?? "MWK",
         airtel_number: s.airtel_number ?? "0992587360",
         tnm_number: s.tnm_number ?? "0883241810",

@@ -5,7 +5,7 @@ import { serializeAssessment } from "@/lib/adime-serialize";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
-import { canAccessPatient, isAdminUser } from "@/lib/patient-access";
+import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { assessments, patients } from "@/lib/schema";
 
 const CreateSchema = z.object({
@@ -44,7 +44,7 @@ export async function GET(request: NextRequest) {
     if (isUnauthorizedResponse(auth)) return auth;
     const patientId = request.nextUrl.searchParams.get("patient_id");
     const admin = await isAdminUser(auth.userId);
-    if (patientId && !await canAccessPatient(auth.userId, auth.email, patientId)) {
+    if (patientId && !await canViewPatient(auth.userId, auth.email, patientId)) {
       return NextResponse.json({ detail: "Not found" }, { status: 404 });
     }
 

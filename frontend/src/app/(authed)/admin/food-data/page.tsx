@@ -14,6 +14,7 @@ import {
   ProvenanceBadge,
   QualityBadge,
 } from "@/components/foods/FoodBadges";
+import ReferenceStandardForm from "@/components/dietary/ReferenceStandardForm";
 import FoodImportDialog from "@/components/foods/FoodImportDialog";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,14 +50,24 @@ type ReferenceStandard = {
   id: string;
   name?: string;
   source?: string;
+  source_url?: string | null;
+  notes?: string | null;
+  applies_to?: string | null;
+  values?: Array<{ key?: string; amount?: number; unit?: string }> | null;
+  active?: boolean | null;
   created_date?: string | null;
+  created_at?: string | Date | null;
 };
 
 export default function FoodDataAdminPage() {
   const { user, isAdmin, loading } = useWorkspace();
   const queryClient = useQueryClient();
   const [importOpen, setImportOpen] = useState(false);
+  const [standardOpen, setStandardOpen] = useState(false);
+  const [editingStandard, setEditingStandard] =
+    useState<ReferenceStandard | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [standardBusyId, setStandardBusyId] = useState<string | null>(null);
   const { foods, portions } = useFoodLibrary();
   const standards = useQuery({
     ...referenceStandardsQuery,
@@ -91,6 +102,7 @@ export default function FoodDataAdminPage() {
         verified_by: user?.email,
       });
       void queryClient.invalidateQueries({ queryKey: ["foods"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-audit"] });
       toast.success(`${food.name} marked verified`);
     } catch (error) {
       toast.error(
@@ -98,6 +110,31 @@ export default function FoodDataAdminPage() {
       );
     } finally {
       setBusyId(null);
+    }
+  }
+
+  async function setStandardActive(
+    standard: ReferenceStandard,
+    active: boolean,
+  ) {
+    setStandardBusyId(standard.id);
+    try {
+      await api.entities.ReferenceStandard.update(standard.id, { active });
+      void queryClient.invalidateQueries({ queryKey: ["reference-standards"] });
+      void queryClient.invalidateQueries({ queryKey: ["admin-audit"] });
+      toast.success(
+        active
+          ? `${standard.name} activated`
+          : `${standard.name} deactivated`,
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not update the standard",
+      );
+    } finally {
+      setStandardBusyId(null);
     }
   }
 
@@ -275,26 +312,82 @@ export default function FoodDataAdminPage() {
         )}
       </section>
 
-      <section className="surface p-4">
-        <h3 className="text-[13.5px] font-semibold">Reference standards</h3>
-        <p className="mt-1 text-[11.5px] text-muted-foreground">
-          {(standards.data ?? []).length} standard
-          {(standards.data ?? []).length === 1 ? "" : "s"} recorded by
-          professionals, each with its citation. Dietary assessments compare
-          intake only with a selected standard.
-        </p>
-        {!!(standards.data ?? []).length && (
-          <ul className="mt-2 space-y-1">
+      <section className="surface space-y-2.5 p-4">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <h3 className="text-[13.5px] font-semibold">Reference standards</h3>
+            <p className="mt-1 text-[11.5px] text-muted-foreground">
+              {(standards.data ?? []).length} standard
+              {(standards.data ?? []).length === 1 ? "" : "s"} with citations.
+              Dietary assessments compare intake only with a selected active
+              standard.
+            </p>
+          </div>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setEditingStandard(null);
+              setStandardOpen(true);
+            }}
+          >
+            Add standard
+          </Button>
+        </div>
+        {(standards.data as ReferenceStandard[] | undefined)?.length ? (
+          <ul className="divide-y divide-border/70">
             {(standards.data as ReferenceStandard[]).map((standard) => (
-              <li key={standard.id} className="text-[12px]">
-                <span className="font-medium">{standard.name}</span>
-                <span className="text-muted-foreground">
-                  {" "}
-                  · {standard.source} · {fmtDate(standard.created_date)}
-                </span>
+              <li
+                key={standard.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-2 text-[12px]"
+              >
+                <div className="min-w-0">
+                  <p className="font-medium">
+                    {standard.name}
+                    <span className="ml-1.5 rounded-full bg-secondary px-1.5 py-0.5 text-[10px] font-semibold">
+                      {standard.active === false ? "inactive" : "active"}
+                    </span>
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">
+                    {standard.source}
+                    {standard.applies_to ? ` · ${standard.applies_to}` : ""}
+                    {" · "}
+                    {fmtDate(standard.created_date ?? standard.created_at)}
+                  </p>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setEditingStandard(standard);
+                      setStandardOpen(true);
+                    }}
+                  >
+                    Edit
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={standardBusyId === standard.id}
+                    onClick={() =>
+                      void setStandardActive(
+                        standard,
+                        standard.active === false,
+                      )
+                    }
+                  >
+                    {standard.active === false ? "Activate" : "Deactivate"}
+                  </Button>
+                </div>
               </li>
             ))}
           </ul>
+        ) : (
+          <p className="text-[12px] text-muted-foreground">
+            No reference standards yet. Add a cited standard for dietary
+            adequacy comparisons.
+          </p>
         )}
       </section>
 
@@ -303,6 +396,20 @@ export default function FoodDataAdminPage() {
         onOpenChange={setImportOpen}
         existingFoods={foods}
         verifiedBy={user?.email}
+      />
+      <ReferenceStandardForm
+        open={standardOpen}
+        initial={editingStandard}
+        onOpenChange={(open) => {
+          setStandardOpen(open);
+          if (!open) setEditingStandard(null);
+        }}
+        onSaved={() => {
+          void queryClient.invalidateQueries({
+            queryKey: ["reference-standards"],
+          });
+          void queryClient.invalidateQueries({ queryKey: ["admin-audit"] });
+        }}
       />
     </div>
   );

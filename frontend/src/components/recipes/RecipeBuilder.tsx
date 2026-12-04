@@ -56,7 +56,22 @@ type IngredientRow = {
   retention_factor_ids?: Partial<Record<(typeof MAFOODS_RETAINED_NUTRIENTS)[number], string>>;
 };
 
-type YieldFactor = { id: string; name: string; factor: number; food_id?: string | null; food_group?: string | null; cooking_method: string; status: string; source: string; source_version: string };
+function yieldFactorMatchesIngredients(
+  factor: {
+    food_id?: string | null;
+    food_group?: string | null;
+  },
+  foods: Array<FoodRecord | null | undefined>,
+) {
+  const linked = foods.filter(Boolean) as FoodRecord[];
+  if (!linked.length) return false;
+  if (factor.food_id) return linked.some((food) => food.id === factor.food_id);
+  if (factor.food_group) {
+    return linked.some((food) => food.food_group === factor.food_group);
+  }
+  // Unscoped approved factors apply to the cooking method generally.
+  return true;
+}
 
 type RecipeBuilderProps = {
   recipeId?: string | null;
@@ -65,7 +80,13 @@ type RecipeBuilderProps = {
 export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { foods, portionsByFood, isLoading } = useFoodLibrary();
+  const {
+    foods,
+    portionsByFood,
+    retentionFactors,
+    yieldFactors,
+    isLoading,
+  } = useFoodLibrary();
   const foodIndex = foodsById(foods);
 
   const recipeQuery = useQuery({
@@ -75,9 +96,10 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
       api.entities.Recipe.get(recipeId!) as Promise<RecipeRecord>,
   });
   const recipe = recipeQuery.data;
-  const yieldFactorsQuery = useQuery({ queryKey: ["yield-factors"], queryFn: () => api.entities.YieldFactor.list() as Promise<YieldFactor[]> });
-  const retentionFactorsQuery = useQuery({ queryKey: ["retention-factors"], queryFn: () => api.entities.RetentionFactor.list() as Promise<RetentionFactorRecord[]> });
-  const retentionFactorIndex = byId(retentionFactorsQuery.data ?? []) as Record<string, RetentionFactorRecord>;
+  const retentionFactorIndex = byId(retentionFactors) as Record<
+    string,
+    RetentionFactorRecord
+  >;
 
   const [loadedKey, setLoadedKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -184,8 +206,15 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
     });
     return { ...row, food, resolved };
   });
-  const approvedYieldFactors = (yieldFactorsQuery.data ?? []).filter(
-    (factor) => factor.status === "approved" && factor.cooking_method === form.cooking_method,
+  const approvedYieldFactors = yieldFactors.filter(
+    (factor) =>
+      factor.status === "approved" &&
+      !!form.cooking_method &&
+      factor.cooking_method === form.cooking_method &&
+      yieldFactorMatchesIngredients(
+        factor,
+        ingredientRows.map((row) => row.food),
+      ),
   );
   const selectedYieldFactor = approvedYieldFactors.find(
     (factor) => factor.id === form.yield_factor_id,
@@ -495,7 +524,18 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
             {form.ingredients.length} lines
           </span>
         </div>
-        <FoodPicker foods={foods} onSelect={addFood} excludeIds={[]} />
+        <FoodPicker
+          foods={foods}
+          onSelect={addFood}
+          excludeIds={[]}
+          placeholder="Search MAFOODS foods by name, local name or code"
+        />
+        <p className="rounded-xl bg-secondary/50 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+          Prefer weighed edible-portion grams from the MAFOODS library. Record
+          prepared weight (or a measured cooking yield) before treating per
+          100&nbsp;g cooked values as clinical. Approved retention factors only
+          apply when cooking method and food scope match.
+        </p>
 
         {ingredientRows.length ? (
           <ul className="space-y-2">
@@ -505,9 +545,28 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
                 className="rounded-xl border border-border/70 p-2.5"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <p className="text-[12.5px] font-medium">
-                    {row.food?.name ?? row.food_name ?? "Food removed"}
-                  </p>
+                  <div className="min-w-0">
+                    <p className="text-[12.5px] font-medium">
+                      {row.food?.name ?? row.food_name ?? "Food removed"}
+                    </p>
+                    {row.food?.food_code ||
+                    row.food?.provenance === "mafoods_2019" ? (
+                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                        {[
+                          row.food?.provenance === "mafoods_2019"
+                            ? "MAFOODS"
+                            : null,
+                          row.food?.food_code,
+                          row.food?.preparation_state &&
+                          row.food.preparation_state !== "not_stated"
+                            ? row.food.preparation_state
+                            : null,
+                        ]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    ) : null}
+                  </div>
                   <button
                     type="button"
                     onClick={() => removeRow(row.key)}
@@ -545,12 +604,16 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
                         <summary className="cursor-pointer font-medium">Approved nutrient-retention factors</summary>
                         <div className="mt-2 grid gap-2 sm:grid-cols-2">
                           {MAFOODS_RETAINED_NUTRIENTS.map((nutrient) => {
-                            const options = (retentionFactorsQuery.data ?? []).filter((factor) =>
-                              factor.status === "approved" &&
-                              factor.nutrient_code === nutrient &&
-                              (factor as Record<string, unknown>).cooking_method === form.cooking_method &&
-                              ((factor as Record<string, unknown>).food_id === row.food!.id || (factor as Record<string, unknown>).food_group === row.food!.food_group) &&
-                              ((factor as Record<string, unknown>).retains_cooking_liquid == null || (factor as Record<string, unknown>).retains_cooking_liquid === (form.retains_cooking_liquid === "yes")),
+                            const options = retentionFactors.filter(
+                              (factor) =>
+                                factor.status === "approved" &&
+                                factor.nutrient_code === nutrient &&
+                                factor.cooking_method === form.cooking_method &&
+                                (factor.food_id === row.food!.id ||
+                                  factor.food_group === row.food!.food_group) &&
+                                (factor.retains_cooking_liquid == null ||
+                                  factor.retains_cooking_liquid ===
+                                    (form.retains_cooking_liquid === "yes")),
                             );
                             if (!options.length || row.food?.nutrients?.[nutrient] == null) return null;
                             return (
@@ -578,8 +641,9 @@ export default function RecipeBuilder({ recipeId }: RecipeBuilderProps) {
           </ul>
         ) : (
           <p className="rounded-xl border border-dashed border-border px-3 py-6 text-center text-[12px] text-muted-foreground">
-            Search above to add the first ingredient. Weigh each ingredient
-            where you can.
+            Search the MAFOODS library above (try nsima, beans, or MW01_). Weigh
+            each edible portion in grams; do not treat raw and cooked values as
+            interchangeable.
           </p>
         )}
       </section>

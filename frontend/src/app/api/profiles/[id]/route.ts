@@ -6,9 +6,12 @@ import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware"
 import { db } from "@/lib/db";
 import { serializeProfile } from "@/lib/patient-serialize";
 import { userProfiles } from "@/lib/schema";
+import { isAdminUser } from "@/lib/patient-access";
 
 const UpdateSchema = z.object({
-  role_selected: z.string().optional(),
+  role_selected: z.enum(["professional", "student", "patient", "clinic_admin", "admin"]).optional(),
+  health_focus: z.array(z.string()).nullable().optional(),
+  health_focus_other: z.string().nullable().optional(),
   full_name: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   clinic_name: z.string().nullable().optional(),
@@ -33,12 +36,33 @@ export async function PATCH(request: NextRequest, { params }: Params) {
 
     const { id } = await params;
     const payload = UpdateSchema.parse(await request.json());
+    const [existing] = await db
+      .select()
+      .from(userProfiles)
+      .where(eq(userProfiles.id, id))
+      .limit(1);
+    if (!existing) {
+      return NextResponse.json({ detail: "Profile not found" }, { status: 404 });
+    }
+    const requesterIsAdmin = await isAdminUser(auth.userId);
+    if (existing.userId !== auth.userId && !requesterIsAdmin) {
+      return NextResponse.json({ detail: "You can only update your own profile" }, { status: 403 });
+    }
+    if (payload.role_selected === "admin" && !requesterIsAdmin) {
+      return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
+    }
 
     const [row] = await db
       .update(userProfiles)
       .set({
         ...(payload.role_selected !== undefined
           ? { roleSelected: payload.role_selected }
+          : {}),
+        ...(payload.health_focus !== undefined
+          ? { healthFocus: payload.health_focus ?? [] }
+          : {}),
+        ...(payload.health_focus_other !== undefined
+          ? { healthFocusOther: payload.health_focus_other }
           : {}),
         ...(payload.full_name !== undefined
           ? { fullName: payload.full_name }

@@ -7,7 +7,22 @@ import type {
   FoodRecord,
   PortionRecord,
   RecipeRecord,
+  RetentionFactorRecord,
 } from "@/lib/nutrients";
+
+export type YieldFactorRecord = {
+  id: string;
+  name: string;
+  factor: number;
+  food_id?: string | null;
+  food_group?: string | null;
+  cooking_method: string;
+  status: string;
+  source: string;
+  source_version: string;
+  source_reference?: string | null;
+  notes?: string | null;
+};
 
 export const foodsQuery = {
   queryKey: ["foods"] as const,
@@ -31,6 +46,20 @@ export const recipesQuery = {
     ) as RecipeRecord[],
 };
 
+export const retentionFactorsQuery = {
+  queryKey: ["retention-factors"] as const,
+  queryFn: async () =>
+    asArray(
+      await api.entities.RetentionFactor.list(),
+    ) as RetentionFactorRecord[],
+};
+
+export const yieldFactorsQuery = {
+  queryKey: ["yield-factors"] as const,
+  queryFn: async () =>
+    asArray(await api.entities.YieldFactor.list()) as YieldFactorRecord[],
+};
+
 export const referenceStandardsQuery = {
   queryKey: ["reference-standards"] as const,
   queryFn: async () =>
@@ -52,12 +81,21 @@ export function useFoodLibrary() {
   const foods = useQuery(foodsQuery);
   const portions = useQuery(portionsQuery);
   const recipes = useQuery(recipesQuery);
+  const retentionFactors = useQuery(retentionFactorsQuery);
+  const yieldFactors = useQuery(yieldFactorsQuery);
 
   return {
     foods: foods.data ?? [],
     portions: portions.data ?? [],
     recipes: recipes.data ?? [],
+    retentionFactors: retentionFactors.data ?? [],
+    yieldFactors: yieldFactors.data ?? [],
     portionsByFood: groupPortions(portions.data ?? []),
-    isLoading: foods.isLoading || portions.isLoading || recipes.isLoading,
+    isLoading:
+      foods.isLoading ||
+      portions.isLoading ||
+      recipes.isLoading ||
+      retentionFactors.isLoading ||
+      yieldFactors.isLoading,
   };
 }

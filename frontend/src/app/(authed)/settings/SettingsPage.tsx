@@ -16,11 +16,17 @@ import { useAuth } from "@/components/auth/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 import { fmtDate } from "@/lib/format";
-import { ROLE_META } from "@/lib/nav";
+import {
+  HEALTH_FOCUS_OPTIONS,
+  ROLE_META,
+  WORKSPACE_ROLES,
+  type HealthFocus,
+} from "@/lib/nav";
 
 type FormState = {
   full_name: string;
@@ -43,6 +49,12 @@ export default function SettingsPage() {
   });
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState("");
+  const [workspaceRole, setWorkspaceRole] = useState<string | null>(null);
+  const [healthFocus, setHealthFocus] = useState<HealthFocus[] | null>(null);
+  const [healthFocusOther, setHealthFocusOther] = useState<string | null>(null);
+  const selectedRole = workspaceRole ?? role;
+  const selectedFocus = healthFocus ?? profile?.health_focus ?? [];
+  const selectedFocusOther = healthFocusOther ?? profile?.health_focus_other ?? "";
   const set =
     (key: keyof FormState) => (e: ChangeEvent<HTMLInputElement>) =>
       setForm((f) => ({ ...f, [key]: e.target.value }));
@@ -55,16 +67,32 @@ export default function SettingsPage() {
     }
     setBusy("profile");
     try {
-      if (profile) await api.entities.UserProfile.update(profile.id, form);
+      const workspacePreferences = {
+        role_selected: selectedRole,
+        health_focus:
+          selectedRole === "patient" ? selectedFocus : [],
+        health_focus_other:
+          selectedRole === "patient" && selectedFocus.includes("other")
+            ? selectedFocusOther.trim() || null
+            : null,
+      };
+      if (profile)
+        await api.entities.UserProfile.update(profile.id, {
+          ...form,
+          ...workspacePreferences,
+        });
       else
         await api.entities.UserProfile.create({
           ...form,
+          ...workspacePreferences,
           user_id: user.id,
           user_email: user.email,
-          role_selected: "professional",
           consent_privacy: true,
           onboarded: true,
         });
+      setWorkspaceRole(selectedRole);
+      setHealthFocus(selectedFocus);
+      setHealthFocusOther(selectedFocusOther);
       await refresh();
       toast.success("Profile updated");
     } catch (err) {
@@ -146,17 +174,61 @@ export default function SettingsPage() {
           </span>
         </div>
         <p className="mt-1 text-[11.5px] text-muted-foreground">
-          Signed in as {user?.email}. To change how you use NutriCare, update
-          your role in{" "}
-          <Link
-            href="/onboarding"
-            className="font-semibold text-primary underline-offset-2 hover:underline"
-          >
-            workspace setup
-          </Link>
-          .
+          Signed in as {user?.email}. Choose a workspace and, for patient accounts, a health focus. You can update these preferences at any time.
         </p>
         <form onSubmit={saveProfile} className="mt-4 field-grid">
+          {!isAdmin ? (
+            <div className="space-y-2 sm:col-span-2">
+              <Label htmlFor="workspace-role">How do you use NutriCare?</Label>
+              <select
+                id="workspace-role"
+                className="soft-input w-full"
+                value={selectedRole}
+                onChange={(e) => setWorkspaceRole(e.target.value)}
+              >
+                {WORKSPACE_ROLES.map((item) => (
+                  <option key={item} value={item}>{ROLE_META[item].label}</option>
+                ))}
+              </select>
+            </div>
+          ) : (
+            <p className="sm:col-span-2 rounded-xl bg-muted/50 p-3 text-[12px] text-muted-foreground">
+              Platform administrator workspace
+            </p>
+          )}
+          {selectedRole === "patient" && (
+            <div className="space-y-2 sm:col-span-2">
+              <p className="text-sm font-medium">What would you like help with? (select all that apply)</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {HEALTH_FOCUS_OPTIONS.map((option) => (
+                  <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border p-2.5 text-[12.5px]">
+                    <Checkbox
+                      checked={selectedFocus.includes(option.value)}
+                      onCheckedChange={(checked) =>
+                        setHealthFocus((current) => {
+                          const values = current ?? profile?.health_focus ?? [];
+                          return checked
+                            ? [...values, option.value]
+                            : values.filter((value) => value !== option.value);
+                        })
+                      }
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+              {selectedFocus.includes("other") && (
+                <Input
+                  className="soft-input"
+                  value={selectedFocusOther}
+                  onChange={(e) => setHealthFocusOther(e.target.value)}
+                  placeholder="Add your goal or condition"
+                  aria-label="Other health goal or condition"
+                  maxLength={120}
+                />
+              )}
+            </div>
+          )}
           <div className="space-y-2">
             <Label htmlFor="s-name">Full name</Label>
             <Input

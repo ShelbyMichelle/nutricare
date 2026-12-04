@@ -18,7 +18,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
-import { ROLE_META, type AppRole } from "@/lib/nav";
+import {
+  HEALTH_FOCUS_OPTIONS,
+  ROLE_META,
+  type AppRole,
+  type HealthFocus,
+} from "@/lib/nav";
 import { cn } from "@/lib/utils";
 
 const OPTIONS: { key: AppRole; icon: LucideIcon; note: string }[] = [
@@ -61,6 +66,12 @@ export default function OnboardingPage() {
   const [role, setRole] = useState<AppRole>(
     (profile?.role_selected as AppRole | undefined) ?? "professional",
   );
+  const [healthFocus, setHealthFocus] = useState<HealthFocus[]>(
+    profile?.health_focus ?? [],
+  );
+  const [healthFocusOther, setHealthFocusOther] = useState(
+    profile?.health_focus_other ?? "",
+  );
   const [form, setForm] = useState<FormState>({
     full_name: profile?.full_name ?? user?.full_name ?? "",
     phone: profile?.phone ?? "",
@@ -96,6 +107,11 @@ export default function OnboardingPage() {
         user_id: user.id,
         user_email: user.email,
         role_selected: role,
+        health_focus: role === "patient" ? healthFocus : [],
+        health_focus_other:
+          role === "patient" && healthFocus.includes("other")
+            ? healthFocusOther.trim() || null
+            : null,
         consent_privacy: true,
         consent_date: new Date().toISOString(),
         consent_version: "2026-01",
@@ -173,6 +189,45 @@ export default function OnboardingPage() {
             })}
           </div>
         </section>
+
+        {role === "patient" && (
+          <section className="surface p-5">
+            <h2 className="text-[17px] font-semibold">What would you like help with?</h2>
+            <p className="mt-1 text-[12px] text-muted-foreground">
+              This helps us bring useful education and tracking tools forward. You can change it later in Settings.
+            </p>
+            <div className="mt-3 space-y-2">
+              <p className="text-sm font-medium">Your health focuses (optional)</p>
+              <div className="grid gap-2 sm:grid-cols-2">
+                {HEALTH_FOCUS_OPTIONS.map((option) => (
+                  <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border p-2.5 text-[12.5px]">
+                    <Checkbox
+                      checked={healthFocus.includes(option.value)}
+                      onCheckedChange={(checked) =>
+                        setHealthFocus((current) =>
+                          checked
+                            ? [...current, option.value]
+                            : current.filter((value) => value !== option.value),
+                        )
+                      }
+                    />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+              {healthFocus.includes("other") && (
+                <Input
+                  className="soft-input"
+                  value={healthFocusOther}
+                  onChange={(e) => setHealthFocusOther(e.target.value)}
+                  placeholder="Add your goal or condition"
+                  aria-label="Other health goal or condition"
+                  maxLength={120}
+                />
+              )}
+            </div>
+          </section>
+        )}
 
         <section className="surface p-5">
           <h2 className="text-[17px] font-semibold">Your details</h2>
@@ -314,7 +369,7 @@ export default function OnboardingPage() {
 
         <div className="flex items-center justify-between gap-3 pb-4">
           <p className="text-[11.5px] text-muted-foreground">
-            Your {settings?.trial_days ?? 7}-day premium trial starts when your
+            Your {settings?.trial_days ?? 30}-day premium trial starts when your
             account is set up.
           </p>
           <Button type="submit" disabled={busy} className="rounded-xl px-5">

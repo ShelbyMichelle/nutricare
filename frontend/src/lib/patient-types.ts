@@ -1,4 +1,5 @@
 import type { PatientRecords } from "@/lib/adime-types";
+import type { HealthFocus } from "@/lib/nav";
 
 export type Patient = {
   id: string;
@@ -63,6 +64,8 @@ export type WorkspaceProfile = {
   user_id: number;
   user_email: string;
   role_selected: string;
+  health_focus?: HealthFocus[] | null;
+  health_focus_other?: string | null;
   full_name?: string | null;
   phone?: string | null;
   clinic_name?: string | null;

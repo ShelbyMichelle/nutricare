@@ -48,6 +48,9 @@ export function serializeFood(row: Food) {
     reference: row.reference,
     year: row.year,
     seasonality: row.seasonality,
+    market_price_mwk_per_kg: row.marketPriceMwkPerKg,
+    market_price_source: row.marketPriceSource,
+    market_price_date: row.marketPriceDate,
     notes: row.notes,
     image_url: row.imageUrl,
     image_credit: row.imageCredit,
@@ -91,6 +94,9 @@ export function foodInsertValues(
     reference: optionalString(payload.reference),
     year: optionalInt(payload.year),
     seasonality: optionalString(payload.seasonality),
+    marketPriceMwkPerKg: optionalNumber(payload.market_price_mwk_per_kg),
+    marketPriceSource: optionalString(payload.market_price_source),
+    marketPriceDate: optionalString(payload.market_price_date),
     notes: optionalString(payload.notes),
     imageUrl: optionalString(payload.image_url),
     imageCredit: optionalString(payload.image_credit),
@@ -138,6 +144,15 @@ export function foodUpdateValues(
   if ("reference" in payload) values.reference = optionalString(payload.reference);
   if ("year" in payload) values.year = optionalInt(payload.year);
   if ("seasonality" in payload) values.seasonality = optionalString(payload.seasonality);
+  if ("market_price_mwk_per_kg" in payload)
+    values.marketPriceMwkPerKg =
+      payload.market_price_mwk_per_kg === null || payload.market_price_mwk_per_kg === ""
+        ? null
+        : optionalNumber(payload.market_price_mwk_per_kg);
+  if ("market_price_source" in payload)
+    values.marketPriceSource = optionalString(payload.market_price_source) ?? null;
+  if ("market_price_date" in payload)
+    values.marketPriceDate = optionalString(payload.market_price_date) ?? null;
   if ("notes" in payload) values.notes = optionalString(payload.notes);
   if ("image_url" in payload) values.imageUrl = optionalString(payload.image_url);
   if ("image_credit" in payload) values.imageCredit = optionalString(payload.image_credit);

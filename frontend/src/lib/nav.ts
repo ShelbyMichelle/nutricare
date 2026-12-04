@@ -28,6 +28,26 @@ export const ROLES = [
 
 export type AppRole = (typeof ROLES)[number];
 
+export const WORKSPACE_ROLES = [
+  "professional",
+  "student",
+  "patient",
+  "clinic_admin",
+] as const;
+
+export const HEALTH_FOCUS_OPTIONS = [
+  { value: "general_wellness", label: "General healthy eating" },
+  { value: "diabetes", label: "Diabetes" },
+  { value: "weight_loss", label: "Weight loss" },
+  { value: "weight_gain", label: "Weight gain" },
+  { value: "heart_health", label: "Heart health" },
+  { value: "pregnancy", label: "Nutrition during pregnancy" },
+  { value: "child_nutrition", label: "Child nutrition" },
+  { value: "other", label: "Another health goal" },
+] as const;
+
+export type HealthFocus = (typeof HEALTH_FOCUS_OPTIONS)[number]["value"];
+
 export const ROLE_META: Record<
   AppRole,
   { label: string; short: string; blurb: string }

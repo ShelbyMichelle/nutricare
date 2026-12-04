@@ -46,7 +46,7 @@ export default function SubscriptionPage() {
               86400000,
           ),
         )
-      : 7;
+      : 30;
   const pct =
     subscription?.status === "trialing"
       ? Math.max(0, Math.min(100, (daysLeft / trialLength) * 100))

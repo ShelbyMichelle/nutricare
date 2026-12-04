@@ -141,6 +141,40 @@ export default function AdminUsersPage() {
     }
   }
 
+  async function setClinicName(u: AdminUser, clinicName: string) {
+    const profile = u.email ? profilesByEmail[u.email] : undefined;
+    const next = clinicName.trim();
+    try {
+      if (profile) {
+        await api.entities.UserProfile.update(profile.id, {
+          clinic_name: next || null,
+        });
+      } else {
+        await api.entities.UserProfile.create({
+          user_id: u.id,
+          user_email: u.email,
+          full_name: u.full_name,
+          role_selected: "professional",
+          clinic_name: next || null,
+          onboarded: true,
+        });
+      }
+      await log(
+        "user.clinic_name_changed",
+        u.email ?? u.id,
+        next ? `Organisation set to ${next}` : "Organisation cleared",
+      );
+      await queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
+      toast.success("Organisation updated");
+    } catch (err) {
+      toast.error(
+        err instanceof Error
+          ? err.message
+          : "Could not update the organisation",
+      );
+    }
+  }
+
   async function sendInvite(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
@@ -303,8 +337,19 @@ export default function AdminUsersPage() {
                       </SelectContent>
                     </Select>
                   </td>
-                  <td className="px-2 py-2.5 text-muted-foreground">
-                    {profile?.clinic_name || "—"}
+                  <td className="px-2 py-2.5">
+                    <Input
+                      key={`${u.id}-${profile?.clinic_name ?? ""}`}
+                      defaultValue={profile?.clinic_name ?? ""}
+                      placeholder="Clinic / organisation"
+                      className="h-8 w-[180px] rounded-lg text-[11.5px]"
+                      onBlur={(e) => {
+                        const next = e.target.value.trim();
+                        const current = (profile?.clinic_name ?? "").trim();
+                        if (next === current) return;
+                        void setClinicName(u, next);
+                      }}
+                    />
                   </td>
                   <td className="px-4 py-2.5 text-[11px] text-muted-foreground">
                     {fmtDate(u.created_date)}

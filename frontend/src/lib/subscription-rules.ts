@@ -29,7 +29,7 @@ export type SubscriptionState = {
 /** The trial window an administrator's setting produces, from the server clock. */
 export function trialWindow(trialDays?: number | string | null, now = new Date()) {
   const configured = Number(trialDays);
-  const days = Number.isFinite(configured) && configured > 0 ? configured : 7;
+  const days = Number.isFinite(configured) && configured > 0 ? configured : 30;
   const start = new Date(now);
   return {
     days,

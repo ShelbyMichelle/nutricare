@@ -13,19 +13,25 @@ import { api } from "@/lib/entities";
 import { fmtDate } from "@/lib/format";
 import {
   RECIPE_PURPOSES,
+  byId,
   foodsById,
   labelOf,
   recipeBreakdown,
   round,
   type RecipeRecord,
+  type RetentionFactorRecord,
 } from "@/lib/nutrients";
 
 export default function RecipesPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { foods } = useFoodLibrary();
+  const { foods, retentionFactors } = useFoodLibrary();
   const { role } = useWorkspace();
   const foodIndex = foodsById(foods);
+  const retentionFactorIndex = byId(retentionFactors) as Record<
+    string,
+    RetentionFactorRecord
+  >;
 
   const recipes = useQuery({
     queryKey: ["recipes"],
@@ -48,6 +54,10 @@ export default function RecipesPage() {
           recipe.cooking_yield_percent != null
             ? Number(recipe.cooking_yield_percent)
             : undefined,
+        cooking_method: recipe.cooking_method,
+        retains_cooking_liquid: recipe.retains_cooking_liquid,
+        yield_factor_id: recipe.yield_factor_id,
+        calculation_version: recipe.calculation_version,
         final_weight_g:
           recipe.final_weight_g != null
             ? Number(recipe.final_weight_g)
@@ -74,9 +84,9 @@ export default function RecipesPage() {
             Recipes
           </h1>
           <p className="mt-1 max-w-xl text-[12.5px] leading-relaxed text-muted-foreground">
-            Build a dish from weighed database foods. Nutrients come from the
-            ingredient values, with the prepared weight and any retention factors
-            you record.
+            Build a dish from weighed MAFOODS foods. Nutrients come from the
+            ingredient values, with prepared weight and any approved retention
+            factors you apply.
           </p>
         </div>
         <Button size="sm" onClick={() => router.push("/recipes/new")}>
@@ -100,7 +110,11 @@ export default function RecipesPage() {
       ) : rows.length ? (
         <div className="grid gap-3 sm:grid-cols-2">
           {rows.map((recipe) => {
-            const breakdown = recipeBreakdown(recipe, foodIndex);
+            const breakdown = recipeBreakdown(
+              recipe,
+              foodIndex,
+              retentionFactorIndex,
+            );
             const kcal = breakdown.perServing?.energy_kcal;
             return (
               <article key={recipe.id} className="surface p-3.5">
@@ -167,9 +181,9 @@ export default function RecipesPage() {
           </span>
           <h2 className="mt-3 text-[15px] font-semibold">No recipes yet</h2>
           <p className="mt-1 max-w-sm text-[12.5px] text-muted-foreground">
-            Create a recipe from foods in the database. If values are missing,
-            the calculator tells you which nutrient it could not total instead of
-            guessing.
+            Create a recipe from the imported MAFOODS library. Weigh edible
+            portions in grams; missing nutrient values stay blank instead of
+            being guessed.
           </p>
           <Button
             className="mt-3"

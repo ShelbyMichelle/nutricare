@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
+import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import {
   extractNutrients,
@@ -83,6 +84,16 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           : {}),
       };
     }
+    const [existing] = await db
+      .select({
+        verified: foods.verified,
+        name: foods.name,
+        foodCode: foods.foodCode,
+      })
+      .from(foods)
+      .where(eq(foods.id, id))
+      .limit(1);
+
     const [row] = await db
       .update(foods)
       .set(values)
@@ -92,6 +103,21 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (!row) {
       return NextResponse.json({ detail: "Food not found" }, { status: 404 });
     }
+
+    if (
+      payload.verified !== undefined &&
+      Boolean(payload.verified) !== Boolean(existing?.verified)
+    ) {
+      await writeAuditLog({
+        actorEmail: auth.email,
+        actorRole: "admin",
+        action: row.verified ? "food.verified" : "food.unverified",
+        targetType: "FoodItem",
+        targetLabel: row.foodCode || row.name,
+        details: `${row.name} verification set to ${row.verified ? "verified" : "unverified"}`,
+      });
+    }
+
     return NextResponse.json(serializeFood(row));
   } catch (error) {
     return jsonError(error);

@@ -140,6 +140,9 @@ export type FoodRecord = {
   reference?: string | null;
   year?: number | null;
   seasonality?: string | null;
+  market_price_mwk_per_kg?: number | null;
+  market_price_source?: string | null;
+  market_price_date?: string | null;
   notes?: string | null;
   nutrient_qualifiers?: Partial<Record<NutrientKey, NutrientQualifier>> | null;
   nutrient_origins?: Partial<Record<NutrientKey, NutrientOrigin>> | null;
@@ -245,6 +248,8 @@ export type MealPlanItem = {
   kind?: "food" | "recipe" | string;
   id: string;
   slot?: string;
+  /** 1-based day index for multi-day plans; defaults to 1 when omitted. */
+  day?: number | string | null;
   name?: string;
   food_name?: string;
   servings?: number | string | null;
@@ -713,6 +718,7 @@ export function mealPlanBreakdown(
   plan: MealPlanRecord | null | undefined,
   foodIndex: Record<string, FoodRecord> = {},
   recipeIndex: Record<string, RecipeRecord> = {},
+  retentionFactorIndex: Record<string, RetentionFactorRecord> = {},
 ) {
   const slotParts = Object.fromEntries(
     MEAL_SLOTS.map((slot) => [slot.value, [] as ScaledPart[]]),
@@ -727,7 +733,11 @@ export function mealPlanBreakdown(
         unlinked.push(label);
         continue;
       }
-      const breakdown = recipeBreakdown(recipe, foodIndex);
+      const breakdown = recipeBreakdown(
+        recipe,
+        foodIndex,
+        retentionFactorIndex,
+      );
       const servings = numOrNull(row.servings) || 1;
       const parts = {
         label,

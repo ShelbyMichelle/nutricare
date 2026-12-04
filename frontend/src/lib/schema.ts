@@ -132,6 +132,9 @@ export const foods = pgTable("foods", {
   reference: text("reference"),
   year: integer("year"),
   seasonality: text("seasonality"),
+  marketPriceMwkPerKg: doublePrecision("market_price_mwk_per_kg"),
+  marketPriceSource: text("market_price_source"),
+  marketPriceDate: text("market_price_date"),
   notes: text("notes"),
   imageUrl: text("image_url"),
   imageCredit: text("image_credit"),
@@ -233,6 +236,8 @@ export const userProfiles = pgTable("user_profiles", {
     .references(() => users.id, { onDelete: "cascade" }),
   userEmail: text("user_email").notNull(),
   roleSelected: text("role_selected").notNull().default("professional"),
+  healthFocus: jsonb("health_focus").$type<string[]>().notNull().default([]),
+  healthFocusOther: text("health_focus_other"),
   fullName: text("full_name"),
   phone: text("phone"),
   clinicName: text("clinic_name"),
@@ -310,7 +315,7 @@ export const appointments = pgTable("appointments", {
 export const appSettings = pgTable("app_settings", {
   id: text("id").primaryKey(),
   key: text("key").notNull().unique().default("global"),
-  trialDays: integer("trial_days").notNull().default(7),
+  trialDays: integer("trial_days").notNull().default(30),
   currency: text("currency").notNull().default("MWK"),
   airtelNumber: text("airtel_number"),
   tnmNumber: text("tnm_number"),
@@ -585,6 +590,61 @@ export const retentionFactors = pgTable("retention_factors", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export type PathwayDaySlot = {
+  slot: string;
+  energy: number;
+  roles?: Array<{ group: string; share: number }>;
+};
+
+export type PathwayDayTemplate = {
+  day: number;
+  slots: PathwayDaySlot[];
+};
+
+export type PathwayFoodGroupRules = {
+  required?: string[];
+  prefer?: string[];
+  avoid?: string[];
+};
+
+export type PathwayNutrientCap = {
+  min?: number;
+  max?: number;
+};
+
+export type PathwayFlags = {
+  low_sodium?: boolean;
+  soft_texture?: boolean;
+  high_energy?: boolean;
+  [key: string]: boolean | undefined;
+};
+
+export const conditionPathways = pgTable("condition_pathways", {
+  id: text("id").primaryKey(),
+  moduleKey: text("module_key").notNull(),
+  name: text("name").notNull(),
+  description: text("description"),
+  active: boolean("active").notNull().default(true),
+  dayCount: integer("day_count").notNull().default(1),
+  dayTemplates: jsonb("day_templates")
+    .$type<PathwayDayTemplate[]>()
+    .notNull()
+    .default([]),
+  foodGroupRules: jsonb("food_group_rules")
+    .$type<PathwayFoodGroupRules>()
+    .notNull()
+    .default({}),
+  nutrientCaps: jsonb("nutrient_caps")
+    .$type<Record<string, PathwayNutrientCap>>()
+    .notNull()
+    .default({}),
+  flags: jsonb("flags").$type<PathwayFlags>().notNull().default({}),
+  notes: text("notes"),
+  createdByEmail: text("created_by_email"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const mealPlans = pgTable("meal_plans", {
   id: text("id").primaryKey(),
   createdByEmail: text("created_by_email"),
@@ -592,12 +652,39 @@ export const mealPlans = pgTable("meal_plans", {
   patientId: text("patient_id"),
   patientName: text("patient_name"),
   purpose: text("purpose").default("general"),
+  pathwayId: text("pathway_id"),
+  dayCount: integer("day_count").notNull().default(1),
   targetEnergyKcal: doublePrecision("target_energy_kcal"),
   targetProteinG: doublePrecision("target_protein_g"),
   status: text("status").notNull().default("draft"),
+  reviewedBy: text("reviewed_by"),
+  reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+  reviewNote: text("review_note"),
   notes: text("notes"),
   meals: jsonb("meals")
     .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export type ShoppingListItem = {
+  food_id?: string | null;
+  name: string;
+  total_g: number;
+  estimated_cost_mwk?: number | null;
+  sources?: string[];
+};
+
+export const shoppingLists = pgTable("shopping_lists", {
+  id: text("id").primaryKey(),
+  mealPlanId: text("meal_plan_id").notNull(),
+  title: text("title").notNull(),
+  createdByEmail: text("created_by_email"),
+  notes: text("notes"),
+  items: jsonb("items")
+    .$type<ShoppingListItem[]>()
     .notNull()
     .default([]),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -694,7 +781,9 @@ export type PatientRow = typeof patients.$inferSelect;
 export type CarePlanRow = typeof carePlans.$inferSelect;
 export type AppointmentRow = typeof appointments.$inferSelect;
 export type RecipeRow = typeof recipes.$inferSelect;
+export type ConditionPathwayRow = typeof conditionPathways.$inferSelect;
 export type MealPlanRow = typeof mealPlans.$inferSelect;
+export type ShoppingListRow = typeof shoppingLists.$inferSelect;
 export type FoodLogRow = typeof foodLogs.$inferSelect;
 export type HydrationLogRow = typeof hydrationLogs.$inferSelect;
 export type WeightLogRow = typeof weightLogs.$inferSelect;

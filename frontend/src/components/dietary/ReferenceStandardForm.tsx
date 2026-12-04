@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -41,10 +41,65 @@ const DEFAULT_KEYS = [
   "sodium_mg",
 ] as const;
 
+export type ReferenceStandardDraft = {
+  id: string;
+  name?: string | null;
+  applies_to?: string | null;
+  source?: string | null;
+  source_url?: string | null;
+  notes?: string | null;
+  values?: Array<{ key?: string; amount?: number; unit?: string }> | null;
+  active?: boolean | null;
+};
+
+type FormState = {
+  name: string;
+  applies_to: string;
+  source: string;
+  source_url: string;
+  notes: string;
+  values: Array<{ key: string; amount: string }>;
+};
+
+function emptyForm(): FormState {
+  return {
+    name: "",
+    applies_to: "",
+    source: "",
+    source_url: "",
+    notes: "",
+    values: DEFAULT_KEYS.map((key) => ({ key, amount: "" })),
+  };
+}
+
+function formFromInitial(initial?: ReferenceStandardDraft | null): FormState {
+  if (!initial) return emptyForm();
+  const values =
+    Array.isArray(initial.values) && initial.values.length
+      ? initial.values.map((row) => ({
+          key: String(row.key ?? "energy_kcal"),
+          amount:
+            row.amount === undefined || row.amount === null
+              ? ""
+              : String(row.amount),
+        }))
+      : DEFAULT_KEYS.map((key) => ({ key, amount: "" }));
+  return {
+    name: String(initial.name ?? ""),
+    applies_to: String(initial.applies_to ?? ""),
+    source: String(initial.source ?? ""),
+    source_url: String(initial.source_url ?? ""),
+    notes: String(initial.notes ?? ""),
+    values,
+  };
+}
+
 type ReferenceStandardFormProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSaved?: () => void;
+  /** When set, the dialog updates this standard instead of creating. */
+  initial?: ReferenceStandardDraft | null;
 };
 
 /** Professional-entered reference values, always with their citation. */
@@ -52,24 +107,16 @@ export default function ReferenceStandardForm({
   open,
   onOpenChange,
   onSaved,
+  initial = null,
 }: ReferenceStandardFormProps) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
-  const [form, setForm] = useState<{
-    name: string;
-    applies_to: string;
-    source: string;
-    source_url: string;
-    notes: string;
-    values: Array<{ key: string; amount: string }>;
-  }>({
-    name: "",
-    applies_to: "",
-    source: "",
-    source_url: "",
-    notes: "",
-    values: DEFAULT_KEYS.map((key) => ({ key, amount: "" })),
-  });
+  const [form, setForm] = useState<FormState>(() => formFromInitial(initial));
+  const editingId = initial?.id ?? null;
+
+  useEffect(() => {
+    if (open) setForm(formFromInitial(initial));
+  }, [open, initial]);
 
   const set =
     (key: "name" | "applies_to" | "source" | "source_url" | "notes") =>
@@ -108,19 +155,28 @@ export default function ReferenceStandardForm({
       return;
     }
 
+    const payload = {
+      name: form.name.trim(),
+      applies_to: form.applies_to || undefined,
+      source: form.source.trim(),
+      source_url: form.source_url || undefined,
+      notes: form.notes || undefined,
+      values,
+    };
+
     setBusy(true);
     try {
-      await api.entities.ReferenceStandard.create({
-        name: form.name.trim(),
-        applies_to: form.applies_to || undefined,
-        source: form.source.trim(),
-        source_url: form.source_url || undefined,
-        notes: form.notes || undefined,
-        values,
-        active: true,
-      });
+      if (editingId) {
+        await api.entities.ReferenceStandard.update(editingId, payload);
+        toast.success("Reference standard updated");
+      } else {
+        await api.entities.ReferenceStandard.create({
+          ...payload,
+          active: true,
+        });
+        toast.success("Reference standard saved");
+      }
       await queryClient.invalidateQueries({ queryKey: ["reference-standards"] });
-      toast.success("Reference standard saved");
       onSaved?.();
       onOpenChange(false);
     } catch (error) {
@@ -138,7 +194,9 @@ export default function ReferenceStandardForm({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[94vh] max-w-2xl overflow-y-auto scrollbar-slim">
         <DialogHeader>
-          <DialogTitle>Add a reference standard</DialogTitle>
+          <DialogTitle>
+            {editingId ? "Edit reference standard" : "Add a reference standard"}
+          </DialogTitle>
           <DialogDescription>
             Enter the requirements exactly as published, with the citation. Values
             typed here are a record of the standard you chose, not an official
@@ -264,7 +322,7 @@ export default function ReferenceStandardForm({
               Cancel
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? "Saving…" : "Save standard"}
+              {busy ? "Saving…" : editingId ? "Update standard" : "Save standard"}
             </Button>
           </DialogFooter>
         </form>

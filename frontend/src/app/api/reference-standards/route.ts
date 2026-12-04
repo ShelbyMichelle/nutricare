@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
+import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import { referenceStandards } from "@/lib/schema";
 
@@ -66,6 +67,14 @@ export async function POST(request: NextRequest) {
         active: payload.active ?? true,
       })
       .returning();
+    await writeAuditLog({
+      actorEmail: auth.email,
+      actorRole: "admin",
+      action: "reference_standard.created",
+      targetType: "ReferenceStandard",
+      targetLabel: row.name,
+      details: `${row.name} · ${row.source} · ${row.values.length} value(s)`,
+    });
     return NextResponse.json(serialize(row), { status: 201 });
   } catch (error) {
     return jsonError(error);

@@ -59,6 +59,9 @@ const EMPTY: Record<string, string | boolean> = {
   reference: "",
   year: "",
   seasonality: "",
+  market_price_mwk_per_kg: "",
+  market_price_source: "",
+  market_price_date: "",
   regional_names: "",
   notes: "",
   image_url: "",
@@ -77,6 +80,9 @@ const REVISION_FIELDS = [
   "reference",
   "year",
   "data_quality",
+  "market_price_mwk_per_kg",
+  "market_price_source",
+  "market_price_date",
 ];
 
 function initialForm(food?: FoodRecord | null) {
@@ -150,6 +156,13 @@ export default function FoodFormDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (
+      form.market_price_mwk_per_kg !== "" &&
+      (!String(form.market_price_source).trim() || !String(form.market_price_date).trim())
+    ) {
+      toast.error("Add the market/source and date checked with each local price.");
+      return;
+    }
     if (form.provenance === "mafoods_2019" && !String(form.source).trim()) {
       toast.error(
         "Record the MAFOODS source and reference before saving official data.",
@@ -187,6 +200,12 @@ export default function FoodFormDialog({
         reference: String(form.reference) || undefined,
         year: form.year === "" ? undefined : Number(form.year),
         seasonality: String(form.seasonality) || undefined,
+        market_price_mwk_per_kg:
+          form.market_price_mwk_per_kg === ""
+            ? null
+            : Number(form.market_price_mwk_per_kg),
+        market_price_source: String(form.market_price_source) || null,
+        market_price_date: String(form.market_price_date) || null,
         regional_names: String(form.regional_names) || undefined,
         notes: String(form.notes) || undefined,
         image_url: String(form.image_url) || undefined,
@@ -265,6 +284,11 @@ export default function FoodFormDialog({
                 label: `${NUTRIENTS.find((item) => item.key === key)?.label ?? key} source origin`,
                 value: origin ?? null,
               })),
+              ...([
+                ["market_price_mwk_per_kg", "Market price (MWK per kg)", food.market_price_mwk_per_kg],
+                ["market_price_source", "Market price source", food.market_price_source],
+                ["market_price_date", "Market price date", food.market_price_date],
+              ] as const).map(([key, label, value]) => ({ key, label, value: value ?? null })),
             ],
             dataset_edition: food.dataset_edition,
             dataset_version: food.dataset_version,
@@ -363,6 +387,36 @@ export default function FoodFormDialog({
                   value={String(form.seasonality)}
                   onChange={set("seasonality")}
                   placeholder="e.g. December–April"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Market price (MWK per kg edible portion)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="1"
+                  className="soft-input"
+                  value={String(form.market_price_mwk_per_kg)}
+                  onChange={set("market_price_mwk_per_kg")}
+                  placeholder="Optional; use a local market quote"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Market / price source</Label>
+                <Input
+                  className="soft-input"
+                  value={String(form.market_price_source)}
+                  onChange={set("market_price_source")}
+                  placeholder="e.g. Limbe market"
+                />
+              </div>
+              <div className="space-y-1">
+                <Label>Price checked on</Label>
+                <Input
+                  type="date"
+                  className="soft-input"
+                  value={String(form.market_price_date)}
+                  onChange={set("market_price_date")}
                 />
               </div>
             </div>

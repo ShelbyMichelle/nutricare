@@ -248,9 +248,9 @@ export default function FoodsPage() {
           <Database className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <p>
             {pendingCount} entr{pendingCount === 1 ? "y has" : "ies have"} no
-            verified nutrient values yet. Import an authorised dataset
-            {isAdmin ? " from the Import button" : ""} or have an administrator
-            enter values from the cited table.
+            verified nutrient values yet. Review imported MAFOODS records
+            {isAdmin ? " in Admin → Food data" : ""} or ask an administrator
+            to verify values against the cited table.
           </p>
         </div>
       )}

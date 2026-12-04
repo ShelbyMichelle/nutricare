@@ -3,8 +3,10 @@ import { fileURLToPath } from "node:url";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import postgres from "postgres";
+import nextEnv from "@next/env";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+nextEnv.loadEnvConfig(join(__dirname, ".."));
 const migrationsFolder = join(__dirname, "..", "drizzle");
 const connectionString =
   process.env.DATABASE_URL ??

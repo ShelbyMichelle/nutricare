@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, Search, Users } from "lucide-react";
+import { ArrowRight, Building2, FileText, Search, Users } from "lucide-react";
 import RegisterPatientDialog from "@/components/patients/RegisterPatientDialog";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,15 +15,28 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { asArray } from "@/hooks/usePatientRecords";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { getModule } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
 import { fmtDate, TONE_CLASSES } from "@/lib/format";
+import { ROLE_META } from "@/lib/nav";
 import type { Patient } from "@/lib/patient-types";
+
+type ClinicStaff = {
+  id: string;
+  full_name?: string | null;
+  user_email?: string | null;
+  role_selected?: string | null;
+  professional_title?: string | null;
+};
 
 export default function PatientsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const router = useRouter();
+  const { role, profile } = useWorkspace();
+  const clinicName = String(profile?.clinic_name ?? "").trim();
+  const isClinicAdmin = role === "clinic_admin" && !!clinicName;
 
   const patientsQuery = useQuery({
     queryKey: ["patients"],
@@ -31,6 +44,15 @@ export default function PatientsPage() {
       asArray(
         await api.entities.Patient.list("-created_date"),
       ) as Patient[],
+  });
+
+  const staffQuery = useQuery({
+    queryKey: ["clinic-staff", clinicName],
+    enabled: isClinicAdmin,
+    queryFn: async () =>
+      asArray(
+        await api.entities.UserProfile.filter({ clinic_name: clinicName }),
+      ) as ClinicStaff[],
   });
 
   const patients = patientsQuery.data ?? [];
@@ -53,18 +75,74 @@ export default function PatientsPage() {
     <div className="space-y-5">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="label-xs">Professional workspace</p>
+          <p className="label-xs">
+            {isClinicAdmin ? "Clinic workspace" : "Professional workspace"}
+          </p>
           <h1 className="mt-1 text-[26px] font-semibold leading-tight sm:text-[30px]">
             Patients
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {patients.length} record{patients.length === 1 ? "" : "s"} visible to
-            your account. Records are private to the clinician who registered
-            them.
+            {isClinicAdmin
+              ? `${patients.length} record${patients.length === 1 ? "" : "s"} at ${clinicName}. You can review the clinic caseload; only the owning clinician can edit another professional’s record.`
+              : `${patients.length} record${patients.length === 1 ? "" : "s"} visible to your account. Records are private to the clinician who registered them.`}
           </p>
         </div>
         <RegisterPatientDialog onCreated={goToPatient} />
       </header>
+
+      {isClinicAdmin ? (
+        <section className="surface space-y-3 p-4">
+          <div className="flex items-start gap-2">
+            <Building2 className="mt-0.5 h-4 w-4 text-primary" />
+            <div>
+              <h2 className="text-[14px] font-semibold">Clinic overview</h2>
+              <p className="text-[11.5px] text-muted-foreground">
+                Organisation: {clinicName}
+              </p>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl bg-muted/40 p-3 text-[12px]">
+              <p className="label-xs">Clinic caseload</p>
+              <p className="mt-1 text-[18px] font-semibold">{patients.length}</p>
+              <p className="text-[11px] text-muted-foreground">
+                Patients with matching clinic name (including your own).
+              </p>
+            </div>
+            <div className="rounded-xl bg-muted/40 p-3 text-[12px]">
+              <p className="label-xs">Care team</p>
+              {staffQuery.isLoading ? (
+                <p className="mt-2 text-muted-foreground">Loading staff…</p>
+              ) : (
+                <ul className="mt-2 space-y-1.5">
+                  {(staffQuery.data ?? []).map((member) => (
+                    <li key={member.id} className="leading-snug">
+                      <span className="font-medium">
+                        {member.full_name || member.user_email || "Staff"}
+                      </span>
+                      <span className="text-muted-foreground">
+                        {" · "}
+                        {ROLE_META[
+                          (member.role_selected as keyof typeof ROLE_META) ??
+                            "professional"
+                        ]?.short ?? member.role_selected}
+                        {member.professional_title
+                          ? ` · ${member.professional_title}`
+                          : ""}
+                      </span>
+                    </li>
+                  ))}
+                  {!staffQuery.data?.length ? (
+                    <li className="text-muted-foreground">
+                      No staff profiles share this clinic name yet.
+                    </li>
+                  ) : null}
+                </ul>
+              )}
+            </div>
+          </div>
+        </section>
+      ) : null}
 
       <div className="surface flex flex-col gap-2.5 p-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">

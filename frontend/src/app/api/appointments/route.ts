@@ -4,7 +4,7 @@ import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
-import { canAccessPatient, isAdminUser } from "@/lib/patient-access";
+import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { serializeAppointment } from "@/lib/patient-serialize";
 import { appointments, patients } from "@/lib/schema";
 
@@ -35,12 +35,17 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ detail: "Forbidden" }, { status: 403 });
     }
 
+    if (patientId && !(await canViewPatient(auth.userId, auth.email, patientId))) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
+
     const filters: SQL[] = [];
     if (patientId) filters.push(eq(appointments.patientId, patientId));
     if (requestedEmail) {
       filters.push(sql`lower(${appointments.patientUserEmail}) = ${requestedEmail.toLowerCase()}`);
     }
-    if (!admin) {
+    // Patient-scoped reads are gated by canViewPatient (clinic_admin oversight).
+    if (!admin && !patientId) {
       const clinicianOwnsPatient = inArray(
         appointments.patientId,
         db.select({ id: patients.id }).from(patients).where(

@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { referenceStandardsQuery, useFoodLibrary } from "@/hooks/useFoodLibrary";
+import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 import { fmtDate, todayISO } from "@/lib/format";
 import {
@@ -127,6 +128,7 @@ export default function DietaryAssessmentPanel({
   patient,
 }: DietaryAssessmentPanelProps) {
   const queryClient = useQueryClient();
+  const { isAdmin } = useWorkspace();
   const { foods, portionsByFood, isLoading } = useFoodLibrary();
   const foodIndex = foodsById(foods);
   const standards = useQuery({
@@ -378,13 +380,19 @@ export default function DietaryAssessmentPanel({
         <div className="space-y-1.5">
           <div className="flex items-baseline justify-between">
             <Label>Reference standard for comparison</Label>
-            <button
-              type="button"
-              onClick={() => setStandardOpen(true)}
-              className="text-[11.5px] font-semibold text-primary underline-offset-2 hover:underline"
-            >
-              Add a standard
-            </button>
+            {isAdmin ? (
+              <button
+                type="button"
+                onClick={() => setStandardOpen(true)}
+                className="text-[11.5px] font-semibold text-primary underline-offset-2 hover:underline"
+              >
+                Add a standard
+              </button>
+            ) : (
+              <span className="text-[11px] text-muted-foreground">
+                Ask an administrator to add standards
+              </span>
+            )}
           </div>
           <Select
             value={form.reference_standard_id || "none"}
@@ -766,13 +774,15 @@ export default function DietaryAssessmentPanel({
         )}
       </section>
 
-      <ReferenceStandardForm
-        open={standardOpen}
-        onOpenChange={setStandardOpen}
-        onSaved={() => {
-          void standards.refetch();
-        }}
-      />
+      {isAdmin ? (
+        <ReferenceStandardForm
+          open={standardOpen}
+          onOpenChange={setStandardOpen}
+          onSaved={() => {
+            void standards.refetch();
+          }}
+        />
+      ) : null}
     </div>
   );
 }

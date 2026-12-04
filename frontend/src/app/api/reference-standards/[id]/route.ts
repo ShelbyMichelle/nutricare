@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireAdminRoute } from "@/lib/auth-middleware";
+import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import { referenceStandards } from "@/lib/schema";
 
@@ -67,6 +68,19 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (!row) {
       return NextResponse.json({ detail: "Not found" }, { status: 404 });
     }
+    await writeAuditLog({
+      actorEmail: auth.email,
+      actorRole: "admin",
+      action:
+        payload.active === false
+          ? "reference_standard.deactivated"
+          : payload.active === true
+            ? "reference_standard.activated"
+            : "reference_standard.updated",
+      targetType: "ReferenceStandard",
+      targetLabel: row.name,
+      details: `${row.name} · active=${row.active}`,
+    });
     return NextResponse.json(serialize(row));
   } catch (error) {
     return jsonError(error);
@@ -78,10 +92,21 @@ export async function DELETE(request: NextRequest, { params }: Params) {
     const auth = await requireAdminRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const { id } = await params;
-    const [deleted] = await db.delete(referenceStandards)
+    const [deleted] = await db
+      .delete(referenceStandards)
       .where(eq(referenceStandards.id, id))
-      .returning({ id: referenceStandards.id });
-    if (!deleted) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+      .returning({ id: referenceStandards.id, name: referenceStandards.name });
+    if (!deleted) {
+      return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    }
+    await writeAuditLog({
+      actorEmail: auth.email,
+      actorRole: "admin",
+      action: "reference_standard.deleted",
+      targetType: "ReferenceStandard",
+      targetLabel: deleted.name,
+      details: `Deleted reference standard ${deleted.name}`,
+    });
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     return jsonError(error);

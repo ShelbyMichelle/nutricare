@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# Generated MAFOODS import payload (built from mafoods_2019_import.csv)
+.mafoods_import_records.json
+
 # debug
 npm-debug.log*
 yarn-debug.log*

@@ -51,6 +51,9 @@ CREATE TABLE IF NOT EXISTS foods (
   reference TEXT,
   year INTEGER,
   seasonality TEXT,
+  market_price_mwk_per_kg DOUBLE PRECISION,
+  market_price_source TEXT,
+  market_price_date TEXT,
   notes TEXT,
   image_url TEXT,
   image_credit TEXT,
@@ -59,6 +62,8 @@ CREATE TABLE IF NOT EXISTS foods (
   verified_at TIMESTAMPTZ,
   revision INTEGER NOT NULL DEFAULT 1,
   nutrients JSONB NOT NULL DEFAULT '{}'::jsonb,
+  nutrient_qualifiers JSONB NOT NULL DEFAULT '{}'::jsonb,
+  nutrient_origins JSONB NOT NULL DEFAULT '{}'::jsonb,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
@@ -82,6 +87,9 @@ ALTER TABLE foods ADD COLUMN IF NOT EXISTS source_url TEXT;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS reference TEXT;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS year INTEGER;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS seasonality TEXT;
+ALTER TABLE foods ADD COLUMN IF NOT EXISTS market_price_mwk_per_kg DOUBLE PRECISION;
+ALTER TABLE foods ADD COLUMN IF NOT EXISTS market_price_source TEXT;
+ALTER TABLE foods ADD COLUMN IF NOT EXISTS market_price_date TEXT;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS notes TEXT;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS image_url TEXT;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS image_credit TEXT;
@@ -89,6 +97,8 @@ ALTER TABLE foods ADD COLUMN IF NOT EXISTS verified BOOLEAN NOT NULL DEFAULT FAL
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS verified_by TEXT;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS verified_at TIMESTAMPTZ;
 ALTER TABLE foods ADD COLUMN IF NOT EXISTS revision INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE foods ADD COLUMN IF NOT EXISTS nutrient_qualifiers JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE foods ADD COLUMN IF NOT EXISTS nutrient_origins JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE TABLE IF NOT EXISTS food_portions (
   id TEXT PRIMARY KEY,
@@ -180,6 +190,8 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   user_email TEXT NOT NULL,
   role_selected TEXT NOT NULL DEFAULT 'professional',
+  health_focus JSONB NOT NULL DEFAULT '[]'::jsonb,
+  health_focus_other TEXT,
   full_name TEXT,
   clinic_name TEXT,
   district TEXT,
@@ -197,6 +209,28 @@ ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS consent_privacy BOOLEAN NOT N
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS consent_date TEXT;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS consent_version TEXT;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS onboarded BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS health_focus JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS health_focus_other TEXT;
+DO $$
+BEGIN
+  IF EXISTS (
+    SELECT 1 FROM information_schema.columns
+    WHERE table_name = 'user_profiles'
+      AND column_name = 'health_focus'
+      AND data_type = 'text'
+  ) THEN
+    ALTER TABLE user_profiles
+      ALTER COLUMN health_focus TYPE JSONB
+      USING CASE
+        WHEN NULLIF(BTRIM(health_focus), '') IS NULL THEN '[]'::jsonb
+        ELSE jsonb_build_array(health_focus)
+      END;
+    ALTER TABLE user_profiles
+      ALTER COLUMN health_focus SET DEFAULT '[]'::jsonb;
+    ALTER TABLE user_profiles
+      ALTER COLUMN health_focus SET NOT NULL;
+  END IF;
+END $$;
 
 CREATE TABLE IF NOT EXISTS patients (
   id TEXT PRIMARY KEY,
@@ -271,7 +305,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS user_profiles_user_id_idx
 CREATE TABLE IF NOT EXISTS app_settings (
   id TEXT PRIMARY KEY,
   key TEXT NOT NULL UNIQUE DEFAULT 'global',
-  trial_days INTEGER NOT NULL DEFAULT 7,
+  trial_days INTEGER NOT NULL DEFAULT 30,
   currency TEXT NOT NULL DEFAULT 'MWK',
   airtel_number TEXT,
   tnm_number TEXT,
@@ -733,4 +767,41 @@ CREATE TABLE IF NOT EXISTS email_verification_codes (
 );
 CREATE INDEX IF NOT EXISTS email_verification_codes_user_id_idx
   ON email_verification_codes (user_id);
+
+CREATE TABLE IF NOT EXISTS condition_pathways (
+  id TEXT PRIMARY KEY,
+  module_key TEXT NOT NULL,
+  name TEXT NOT NULL,
+  description TEXT,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  day_count INTEGER NOT NULL DEFAULT 1,
+  day_templates JSONB NOT NULL DEFAULT '[]'::jsonb,
+  food_group_rules JSONB NOT NULL DEFAULT '{}'::jsonb,
+  nutrient_caps JSONB NOT NULL DEFAULT '{}'::jsonb,
+  flags JSONB NOT NULL DEFAULT '{}'::jsonb,
+  notes TEXT,
+  created_by_email TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS condition_pathways_module_key_idx ON condition_pathways (module_key);
+CREATE INDEX IF NOT EXISTS condition_pathways_active_idx ON condition_pathways (active);
+
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS pathway_id TEXT;
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS day_count INTEGER NOT NULL DEFAULT 1;
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS reviewed_by TEXT;
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ;
+ALTER TABLE meal_plans ADD COLUMN IF NOT EXISTS review_note TEXT;
+
+CREATE TABLE IF NOT EXISTS shopping_lists (
+  id TEXT PRIMARY KEY,
+  meal_plan_id TEXT NOT NULL,
+  title TEXT NOT NULL,
+  created_by_email TEXT,
+  notes TEXT,
+  items JSONB NOT NULL DEFAULT '[]'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS shopping_lists_meal_plan_id_idx ON shopping_lists (meal_plan_id);
 
