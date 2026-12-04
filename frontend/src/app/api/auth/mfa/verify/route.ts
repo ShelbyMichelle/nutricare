@@ -6,6 +6,11 @@ import {
   resolveChallenge,
   verifySignInFactor,
 } from "@/lib/mfa.server";
+import {
+  checkRateLimit,
+  clientKey,
+  rateLimitResponse,
+} from "@/lib/rate-limit";
 
 const Schema = z.object({
   code: z.string().min(6).max(8),
@@ -16,6 +21,12 @@ const Schema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
+    const limited = checkRateLimit(clientKey(request, "mfa-verify"), {
+      limit: 8,
+      windowMs: 10 * 60 * 1000,
+    });
+    if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
+
     const body = Schema.parse(await request.json());
     const challenge = await resolveChallenge(
       readMfaSessionToken(request, body.mfa_session_token),

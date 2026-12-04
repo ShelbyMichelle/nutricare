@@ -5,6 +5,11 @@ import { db } from "@/lib/db";
 import { maybeBeginMfa } from "@/lib/mfa.server";
 import { sendVerificationCode } from "@/lib/email-verification";
 import { comparePassword } from "@/lib/password";
+import {
+  checkRateLimit,
+  clientKey,
+  rateLimitResponse,
+} from "@/lib/rate-limit";
 import { users } from "@/lib/schema";
 import { LoginSchema } from "@/lib/validation";
 
@@ -13,6 +18,12 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const payload = LoginSchema.parse(body);
     const email = payload.email.toLowerCase().trim();
+
+    const limited = checkRateLimit(clientKey(request, `login:${email}`), {
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!limited.ok) return rateLimitResponse(limited.retryAfterSec);
 
     const [user] = await db
       .select()

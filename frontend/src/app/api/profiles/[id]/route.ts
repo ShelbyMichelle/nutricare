@@ -57,6 +57,16 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (payload.role_selected === "admin" && !requesterIsAdmin) {
       return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
     }
+    if (
+      payload.role_selected === "clinic_admin" &&
+      payload.role_selected !== existing.roleSelected &&
+      !requesterIsAdmin
+    ) {
+      return NextResponse.json(
+        { detail: "Clinic administrator access must be granted by an administrator" },
+        { status: 403 },
+      );
+    }
 
     let clinicId = existing.clinicId;
     let clinicName = existing.clinicName;

@@ -2,6 +2,7 @@ import { asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { serializeIntervention } from "@/lib/adime-serialize";
+import { writeAuditLog } from "@/lib/audit.server";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
@@ -117,6 +118,13 @@ export async function POST(request: NextRequest) {
         status: payload.status ?? "active",
       })
       .returning();
+    await writeAuditLog({
+      actorEmail: auth.email,
+      action: "intervention.create",
+      targetType: "Intervention",
+      targetLabel: row.id,
+      details: row.patientId,
+    });
     return NextResponse.json(serializeIntervention(row), { status: 201 });
   } catch (error) {
     return jsonError(error);

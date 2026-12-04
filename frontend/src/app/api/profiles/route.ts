@@ -150,6 +150,13 @@ export async function POST(request: NextRequest) {
     if (payload.role_selected === "admin" && !requesterIsAdmin) {
       return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
     }
+    // Clinic administrator is granted by a platform/clinic admin, never self-service.
+    if (payload.role_selected === "clinic_admin" && !requesterIsAdmin) {
+      return NextResponse.json(
+        { detail: "Clinic administrator access must be granted by an administrator" },
+        { status: 403 },
+      );
+    }
 
     const clinic = await resolveClinicFields({
       clinicId: payload.clinic_id,

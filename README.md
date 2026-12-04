@@ -100,6 +100,7 @@ npm run db:migrate
 | `RESEND_API_KEY` | Yes for production email | Resend API key for verification, password-reset, and appointment emails |
 | `EMAIL_FROM` | Yes for production email | Verified Resend sender, e.g. `NutriCare <no-reply@nutricare.mw>` |
 | `CRON_SECRET` | Yes for production cron | Bearer secret for `/api/cron/appointment-reminders` (set the same value in Vercel) |
+| `BLOB_READ_WRITE_TOKEN` | Yes for production uploads | Vercel Blob read-write token for durable image storage |
 
 ## Auth endpoints
 
@@ -123,3 +124,10 @@ Sessions use an HttpOnly `auth_token` cookie.
 - A Vercel cron job (`frontend/vercel.json`) calls `GET /api/cron/appointment-reminders` daily at 06:00 UTC with `Authorization: Bearer $CRON_SECRET`.
 - The job emails patients whose appointment is **tomorrow**, status `scheduled`, and `reminder_sent_at` is still empty.
 - Clinicians see live overdue/upcoming counts on the Dashboard and manage them at `/appointments`.
+
+## Uploads, export and audit
+
+- `POST /api/uploads` stores images in **Vercel Blob** when `BLOB_READ_WRITE_TOKEN` is set (required in production). Local development falls back to `public/uploads`.
+- `POST /api/account/export` returns account, profile, subscriptions, payments, MFA factors (no secrets), portal logs, care plans, appointments, owned/linked patients and ADIME clinical records.
+- Audit logs cover auth (login/logout/password reset/MFA), patient CRUD, assessment/intervention/monitoring mutations, uploads, account export, and existing admin reference-data actions.
+- Login, forgot-password and MFA verify are rate-limited. Password reset bumps `users.session_version` so outstanding JWTs stop working. Self-service profiles cannot claim `clinic_admin` (admin grant only).

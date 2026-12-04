@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { writeAuditLog } from "@/lib/audit.server";
 import { jsonError } from "@/lib/api-error";
 import { resetPasswordWithToken } from "@/lib/password-reset";
 
@@ -13,7 +14,17 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const payload = ResetPasswordSchema.parse(body);
 
-    await resetPasswordWithToken(payload.reset_token, payload.new_password);
+    const result = await resetPasswordWithToken(
+      payload.reset_token,
+      payload.new_password,
+    );
+
+    await writeAuditLog({
+      actorEmail: null,
+      action: "auth.password_reset",
+      targetType: "User",
+      targetLabel: String(result.userId),
+    });
 
     return NextResponse.json({
       detail: "Password updated successfully. You can log in with your new password.",

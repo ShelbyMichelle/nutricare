@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { writeAuditLog } from "@/lib/audit.server";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { AthleteProfileSchema } from "@/lib/athlete-profile";
@@ -153,6 +154,13 @@ export async function POST(request: NextRequest) {
         dietitianEmail: auth.email,
       })
       .returning();
+    await writeAuditLog({
+      actorEmail: auth.email,
+      action: "patient.create",
+      targetType: "Patient",
+      targetLabel: row.mrn,
+      details: row.id,
+    });
     return NextResponse.json(serializePatient(row), { status: 201 });
   } catch (error) {
     return jsonError(error);

@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { bumpSessionVersion } from "@/lib/jwt";
 import { hashPassword } from "@/lib/password";
 import { passwordResetTokens, users } from "@/lib/schema";
 
@@ -103,6 +104,9 @@ export async function resetPasswordWithToken(rawToken: string, newPassword: stri
     .update(users)
     .set({ hashedPassword: await hashPassword(newPassword) })
     .where(eq(users.id, tokenRow.userId));
+
+  // Drop outstanding sessions after a password reset.
+  await bumpSessionVersion(tokenRow.userId);
 
   await db
     .update(passwordResetTokens)

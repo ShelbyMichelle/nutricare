@@ -3,6 +3,7 @@ import { and, eq, gt, isNull } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import * as OTPAuth from "otpauth";
 import QRCode from "qrcode";
+import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import { generateToken } from "@/lib/jwt";
 import {
@@ -217,6 +218,7 @@ export async function issueFullSession(
   const accessToken = await generateToken({
     userId: user.id,
     email: user.email,
+    sessionVersion: user.sessionVersion ?? 0,
   });
   const response = NextResponse.json({
     access_token: accessToken,
@@ -229,6 +231,13 @@ export async function issueFullSession(
   if (options.rememberDevice) {
     await attachTrustedDeviceCookie(response, user.id);
   }
+
+  await writeAuditLog({
+    actorEmail: user.email,
+    action: "auth.login",
+    targetType: "User",
+    targetLabel: user.email,
+  });
 
   return response;
 }
@@ -254,6 +263,7 @@ export async function completeSignInFromChallenge(
   const accessToken = await generateToken({
     userId: user.id,
     email: user.email,
+    sessionVersion: user.sessionVersion ?? 0,
   });
   const response = NextResponse.json({
     access_token: accessToken,
@@ -342,6 +352,18 @@ export async function confirmTotp(
     .update(mfaChallenges)
     .set({ pendingTotpSecret: null })
     .where(eq(mfaChallenges.id, challenge.id));
+
+  const [account] = await db
+    .select({ email: users.email })
+    .from(users)
+    .where(eq(users.id, challenge.userId))
+    .limit(1);
+  await writeAuditLog({
+    actorEmail: account?.email,
+    action: "mfa.enroll",
+    targetType: "MfaFactor",
+    targetLabel: "totp",
+  });
 
   if (challenge.purpose === "manage" || challenge.managementGranted) {
     return grantManagement(challenge);
@@ -529,6 +551,18 @@ export async function removeMethod(
         eq(mfaFactors.method, method),
       ),
     );
+
+  const [account] = await db
+    .select({ email: users.email })
+    .from(users)
+    .where(eq(users.id, challenge.userId))
+    .limit(1);
+  await writeAuditLog({
+    actorEmail: account?.email,
+    action: "mfa.remove",
+    targetType: "MfaFactor",
+    targetLabel: method,
+  });
 
   return { ok: true };
 }

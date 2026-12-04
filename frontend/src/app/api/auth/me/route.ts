@@ -27,6 +27,7 @@ export async function GET(request: NextRequest) {
     const accessToken = await generateToken({
       userId: user.id,
       email: user.email,
+      sessionVersion: user.sessionVersion ?? 0,
     });
 
     const publicUser = toPublicUser(user);

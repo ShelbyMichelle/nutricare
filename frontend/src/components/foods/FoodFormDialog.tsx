@@ -143,7 +143,7 @@ export default function FoodFormDialog({
       const data = (await response.json()) as { file_url: string };
       setForm((current) => ({ ...current, image_url: data.file_url }));
       toast.success(
-        "Photo uploaded (stored publicly — anyone with the link can open it)",
+        "Photo uploaded (public URL — anyone with the link can open it)",
       );
     } catch (error) {
       toast.error(

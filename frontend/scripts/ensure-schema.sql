@@ -6,10 +6,12 @@ CREATE TABLE IF NOT EXISTS users (
   google_id TEXT UNIQUE,
   avatar_url TEXT,
   role TEXT NOT NULL DEFAULT 'user',
+  session_version INTEGER NOT NULL DEFAULT 0,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user';
+ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0;
 
 CREATE UNIQUE INDEX IF NOT EXISTS users_email_unique ON users (email);
 CREATE UNIQUE INDEX IF NOT EXISTS users_google_id_unique ON users (google_id);

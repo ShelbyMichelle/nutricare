@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { serializeAssessment } from "@/lib/adime-serialize";
+import { writeAuditLog } from "@/lib/audit.server";
 import { jsonError } from "@/lib/api-error";
 import { AthleteSessionSchema } from "@/lib/athlete-profile";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
@@ -148,6 +149,13 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (!row) {
       return NextResponse.json({ detail: "Not found" }, { status: 404 });
     }
+    await writeAuditLog({
+      actorEmail: auth.email,
+      action: "assessment.update",
+      targetType: "Assessment",
+      targetLabel: row.id,
+      details: row.patientId,
+    });
     return NextResponse.json(serializeAssessment(row));
   } catch (error) {
     return jsonError(error);
@@ -172,6 +180,13 @@ export async function DELETE(request: NextRequest, { params }: Params) {
       .where(eq(assessments.id, id))
       .returning({ id: assessments.id });
     if (!deleted) return NextResponse.json({ detail: "Not found" }, { status: 404 });
+    await writeAuditLog({
+      actorEmail: auth.email,
+      action: "assessment.delete",
+      targetType: "Assessment",
+      targetLabel: deleted.id,
+      details: existing.patientId,
+    });
     return new NextResponse(null, { status: 204 });
   } catch (error) {
     return jsonError(error);

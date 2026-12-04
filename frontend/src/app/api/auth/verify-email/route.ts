@@ -19,7 +19,11 @@ export async function POST(request: NextRequest) {
     if (!user || user.emailVerified || !(await verifyEmailCode(user.id, payload.code))) {
       return NextResponse.json({ detail: "Invalid or expired verification code" }, { status: 400 });
     }
-    const token = await generateToken({ userId: user.id, email: user.email });
+    const token = await generateToken({
+      userId: user.id,
+      email: user.email,
+      sessionVersion: user.sessionVersion ?? 0,
+    });
     const response = NextResponse.json({
       access_token: token,
       token_type: "bearer",

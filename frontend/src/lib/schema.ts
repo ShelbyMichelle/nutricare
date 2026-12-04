@@ -21,6 +21,8 @@ export const users = pgTable("users", {
   emailVerified: boolean("email_verified").notNull().default(true),
   /** Platform access: "user" | "admin" (separate from workspace role_selected). */
   role: text("role").notNull().default("user"),
+  /** Bumped on password reset/change so existing JWTs stop verifying. */
+  sessionVersion: integer("session_version").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
