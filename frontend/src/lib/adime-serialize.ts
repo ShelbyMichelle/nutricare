@@ -35,6 +35,7 @@ export function serializeAssessment(row: AssessmentRow) {
     dietary_recall: row.dietaryRecall,
     food_frequency: row.foodFrequency,
     supplements: row.supplements,
+    athlete_session: row.athleteSession ?? {},
     notes: row.notes,
     created_at: row.createdAt,
     updated_at: row.updatedAt,

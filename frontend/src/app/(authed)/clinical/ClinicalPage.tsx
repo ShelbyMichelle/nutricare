@@ -150,7 +150,21 @@ export default function ClinicalPage() {
                   Patient education <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link
-                  href="/formulas"
+                  href={
+                    m.key === "sports"
+                      ? "/meal-plans?purpose=sports"
+                      : "/meal-plans"
+                  }
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-[11.5px] font-semibold text-primary"
+                >
+                  Meal plans <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href={
+                    m.key === "sports"
+                      ? "/formulas?category=Protein%20%26%20macronutrients"
+                      : "/formulas"
+                  }
                   className="inline-flex items-center gap-1.5 rounded-xl border border-border px-3 py-1.5 text-[11.5px] font-semibold text-primary"
                 >
                   <GraduationCap className="h-3.5 w-3.5" /> Related formulas

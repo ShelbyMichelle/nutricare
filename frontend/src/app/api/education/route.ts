@@ -1,10 +1,11 @@
-import { desc } from "drizzle-orm";
+import { desc, inArray } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { educationalContent } from "@/lib/schema";
+import { SPORTS_EDUCATION_SEEDS } from "@/lib/sports-education-seeds";
 
 const CreateSchema = z.object({
   title: z.string().min(1),
@@ -36,9 +37,36 @@ function serialize(row: typeof educationalContent.$inferSelect) {
   };
 }
 
+async function ensureSportsEducationSeeds() {
+  const ids = SPORTS_EDUCATION_SEEDS.map((seed) => seed.id);
+  const existing = await db
+    .select({ id: educationalContent.id })
+    .from(educationalContent)
+    .where(inArray(educationalContent.id, ids));
+  const have = new Set(existing.map((row) => row.id));
+  const missing = SPORTS_EDUCATION_SEEDS.filter((seed) => !have.has(seed.id));
+  if (!missing.length) return;
+  await db.insert(educationalContent).values(
+    missing.map((seed) => ({
+      id: seed.id,
+      title: seed.title,
+      audience: seed.audience,
+      category: seed.category,
+      condition: seed.condition,
+      summary: seed.summary,
+      body: seed.body,
+      referencesText: seed.references,
+      status: seed.status,
+      reviewedBy: seed.reviewed_by,
+      reviewDate: seed.review_date,
+    })),
+  );
+}
+
 export async function GET(request: NextRequest) {
   const auth = await requireUserRoute(request);
   if (isUnauthorizedResponse(auth)) return auth;
+  await ensureSportsEducationSeeds();
   const limitRaw = request.nextUrl.searchParams.get("limit");
   const limit = limitRaw ? Math.min(Number(limitRaw) || 100, 500) : 200;
   const rows = await db

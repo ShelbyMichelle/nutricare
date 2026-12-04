@@ -1,4 +1,5 @@
 import type { PatientRecords } from "@/lib/adime-types";
+import type { AthleteProfile } from "@/lib/athlete-profile";
 import type { HealthFocus } from "@/lib/nav";
 
 export type Patient = {
@@ -16,6 +17,7 @@ export type Patient = {
   baseline_weight_kg?: number | null;
   baseline_height_cm?: number | null;
   conditions?: string[] | null;
+  athlete_profile?: AthleteProfile | null;
   notes?: string | null;
   status?: string | null;
   consent_shared?: boolean | null;

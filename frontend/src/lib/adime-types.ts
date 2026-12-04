@@ -1,3 +1,8 @@
+import type {
+  AthleteProfile,
+  AthleteSession,
+} from "@/lib/athlete-profile";
+
 export type LabValue = {
   name: string;
   value?: string;
@@ -49,6 +54,7 @@ export type Assessment = {
   dietary_recall?: string | null;
   food_frequency?: string | null;
   supplements?: string | null;
+  athlete_session?: AthleteSession | null;
   notes?: string | null;
 };
 
@@ -130,4 +136,6 @@ export type AdimePatient = {
   baseline_height_cm?: number | null;
   age_years?: number | null;
   sex?: string | null;
+  conditions?: string[] | null;
+  athlete_profile?: AthleteProfile | null;
 };

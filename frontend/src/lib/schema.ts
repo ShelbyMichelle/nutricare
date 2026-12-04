@@ -268,6 +268,10 @@ export const patients = pgTable("patients", {
   baselineWeightKg: doublePrecision("baseline_weight_kg"),
   baselineHeightCm: doublePrecision("baseline_height_cm"),
   conditions: jsonb("conditions").$type<string[]>().notNull().default([]),
+  athleteProfile: jsonb("athlete_profile")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
   notes: text("notes"),
   status: text("status").notNull().default("active"),
   consentShared: boolean("consent_shared").notNull().default(false),
@@ -451,6 +455,10 @@ export const assessments = pgTable("assessments", {
   dietaryRecall: text("dietary_recall"),
   foodFrequency: text("food_frequency"),
   supplements: text("supplements"),
+  athleteSession: jsonb("athlete_session")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
   notes: text("notes"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),

@@ -24,7 +24,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import AthleteProfileFields from "@/components/patients/AthleteProfileFields";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import {
+  emptyAthleteProfile,
+  type AthleteProfile,
+} from "@/lib/athlete-profile";
 import { CLINICAL_MODULES } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
 import { ageFromDob, todayISO } from "@/lib/format";
@@ -56,7 +61,11 @@ export default function RegisterPatientDialog({
     notes: "",
   });
   const [conditions, setConditions] = useState<string[]>([]);
+  const [athleteProfile, setAthleteProfile] = useState<AthleteProfile>(
+    emptyAthleteProfile(),
+  );
   const [consent, setConsent] = useState(false);
+  const showAthleteFields = conditions.includes("sports");
 
   const set =
     (key: keyof typeof form) =>
@@ -113,6 +122,7 @@ export default function RegisterPatientDialog({
         baseline_weight_kg: weight ?? undefined,
         baseline_height_cm: height ?? undefined,
         conditions,
+        athlete_profile: showAthleteFields ? athleteProfile : {},
         status: "active",
         consent_shared: true,
         consent_date: todayISO(),
@@ -133,6 +143,7 @@ export default function RegisterPatientDialog({
         baseline_height_cm: "",
       });
       setConditions([]);
+      setAthleteProfile(emptyAthleteProfile());
       setConsent(false);
       onCreated?.(created);
     } catch (err) {
@@ -296,6 +307,13 @@ export default function RegisterPatientDialog({
               })}
             </div>
           </div>
+
+          {showAthleteFields ? (
+            <AthleteProfileFields
+              value={athleteProfile}
+              onChange={setAthleteProfile}
+            />
+          ) : null}
 
           <div className="space-y-2">
             <Label htmlFor="p-notes">Notes</Label>

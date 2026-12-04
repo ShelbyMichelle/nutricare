@@ -309,7 +309,12 @@ function foodScore(
   const availableCarb = nutrientValue(food, "available_carbohydrate_g");
   let score = food.verified ? 1.5 : 0;
   if (food.provenance === "mafoods_2019") score += 0.5;
-  if (purpose === "weight_gain" || purpose === "sports") {
+  if (purpose === "sports") {
+    const group = groupRole(food);
+    score += protein * 0.22 + energy * 0.007;
+    if (group === "staples" || group === "fruits") score += 1.2;
+    if (availableCarb != null && availableCarb > 0) score += availableCarb * 0.04;
+  } else if (purpose === "weight_gain") {
     score += protein * 0.25 + energy * 0.008;
   } else if (purpose === "weight_loss") {
     score += protein * 0.35 + fibre * 0.45 - energy * 0.002;

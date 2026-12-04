@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { ArrowRight, Calculator, Search } from "lucide-react";
 import FormulaDialog from "@/components/formulas/FormulaDialog";
 import { Input } from "@/components/ui/input";
@@ -12,8 +13,15 @@ import {
 import { cn } from "@/lib/utils";
 
 export default function FormulasPage() {
+  const searchParams = useSearchParams();
+  const initialCategory = searchParams.get("category");
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("all");
+  const [category, setCategory] = useState(
+    initialCategory &&
+      (FORMULA_CATEGORIES as readonly string[]).includes(initialCategory)
+      ? initialCategory
+      : "all",
+  );
   const [status, setStatus] = useState("all");
   const [openId, setOpenId] = useState<string | null>(null);
 

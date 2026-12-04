@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import EditAthleteProfileDialog from "@/components/patients/EditAthleteProfileDialog";
 import type { PatientRecords } from "@/lib/adime-types";
 import { api } from "@/lib/entities";
 import { todayISO } from "@/lib/format";
@@ -36,8 +37,10 @@ type CareActionsProps = {
 };
 
 export default function CareActions({ patient, records }: CareActionsProps) {
+  const showAthlete = (patient.conditions ?? []).includes("sports");
   return (
     <div className="flex flex-wrap gap-2">
+      {showAthlete ? <EditAthleteProfileDialog patient={patient} /> : null}
       <SharePlanDialog patient={patient} records={records} />
       <ScheduleDialog patient={patient} />
     </div>

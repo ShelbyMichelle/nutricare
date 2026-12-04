@@ -448,7 +448,7 @@ export const FORMULAS: FormulaDefinition[] = [
       "Institute of Medicine. Dietary Reference Intakes for Energy, Carbohydrate, Fiber, Fat, Fatty Acids, Cholesterol, Protein and Amino Acids. Washington DC: National Academies Press; 2005.",
     applicability: "Adults 19 years and older with a stated activity level.",
     limitations:
-      "Adult equations only. Pregnancy, lactation, children and athletes use separate equations (planned).",
+      "Adult equations only. Pregnancy, lactation and children use separate equations (planned). Athlete total energy expenditure needs sport-specific clinical judgment; the protein and sweat tools elsewhere in this library do not replace a dedicated athlete TEE equation.",
     warnings: [
       "The activity coefficient is an input, not a recommendation. Choose it from the person's actual activity.",
     ],
@@ -575,6 +575,154 @@ export const FORMULAS: FormulaDefinition[] = [
       "Do not apply disease-specific protein targets from this calculator. Higher or restricted targets must be set by the treating professional.",
     ],
     tests: [{ inputs: { weight: 60 }, expected: 49.8 }],
+  },
+  {
+    id: "athlete_protein",
+    name: "Athlete protein range (g/kg)",
+    category: "Protein & macronutrients",
+    status: "available",
+    equation: "Protein (g/day) = selected rate (g/kg/day) × body weight (kg)",
+    units: "g/day",
+    inputs: [
+      {
+        key: "weight",
+        label: "Body weight",
+        unit: "kg",
+        min: 30,
+        max: 250,
+        step: 0.1,
+      },
+      {
+        key: "rate",
+        label: "Protein rate band",
+        type: "select",
+        options: [
+          { value: "1.2", label: "1.2 g/kg/day (lower endurance band)" },
+          { value: "1.4", label: "1.4 g/kg/day" },
+          { value: "1.6", label: "1.6 g/kg/day (mid strength/endurance)" },
+          { value: "1.8", label: "1.8 g/kg/day" },
+          { value: "2.0", label: "2.0 g/kg/day (upper training band)" },
+        ],
+      },
+    ],
+    compute: ({ weight, rate }) => num(weight) * num(rate),
+    detail: ({ weight, rate }, total) => [
+      {
+        label: "Rate used",
+        value: `${num(rate)} g/kg/day × ${num(weight)} kg`,
+      },
+      {
+        label: "Estimated protein",
+        value: `${round1(total)} g/day`,
+      },
+      {
+        label: "Common published band",
+        value: "About 1.2–2.0 g/kg/day for many training athletes",
+      },
+    ],
+    example: {
+      inputs: { weight: 70, rate: "1.6" },
+      working: "70 × 1.6",
+      result: "112 g/day",
+    },
+    reference:
+      "Thomas DT, Erdman KA, Burke LM. Position of the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine: Nutrition and Athletic Performance. J Acad Nutr Diet. 2016;116(3):501-528. ISSN position stands also cite roughly 1.4–2.0 g/kg/day for many exercising individuals.",
+    applicability:
+      "Starting protein estimate for generally healthy athletes when the clinician selects a rate within the published training band.",
+    limitations:
+      "Not validated as a prescription. Illness, renal disease, disordered eating, weight cutting in adolescents and medical protein restriction change requirements. Total energy and timing still need clinical judgment.",
+    warnings: [
+      "Do not use this calculator to push aggressive weight cutting or to override medical protein limits.",
+      "Choose and document the rate that matches the sport, training load and clinical picture.",
+    ],
+    tests: [
+      { inputs: { weight: 70, rate: "1.6" }, expected: 112 },
+      { inputs: { weight: 60, rate: "1.2" }, expected: 72 },
+    ],
+  },
+  {
+    id: "sweat_replacement",
+    name: "Sweat replacement estimate",
+    category: "Fluids",
+    status: "available",
+    equation:
+      "Fluid to replace (mL) = (pre-session body mass − post-session body mass) × 1000 × replacement factor",
+    units: "mL",
+    inputs: [
+      {
+        key: "pre_weight",
+        label: "Pre-session body mass",
+        unit: "kg",
+        min: 20,
+        max: 250,
+        step: 0.01,
+      },
+      {
+        key: "post_weight",
+        label: "Post-session body mass",
+        unit: "kg",
+        min: 20,
+        max: 250,
+        step: 0.01,
+      },
+      {
+        key: "factor",
+        label: "Replacement factor",
+        type: "select",
+        options: [
+          { value: "1.0", label: "1.0 × mass lost (match loss)" },
+          { value: "1.25", label: "1.25 × mass lost" },
+          { value: "1.5", label: "1.5 × mass lost (upper ACSM-style)" },
+        ],
+      },
+    ],
+    compute: ({ pre_weight, post_weight, factor }) => {
+      const lostKg = num(pre_weight) - num(post_weight);
+      if (lostKg < 0) return 0;
+      return Math.round(lostKg * 1000 * num(factor));
+    },
+    detail: ({ pre_weight, post_weight, factor }, total) => {
+      const lostKg = Math.max(0, num(pre_weight) - num(post_weight));
+      return [
+        {
+          label: "Mass lost",
+          value: `${round1(lostKg)} kg (${Math.round(lostKg * 1000)} mL equivalent)`,
+        },
+        {
+          label: "Factor used",
+          value: `${num(factor)} × mass lost`,
+        },
+        {
+          label: "Estimated replacement volume",
+          value: `${Math.round(total)} mL (${round1(total / 1000)} L)`,
+        },
+      ];
+    },
+    example: {
+      inputs: { pre_weight: 70, post_weight: 69.2, factor: "1.25" },
+      working: "(70 − 69.2) × 1000 × 1.25",
+      result: "1000 mL",
+    },
+    reference:
+      "American College of Sports Medicine position stands on exercise and fluid replacement summarise replacing sweat losses from body-mass change, often about 1.25–1.5 L fluid per kg body mass lost, adjusted for individual tolerance and ongoing losses.",
+    applicability:
+      "Field estimate of fluid to replace after a session when pre- and post-session body mass are measured under similar clothing conditions.",
+    limitations:
+      "Ignores urine/stool losses, food/fluid intake during the session, and individual sweat sodium. Not for medical dehydration treatment or IV fluids. Hot climates and high sweat rates need clinical judgment.",
+    warnings: [
+      "Never use this library to prescribe intravenous fluids.",
+      "Rapid intentional weight cutting in young athletes needs clinical and safeguarding review.",
+    ],
+    tests: [
+      {
+        inputs: { pre_weight: 70, post_weight: 69.2, factor: "1.25" },
+        expected: 1000,
+      },
+      {
+        inputs: { pre_weight: 65, post_weight: 64, factor: "1.0" },
+        expected: 1000,
+      },
+    ],
   },
   {
     id: "nutrient_adequacy",

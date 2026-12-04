@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { serializeAssessment } from "@/lib/adime-serialize";
 import { jsonError } from "@/lib/api-error";
+import { AthleteSessionSchema } from "@/lib/athlete-profile";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
@@ -36,6 +37,7 @@ const CreateSchema = z.object({
   dietary_recall: z.string().optional(),
   food_frequency: z.string().optional(),
   supplements: z.string().optional(),
+  athlete_session: AthleteSessionSchema.optional(),
   notes: z.string().optional(),
 });
 
@@ -113,6 +115,7 @@ export async function POST(request: NextRequest) {
         dietaryRecall: payload.dietary_recall,
         foodFrequency: payload.food_frequency,
         supplements: payload.supplements,
+        athleteSession: payload.athlete_session ?? {},
         notes: payload.notes,
       })
       .returning();

@@ -270,7 +270,8 @@ export const CONDITION_PATHWAY_SEEDS: PathwaySeed[] = [
     id: "pathway-seed-sports",
     module_key: "sports",
     name: "Sports — training fuel pattern",
-    description: "Higher energy with staple–protein emphasis across training days.",
+    description:
+      "Higher energy with staple–protein emphasis; plan snacks around pre- and post-session timing.",
     day_count: 3,
     day_templates: days(3),
     food_group_rules: {
@@ -283,6 +284,7 @@ export const CONDITION_PATHWAY_SEEDS: PathwaySeed[] = [
       protein_g: { min: 90 },
     },
     flags: { high_energy: true },
-    notes: "Tune for sport, session load and body composition goals.",
+    notes:
+      "Tune for sport, session load and body composition goals. Prefer local staples (nsima, rice, sweet potato) with beans, eggs, fish or meat, and fruit around training. Schedule a carbohydrate-rich meal or snack 1–3 hours before sessions and a protein-containing recovery meal after. Rest days may need less energy than hard training days. Admins with an already-seeded pathway table should edit this pathway in /admin/pathways if notes look outdated.",
   },
 ];

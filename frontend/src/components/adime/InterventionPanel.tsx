@@ -12,6 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import SportsGuidanceBanner from "@/components/adime/SportsGuidanceBanner";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,7 @@ import type {
   PatientRecords,
   StructuredGoal,
 } from "@/lib/adime-types";
+import { getModule } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
 
@@ -266,8 +268,13 @@ export default function InterventionPanel({
     }
   }
 
+  const sportsModule = (patient?.conditions ?? []).includes("sports")
+    ? getModule("sports")
+    : null;
+
   return (
     <div className="space-y-4">
+      <SportsGuidanceBanner conditions={patient?.conditions} compact />
       <form ref={formRef} onSubmit={save} className="space-y-4">
         <section className="surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -600,11 +607,23 @@ export default function InterventionPanel({
                   onChange={set("exchanges")}
                 />
               </Field>
-              <Field label="Education topics">
+              <Field
+                label="Education topics"
+                hint={
+                  sportsModule
+                    ? `Sports prompts: ${sportsModule.education.join(" · ")}`
+                    : undefined
+                }
+              >
                 <Textarea
                   className="min-h-[70px]"
                   value={form.education_topics}
                   onChange={set("education_topics")}
+                  placeholder={
+                    sportsModule
+                      ? sportsModule.education.join("; ")
+                      : undefined
+                  }
                 />
               </Field>
             </div>

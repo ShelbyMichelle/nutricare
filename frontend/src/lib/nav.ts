@@ -43,6 +43,7 @@ export const HEALTH_FOCUS_OPTIONS = [
   { value: "heart_health", label: "Heart health" },
   { value: "pregnancy", label: "Nutrition during pregnancy" },
   { value: "child_nutrition", label: "Child nutrition" },
+  { value: "sports", label: "Sports nutrition" },
   { value: "other", label: "Another health goal" },
 ] as const;
 

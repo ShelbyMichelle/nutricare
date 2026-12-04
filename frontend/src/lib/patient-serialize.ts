@@ -21,6 +21,7 @@ export function serializePatient(row: PatientRow) {
     baseline_weight_kg: row.baselineWeightKg,
     baseline_height_cm: row.baselineHeightCm,
     conditions: row.conditions,
+    athlete_profile: row.athleteProfile ?? {},
     notes: row.notes,
     status: row.status,
     consent_shared: row.consentShared,

@@ -6,6 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PencilLine, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import AssessmentHistory from "@/components/adime/AssessmentHistory";
+import SportsGuidanceBanner from "@/components/adime/SportsGuidanceBanner";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -25,6 +26,11 @@ import type {
   LabValue,
   PatientRecords,
 } from "@/lib/adime-types";
+import {
+  TRAINING_DAY_OPTIONS,
+  emptyAthleteSession,
+  type AthleteSession,
+} from "@/lib/athlete-profile";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
 import { calculate, getFormula } from "@/lib/formulas";
@@ -114,6 +120,10 @@ export default function AssessmentPanel({
   const [findingChecks, setFindingChecks] = useState<Record<string, boolean>>(
     {},
   );
+  const [athleteSession, setAthleteSession] = useState<AthleteSession>(
+    emptyAthleteSession(),
+  );
+  const isSportsPatient = (patient?.conditions ?? []).includes("sports");
   const defaultMuacGroup =
     patient?.age_years != null && patient.age_years < 5
       ? "child_6_59"
@@ -270,6 +280,10 @@ export default function AssessmentPanel({
         ]),
       ),
     );
+    setAthleteSession({
+      ...emptyAthleteSession(),
+      ...(record.athlete_session ?? {}),
+    });
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
@@ -278,6 +292,7 @@ export default function AssessmentPanel({
     setErrors({});
     setLabs([emptyLab()]);
     setFindingChecks({});
+    setAthleteSession(emptyAthleteSession());
     setForm({
       ...EMPTY,
       assessment_date: todayISO(),
@@ -331,6 +346,7 @@ export default function AssessmentPanel({
         dietary_recall: form.dietary_recall,
         food_frequency: form.food_frequency,
         supplements: form.supplements,
+        athlete_session: isSportsPatient ? athleteSession : {},
         notes: form.notes,
       };
 
@@ -349,6 +365,7 @@ export default function AssessmentPanel({
       setErrors({});
       setLabs([emptyLab()]);
       setFindingChecks({});
+      setAthleteSession(emptyAthleteSession());
       setForm({
         ...EMPTY,
         assessment_date: todayISO(),
@@ -366,6 +383,7 @@ export default function AssessmentPanel({
 
   return (
     <div className="space-y-4">
+      <SportsGuidanceBanner conditions={patient?.conditions} />
       <form ref={formRef} onSubmit={save} className="space-y-4">
         <div className="surface flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-start gap-3">
@@ -401,6 +419,100 @@ export default function AssessmentPanel({
             </Button>
           ) : null}
         </div>
+
+        {isSportsPatient ? (
+          <section className="surface p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-[16px] font-semibold">Athlete session</h2>
+              <span className="text-[11px] text-muted-foreground">
+                Per-visit training context
+              </span>
+            </div>
+            <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+              <Field label="Day type">
+                <Select
+                  value={athleteSession.training_day_type ?? ""}
+                  onValueChange={(v) =>
+                    setAthleteSession((s) => ({
+                      ...s,
+                      training_day_type: v as AthleteSession["training_day_type"],
+                    }))
+                  }
+                >
+                  <SelectTrigger className="soft-input">
+                    <SelectValue placeholder="Select day type" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TRAINING_DAY_OPTIONS.map((opt) => (
+                      <SelectItem key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </Field>
+              <Field label="Estimated sweat loss" unit="mL">
+                <Input
+                  type="number"
+                  min={0}
+                  step={50}
+                  className="soft-input"
+                  value={athleteSession.estimated_sweat_loss_ml ?? ""}
+                  onChange={(e) =>
+                    setAthleteSession((s) => ({
+                      ...s,
+                      estimated_sweat_loss_ml:
+                        e.target.value === ""
+                          ? null
+                          : Number(e.target.value),
+                    }))
+                  }
+                />
+              </Field>
+              <Field label="Session timing notes">
+                <Textarea
+                  className="min-h-[70px]"
+                  value={athleteSession.session_timing_notes ?? ""}
+                  onChange={(e) =>
+                    setAthleteSession((s) => ({
+                      ...s,
+                      session_timing_notes: e.target.value,
+                    }))
+                  }
+                  placeholder="Pre / intra / post meal and fluid timing"
+                />
+              </Field>
+              <Field label="Periodization note">
+                <Textarea
+                  className="min-h-[70px]"
+                  value={athleteSession.periodization_note ?? ""}
+                  onChange={(e) =>
+                    setAthleteSession((s) => ({
+                      ...s,
+                      periodization_note: e.target.value,
+                    }))
+                  }
+                  placeholder="Base, build, peak, off-season"
+                />
+              </Field>
+              <div className="sm:col-span-2">
+                <Field label="Fuelling notes">
+                  <Textarea
+                    className="min-h-[70px]"
+                    value={athleteSession.fuelling_notes ?? ""}
+                    onChange={(e) =>
+                      setAthleteSession((s) => ({
+                        ...s,
+                        fuelling_notes: e.target.value,
+                      }))
+                    }
+                    placeholder="What was eaten around the session; GI symptoms; supplement use"
+                  />
+                </Field>
+              </div>
+            </div>
+          </section>
+        ) : null}
 
         <section className="surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">

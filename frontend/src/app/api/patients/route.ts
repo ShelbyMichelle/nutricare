@@ -9,6 +9,7 @@ import {
   getClinicAdminClinicName,
   isAdminUser,
 } from "@/lib/patient-access";
+import { AthleteProfileSchema } from "@/lib/athlete-profile";
 import { serializePatient } from "@/lib/patient-serialize";
 import { patients } from "@/lib/schema";
 
@@ -26,6 +27,7 @@ const CreateSchema = z.object({
   baseline_weight_kg: z.number().optional(),
   baseline_height_cm: z.number().optional(),
   conditions: z.array(z.string()).optional(),
+  athlete_profile: AthleteProfileSchema.optional(),
   notes: z.string().optional(),
   status: z.string().optional(),
   consent_shared: z.boolean().optional(),
@@ -112,6 +114,7 @@ export async function POST(request: NextRequest) {
         baselineWeightKg: payload.baseline_weight_kg,
         baselineHeightCm: payload.baseline_height_cm,
         conditions: payload.conditions ?? [],
+        athleteProfile: payload.athlete_profile ?? {},
         notes: payload.notes,
         status: payload.status ?? "active",
         consentShared: payload.consent_shared ?? false,

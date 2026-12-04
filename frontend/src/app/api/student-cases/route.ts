@@ -1,10 +1,11 @@
-import { desc } from "drizzle-orm";
+import { desc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
 import { studentCases } from "@/lib/schema";
+import { SPORTS_CASE_SEED } from "@/lib/sports-case-seed";
 
 function serialize(row: typeof studentCases.$inferSelect) {
   return {
@@ -42,9 +43,35 @@ const CreateSchema = z.object({
   discussion: z.string().optional().nullable(),
 });
 
+async function ensureSportsCaseSeed() {
+  const [existing] = await db
+    .select({ id: studentCases.id })
+    .from(studentCases)
+    .where(eq(studentCases.id, SPORTS_CASE_SEED.id))
+    .limit(1);
+  if (existing) return;
+  await db.insert(studentCases).values({
+    id: SPORTS_CASE_SEED.id,
+    title: SPORTS_CASE_SEED.title,
+    difficulty: SPORTS_CASE_SEED.difficulty,
+    condition: SPORTS_CASE_SEED.condition,
+    ageYears: SPORTS_CASE_SEED.age_years,
+    sex: SPORTS_CASE_SEED.sex,
+    district: SPORTS_CASE_SEED.district,
+    history: SPORTS_CASE_SEED.history,
+    anthropometry: SPORTS_CASE_SEED.anthropometry,
+    labs: SPORTS_CASE_SEED.labs,
+    dietary: SPORTS_CASE_SEED.dietary,
+    tasks: SPORTS_CASE_SEED.tasks,
+    modelPes: SPORTS_CASE_SEED.model_pes,
+    discussion: SPORTS_CASE_SEED.discussion,
+  });
+}
+
 export async function GET(request: NextRequest) {
   const auth = await requireUserRoute(request);
   if (isUnauthorizedResponse(auth)) return auth;
+  await ensureSportsCaseSeed();
   const rows = await db
     .select()
     .from(studentCases)

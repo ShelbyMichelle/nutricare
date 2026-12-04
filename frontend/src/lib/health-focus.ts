@@ -13,6 +13,7 @@ export const FOCUS_TERMS: Record<string, string[]> = {
   heart_health: ["heart", "hypertension", "blood pressure"],
   pregnancy: ["pregnancy", "maternal", "antenatal"],
   child_nutrition: ["child", "children", "infant", "complementary feeding"],
+  sports: ["sports", "athlete", "training", "hydration", "recovery"],
 };
 
 type FocusProfile = {
@@ -64,6 +65,8 @@ export function focusTip(focuses: string[] | null | undefined): string {
       return "Eat a variety of Malawi foods across the day and take supplements only as your clinic advises. Log symptoms that affect eating.";
     case "child_nutrition":
       return "Use age-appropriate portions and continue breastfeeding guidance from your clinic. Growth and MUAC belong with your care team.";
+    case "sports":
+      return "Time local staple meals around training, include protein for recovery, and drink enough fluid in the heat. Your care team sets personal energy and fluid targets.";
     case "other":
       return "Use your care plan, food log and education library to stay on track with the goals you set with your dietitian.";
     default:

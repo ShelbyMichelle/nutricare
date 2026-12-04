@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { serializeAssessment } from "@/lib/adime-serialize";
 import { jsonError } from "@/lib/api-error";
+import { AthleteSessionSchema } from "@/lib/athlete-profile";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
@@ -36,6 +37,7 @@ const UpdateSchema = z.object({
   dietary_recall: z.string().nullable().optional(),
   food_frequency: z.string().nullable().optional(),
   supplements: z.string().nullable().optional(),
+  athlete_session: AthleteSessionSchema.optional(),
   notes: z.string().nullable().optional(),
 });
 
@@ -133,6 +135,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           : {}),
         ...(payload.supplements !== undefined
           ? { supplements: payload.supplements }
+          : {}),
+        ...(payload.athlete_session !== undefined
+          ? { athleteSession: payload.athlete_session }
           : {}),
         ...(payload.notes !== undefined ? { notes: payload.notes } : {}),
         updatedAt: new Date(),

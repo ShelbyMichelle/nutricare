@@ -7,6 +7,7 @@ import { ArrowLeft, CalendarClock, FileText, ShieldAlert } from "lucide-react";
 import CareActions from "@/components/patients/CareActions";
 import PremiumGate from "@/components/PremiumGate";
 import { usePatient, usePatientRecords } from "@/hooks/usePatientRecords";
+import { athleteProfileSummary } from "@/lib/athlete-profile";
 import { getModule } from "@/lib/clinical-modules";
 import { fmtDate, todayISO, TONE_CLASSES } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -78,6 +79,7 @@ export default function PatientLayout({
   }
 
   const latest = records.assessments[0];
+  const athleteSummary = athleteProfileSummary(patient.athlete_profile);
   const nextFollowUp = [
     ...records.interventions
       .filter((i) => i.status === "active" && i.review_date)
@@ -134,6 +136,11 @@ export default function PatientLayout({
                     {getModule(key)?.name ?? key}
                   </span>
                 ))}
+                {athleteSummary ? (
+                  <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10.5px] font-medium text-sky-900 ring-1 ring-sky-200">
+                    Athlete · {athleteSummary}
+                  </span>
+                ) : null}
                 {latest?.weight_kg ? (
                   <span className="rounded-full bg-muted px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground">
                     Latest weight {latest.weight_kg} kg ·{" "}

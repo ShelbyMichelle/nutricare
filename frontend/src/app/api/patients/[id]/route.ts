@@ -6,6 +6,7 @@ import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { canManagePatient, canViewPatient } from "@/lib/patient-access";
+import { AthleteProfileSchema } from "@/lib/athlete-profile";
 import { serializePatient } from "@/lib/patient-serialize";
 import { patients } from "@/lib/schema";
 
@@ -23,6 +24,7 @@ const UpdateSchema = z.object({
   baseline_weight_kg: z.number().nullable().optional(),
   baseline_height_cm: z.number().nullable().optional(),
   conditions: z.array(z.string()).optional(),
+  athlete_profile: AthleteProfileSchema.optional(),
   notes: z.string().nullable().optional(),
   status: z.string().optional(),
   consent_shared: z.boolean().optional(),
@@ -96,6 +98,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           : {}),
         ...(payload.conditions !== undefined
           ? { conditions: payload.conditions }
+          : {}),
+        ...(payload.athlete_profile !== undefined
+          ? { athleteProfile: payload.athlete_profile }
           : {}),
         ...(payload.notes !== undefined ? { notes: payload.notes } : {}),
         ...(payload.status !== undefined ? { status: payload.status } : {}),

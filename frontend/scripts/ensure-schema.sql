@@ -247,6 +247,7 @@ CREATE TABLE IF NOT EXISTS patients (
   baseline_weight_kg DOUBLE PRECISION,
   baseline_height_cm DOUBLE PRECISION,
   conditions JSONB NOT NULL DEFAULT '[]'::jsonb,
+  athlete_profile JSONB NOT NULL DEFAULT '{}'::jsonb,
   notes TEXT,
   status TEXT NOT NULL DEFAULT 'active',
   consent_shared BOOLEAN NOT NULL DEFAULT FALSE,
@@ -256,6 +257,8 @@ CREATE TABLE IF NOT EXISTS patients (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS athlete_profile JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE INDEX IF NOT EXISTS patients_dietitian_email_idx ON patients (dietitian_email);
 CREATE INDEX IF NOT EXISTS patients_status_idx ON patients (status);
@@ -454,10 +457,13 @@ CREATE TABLE IF NOT EXISTS assessments (
   dietary_recall TEXT,
   food_frequency TEXT,
   supplements TEXT,
+  athlete_session JSONB NOT NULL DEFAULT '{}'::jsonb,
   notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS athlete_session JSONB NOT NULL DEFAULT '{}'::jsonb;
 
 CREATE INDEX IF NOT EXISTS assessments_patient_id_idx ON assessments (patient_id);
 CREATE INDEX IF NOT EXISTS assessments_assessment_date_idx ON assessments (assessment_date);
