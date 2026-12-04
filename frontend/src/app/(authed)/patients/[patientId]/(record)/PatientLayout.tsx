@@ -9,7 +9,7 @@ import PremiumGate from "@/components/PremiumGate";
 import { usePatient, usePatientRecords } from "@/hooks/usePatientRecords";
 import { athleteProfileSummary } from "@/lib/athlete-profile";
 import { getModule } from "@/lib/clinical-modules";
-import { fmtDate, todayISO, TONE_CLASSES } from "@/lib/format";
+import { displayAgeYears, fmtDate, todayISO, TONE_CLASSES } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const TABS = [
@@ -123,7 +123,8 @@ export default function PatientLayout({
                 </span>
               </div>
               <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-                {patient.mrn} · {patient.age_years ?? "—"} years · {patient.sex}{" "}
+                {patient.mrn} ·{" "}
+                {displayAgeYears(patient) ?? "—"} years · {patient.sex}{" "}
                 · {patient.clinic_name}
                 {patient.district ? ` · ${patient.district}` : ""}
               </p>

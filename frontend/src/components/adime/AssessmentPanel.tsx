@@ -33,7 +33,13 @@ import {
 } from "@/lib/athlete-profile";
 import { getSuggestedLabsForConditions } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
-import { fmtDate, fmtNumber, todayISO, TONE_CLASSES } from "@/lib/format";
+import {
+  displayAgeYears,
+  fmtDate,
+  fmtNumber,
+  todayISO,
+  TONE_CLASSES,
+} from "@/lib/format";
 import { calculate, getFormula } from "@/lib/formulas";
 import {
   FENTON_LMS_AVAILABLE,
@@ -135,10 +141,12 @@ export default function AssessmentPanel({
     emptyAthleteSession(),
   );
   const isSportsPatient = (patient?.conditions ?? []).includes("sports");
+  const ageYearsForMuac = displayAgeYears({
+    age_years: patient?.age_years,
+    dob: patient?.dob,
+  });
   const defaultMuacGroup =
-    patient?.age_years != null && patient.age_years < 5
-      ? "child_6_59"
-      : "adult";
+    ageYearsForMuac != null && ageYearsForMuac < 5 ? "child_6_59" : "adult";
   const [muacGroup, setMuacGroup] = useState(defaultMuacGroup);
   const [form, setForm] = useState<FormState>({
     ...EMPTY,

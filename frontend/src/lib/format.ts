@@ -82,6 +82,17 @@ export function ageFromDob(dob?: string | null) {
   return age >= 0 ? age : null;
 }
 
+/** Prefer stored age_years; fall back to DOB when the stored field is missing. */
+export function displayAgeYears(opts: {
+  age_years?: number | null;
+  dob?: string | null;
+}) {
+  if (opts.age_years != null && Number.isFinite(opts.age_years)) {
+    return opts.age_years;
+  }
+  return ageFromDob(opts.dob);
+}
+
 export function daysBetween(a: string | Date, b: string | Date) {
   return Math.ceil(
     (new Date(b).getTime() - new Date(a).getTime()) / 86_400_000,

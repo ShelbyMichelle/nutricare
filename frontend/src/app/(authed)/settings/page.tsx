@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: "Settings & privacy · NutriCare",
 };
 
+export const instant = false;
+
 export default function Page() {
   return <SettingsPage />;
 }

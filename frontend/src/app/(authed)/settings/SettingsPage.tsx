@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
 import {
   CloudOff,
@@ -59,12 +59,27 @@ export default function SettingsPage() {
   const [workspaceRole, setWorkspaceRole] = useState<string | null>(null);
   const [healthFocus, setHealthFocus] = useState<HealthFocus[] | null>(null);
   const [healthFocusOther, setHealthFocusOther] = useState<string | null>(null);
+  const [formSyncedFrom, setFormSyncedFrom] = useState<string | null>(null);
   const selectedRole = workspaceRole ?? role;
   const selectedFocus = healthFocus ?? profile?.health_focus ?? [];
   const selectedFocusOther = healthFocusOther ?? profile?.health_focus_other ?? "";
   const set =
     (key: keyof FormState) => (e: ChangeEvent<HTMLInputElement>) =>
       setForm((f) => ({ ...f, [key]: e.target.value }));
+
+  // Profile loads after mount; seed the form once when it arrives (or changes id).
+  useEffect(() => {
+    if (!profile?.id || formSyncedFrom === profile.id) return;
+    setForm({
+      full_name: profile.full_name ?? user?.full_name ?? "",
+      phone: profile.phone ?? "",
+      district: profile.district ?? "",
+      clinic_id: profile.clinic_id ?? "",
+      clinic_name: profile.clinic_name ?? "",
+      professional_title: profile.professional_title ?? "",
+    });
+    setFormSyncedFrom(profile.id);
+  }, [profile, formSyncedFrom, user?.full_name]);
 
   async function saveProfile(e: FormEvent) {
     e.preventDefault();

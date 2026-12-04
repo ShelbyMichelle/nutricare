@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers/AppProviders";
 import "./globals.css";
@@ -19,12 +19,15 @@ export const metadata: Metadata = {
   title: "NutriCare · Nutrition care platform",
   description: "NutriCare — nutrition care platform",
   manifest: "/manifest.webmanifest",
-  themeColor: "#1f5c45",
   appleWebApp: {
     capable: true,
     title: "NutriCare",
     statusBarStyle: "default",
   },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#1f5c45",
 };
 
 export default function RootLayout({

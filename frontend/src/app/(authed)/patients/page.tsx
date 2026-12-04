@@ -5,6 +5,8 @@ export const metadata: Metadata = {
   title: "Patients · NutriCare",
 };
 
+export const instant = false;
+
 export default function Page() {
   return <PatientsPage />;
 }

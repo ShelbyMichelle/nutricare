@@ -19,7 +19,7 @@ import { asArray } from "@/hooks/usePatientRecords";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { getModule } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
-import { fmtDate, TONE_CLASSES } from "@/lib/format";
+import { displayAgeYears, fmtDate, TONE_CLASSES } from "@/lib/format";
 import { ROLE_META } from "@/lib/nav";
 import type { Patient } from "@/lib/patient-types";
 
@@ -217,7 +217,7 @@ export default function PatientsPage() {
                       {p.full_name}
                     </p>
                     <p className="truncate text-[11.5px] text-muted-foreground">
-                      {p.mrn} · {p.age_years ?? "—"}y · {p.sex}{" "}
+                      {p.mrn} · {displayAgeYears(p) ?? "—"}y · {p.sex}{" "}
                       {p.clinic_name ? `· ${p.clinic_name}` : ""}
                     </p>
                   </div>

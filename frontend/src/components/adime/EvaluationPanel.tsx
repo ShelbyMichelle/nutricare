@@ -138,8 +138,9 @@ export default function EvaluationPanel({
     );
   }
 
-  if (!editingId && form.intervention_id !== outcomesBoundTo) {
-    setOutcomesBoundTo(form.intervention_id || null);
+  const boundKey = form.intervention_id || null;
+  if (!editingId && boundKey !== outcomesBoundTo) {
+    setOutcomesBoundTo(boundKey);
     syncGoalOutcomes(targetGoals);
   }
 

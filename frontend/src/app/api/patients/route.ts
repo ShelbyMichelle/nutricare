@@ -15,6 +15,7 @@ import {
   getWorkspaceProfile,
   isAdminUser,
 } from "@/lib/patient-access";
+import { ageFromDob } from "@/lib/format";
 import { serializePatient } from "@/lib/patient-serialize";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { patients } from "@/lib/schema";
@@ -136,7 +137,10 @@ export async function POST(request: NextRequest) {
         fullName: payload.full_name,
         sex: payload.sex,
         dob: payload.dob,
-        ageYears: payload.age_years,
+        ageYears:
+          payload.age_years ??
+          ageFromDob(payload.dob) ??
+          undefined,
         gestationalAgeWeeks: payload.gestational_age_weeks ?? null,
         phone: payload.phone,
         guardian: payload.guardian,

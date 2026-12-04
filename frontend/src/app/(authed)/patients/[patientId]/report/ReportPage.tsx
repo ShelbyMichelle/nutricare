@@ -13,7 +13,7 @@ import { asArray, usePatient, usePatientRecords } from "@/hooks/usePatientRecord
 import { useFoodLibrary } from "@/hooks/useFoodLibrary";
 import { getModule } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
-import { fmtDate, fmtNumber } from "@/lib/format";
+import { displayAgeYears, fmtDate, fmtNumber } from "@/lib/format";
 import {
   adequacyRows,
   dietaryTotals,
@@ -251,7 +251,7 @@ export default function ReportPage({ patientId }: { patientId: string }) {
             <ReportRow label="Record number" value={patient.mrn} />
             <ReportRow
               label="Age / sex"
-              value={`${patient.age_years ?? "—"} years · ${patient.sex}`}
+              value={`${displayAgeYears(patient) ?? "—"} years · ${patient.sex}`}
             />
             <ReportRow label="District" value={patient.district} />
             <ReportRow

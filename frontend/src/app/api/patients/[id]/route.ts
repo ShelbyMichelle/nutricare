@@ -11,6 +11,7 @@ import {
 } from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
 import { canManagePatient, canViewPatient } from "@/lib/patient-access";
+import { ageFromDob } from "@/lib/format";
 import { serializePatient } from "@/lib/patient-serialize";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { patients } from "@/lib/schema";
@@ -106,7 +107,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(payload.dob !== undefined ? { dob: payload.dob } : {}),
         ...(payload.age_years !== undefined
           ? { ageYears: payload.age_years }
-          : {}),
+          : payload.dob !== undefined
+            ? { ageYears: ageFromDob(payload.dob) }
+            : {}),
         ...(payload.gestational_age_weeks !== undefined
           ? { gestationalAgeWeeks: payload.gestational_age_weeks }
           : {}),

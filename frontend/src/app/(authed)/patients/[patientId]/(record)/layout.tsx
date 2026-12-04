@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Patient record · NutriCare",
 };
 
+/** Client PatientLayout cannot be validated for Instant Navigation. */
+export const instant = false;
+
 type Props = {
   children: ReactNode;
   params: Promise<{ patientId: string }>;
