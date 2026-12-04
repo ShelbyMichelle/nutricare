@@ -169,6 +169,10 @@ export const api = {
     UserProfile: entityApi<Record<string, unknown> & { id: string }>(
       "/api/profiles",
     ),
+    Clinic: entityApi<Record<string, unknown> & { id: string }>("/api/clinics"),
+    ClinicMembership: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/clinic-memberships",
+    ),
     PaymentSubmission: entityApi<Record<string, unknown> & { id: string }>(
       "/api/payments",
     ),

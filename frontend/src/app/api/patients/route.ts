@@ -1,16 +1,21 @@
-import { and, asc, desc, eq, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
-import { requirePremiumRoute } from "@/lib/subscription-access";
+import { AthleteProfileSchema } from "@/lib/athlete-profile";
+import {
+  ensureClinicFromName,
+  getClinicById,
+} from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
 import {
-  getClinicAdminClinicName,
+  getViewableClinicIds,
+  getWorkspaceProfile,
   isAdminUser,
 } from "@/lib/patient-access";
-import { AthleteProfileSchema } from "@/lib/athlete-profile";
 import { serializePatient } from "@/lib/patient-serialize";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { patients } from "@/lib/schema";
 
 const CreateSchema = z.object({
@@ -22,6 +27,7 @@ const CreateSchema = z.object({
   phone: z.string().optional(),
   guardian: z.string().optional(),
   district: z.string().optional(),
+  clinic_id: z.string().nullable().optional(),
   clinic_name: z.string().optional(),
   patient_user_email: z.string().optional(),
   baseline_weight_kg: z.number().optional(),
@@ -42,9 +48,9 @@ export async function GET(request: NextRequest) {
     if (isUnauthorizedResponse(auth)) return auth;
 
     const admin = await isAdminUser(auth.userId);
-    const clinicName = admin
-      ? null
-      : await getClinicAdminClinicName(auth.userId);
+    const viewableClinicIds = admin
+      ? []
+      : await getViewableClinicIds(auth.userId);
     const sort = request.nextUrl.searchParams.get("sort") ?? "-created_at";
     const requestedOwner = request.nextUrl.searchParams.get("dietitian_email");
     const status = request.nextUrl.searchParams.get("status");
@@ -60,12 +66,12 @@ export async function GET(request: NextRequest) {
     if (!admin) {
       const ownership = sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`;
       const selfLink = sql`lower(${patients.patientUserEmail}) = ${auth.email.toLowerCase()}`;
-      if (clinicName) {
+      if (viewableClinicIds.length) {
         filters.push(
           or(
             ownership,
             selfLink,
-            sql`lower(trim(both from coalesce(${patients.clinicName}, ''))) = ${clinicName}`,
+            inArray(patients.clinicId, viewableClinicIds),
           )!,
         );
       } else {
@@ -97,6 +103,29 @@ export async function POST(request: NextRequest) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    const profile = await getWorkspaceProfile(auth.userId);
+
+    let clinicId = payload.clinic_id ?? profile?.clinicId ?? null;
+    let clinicName = payload.clinic_name ?? profile?.clinicName ?? null;
+
+    if (clinicId) {
+      const clinic = await getClinicById(clinicId);
+      if (clinic) {
+        clinicName = clinic.name;
+      } else {
+        clinicId = null;
+      }
+    } else if (clinicName) {
+      const clinic = await ensureClinicFromName({
+        name: clinicName,
+        district: payload.district ?? null,
+      });
+      if (clinic) {
+        clinicId = clinic.id;
+        clinicName = clinic.name;
+      }
+    }
+
     const [row] = await db
       .insert(patients)
       .values({
@@ -109,7 +138,8 @@ export async function POST(request: NextRequest) {
         phone: payload.phone,
         guardian: payload.guardian,
         district: payload.district,
-        clinicName: payload.clinic_name,
+        clinicId,
+        clinicName,
         patientUserEmail: payload.patient_user_email,
         baselineWeightKg: payload.baseline_weight_kg,
         baselineHeightCm: payload.baseline_height_cm,

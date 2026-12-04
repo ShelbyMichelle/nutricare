@@ -11,7 +11,7 @@ import {
   mealPlanStatusTransitionError,
 } from "@/lib/meal-plan-access";
 import {
-  getClinicAdminClinicName,
+  getClinicAdminClinicId,
   canAccessPatient,
   isAdminUser,
 } from "@/lib/patient-access";
@@ -77,8 +77,8 @@ async function loadVisiblePlan(
     eq(mealPlans.id, id),
     sql`lower(${mealPlans.createdByEmail}) = ${email.toLowerCase()}`,
   );
-  const clinic = await getClinicAdminClinicName(userId);
-  if (!clinic) {
+  const clinicId = await getClinicAdminClinicId(userId);
+  if (!clinicId) {
     const [row] = await db.select().from(mealPlans).where(owned).limit(1);
     return row ?? null;
   }
@@ -97,9 +97,7 @@ async function loadVisiblePlan(
             db
               .select({ id: patients.id })
               .from(patients)
-              .where(
-                sql`lower(trim(both from coalesce(${patients.clinicName}, ''))) = ${clinic}`,
-              ),
+              .where(eq(patients.clinicId, clinicId)),
           ),
         ),
       ),

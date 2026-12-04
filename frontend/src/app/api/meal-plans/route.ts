@@ -6,7 +6,7 @@ import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import {
-  getClinicAdminClinicName,
+  getClinicAdminClinicId,
   canAccessPatient,
   canViewPatient,
   isAdminUser,
@@ -72,9 +72,9 @@ export async function GET(request: NextRequest) {
     }
 
     const owned = sql`lower(${mealPlans.createdByEmail}) = ${auth.email.toLowerCase()}`;
-    const clinic = await getClinicAdminClinicName(auth.userId);
+    const clinicId = await getClinicAdminClinicId(auth.userId);
     const clinicPending =
-      clinic != null
+      clinicId != null
         ? and(
             eq(mealPlans.status, "pending_review"),
             inArray(
@@ -82,9 +82,7 @@ export async function GET(request: NextRequest) {
               db
                 .select({ id: patients.id })
                 .from(patients)
-                .where(
-                  sql`lower(trim(both from coalesce(${patients.clinicName}, ''))) = ${clinic}`,
-                ),
+                .where(eq(patients.clinicId, clinicId)),
             ),
           )
         : null;

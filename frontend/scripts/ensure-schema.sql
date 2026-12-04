@@ -199,6 +199,7 @@ CREATE TABLE IF NOT EXISTS user_profiles (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS clinic_id TEXT;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS clinic_name TEXT;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS district TEXT;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS phone TEXT;
@@ -242,6 +243,7 @@ CREATE TABLE IF NOT EXISTS patients (
   phone TEXT,
   guardian TEXT,
   district TEXT,
+  clinic_id TEXT,
   clinic_name TEXT,
   patient_user_email TEXT,
   baseline_weight_kg DOUBLE PRECISION,
@@ -259,9 +261,39 @@ CREATE TABLE IF NOT EXISTS patients (
 );
 
 ALTER TABLE patients ADD COLUMN IF NOT EXISTS athlete_profile JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS clinic_id TEXT;
 
 CREATE INDEX IF NOT EXISTS patients_dietitian_email_idx ON patients (dietitian_email);
 CREATE INDEX IF NOT EXISTS patients_status_idx ON patients (status);
+CREATE INDEX IF NOT EXISTS patients_clinic_id_idx ON patients (clinic_id);
+CREATE INDEX IF NOT EXISTS user_profiles_clinic_id_idx ON user_profiles (clinic_id);
+
+CREATE TABLE IF NOT EXISTS clinics (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  normalized_name TEXT NOT NULL,
+  district TEXT,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS clinics_normalized_name_uidx ON clinics (normalized_name);
+
+CREATE TABLE IF NOT EXISTS clinic_memberships (
+  id TEXT PRIMARY KEY,
+  clinic_id TEXT NOT NULL REFERENCES clinics(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  role TEXT NOT NULL DEFAULT 'clinician',
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS clinic_memberships_clinic_user_uidx
+  ON clinic_memberships (clinic_id, user_id);
+CREATE INDEX IF NOT EXISTS clinic_memberships_user_id_idx ON clinic_memberships (user_id);
+CREATE INDEX IF NOT EXISTS clinic_memberships_clinic_id_idx ON clinic_memberships (clinic_id);
 
 CREATE TABLE IF NOT EXISTS care_plans (
   id TEXT PRIMARY KEY,

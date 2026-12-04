@@ -11,6 +11,7 @@ const TABS: Array<{ to: string; label: string; exact?: boolean }> = [
   { to: "/admin", label: "Overview", exact: true },
   { to: "/admin/payments", label: "Payments" },
   { to: "/admin/users", label: "Users & roles" },
+  { to: "/admin/clinics", label: "Clinics" },
   { to: "/admin/plans", label: "Plans & pricing" },
   { to: "/admin/food-data", label: "Food data" },
   { to: "/admin/pathways", label: "Pathways" },

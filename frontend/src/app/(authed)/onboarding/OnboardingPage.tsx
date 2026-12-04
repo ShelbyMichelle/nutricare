@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/AuthContext";
+import ClinicPicker from "@/components/clinics/ClinicPicker";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,7 @@ type FormState = {
   full_name: string;
   phone: string;
   district: string;
+  clinic_id: string;
   clinic_name: string;
   professional_title: string;
   license_number: string;
@@ -76,6 +78,7 @@ export default function OnboardingPage() {
     full_name: profile?.full_name ?? user?.full_name ?? "",
     phone: profile?.phone ?? "",
     district: profile?.district ?? "",
+    clinic_id: profile?.clinic_id ?? "",
     clinic_name: profile?.clinic_name ?? "",
     professional_title: profile?.professional_title ?? "",
     license_number: profile?.license_number ?? "",
@@ -104,6 +107,7 @@ export default function OnboardingPage() {
     try {
       const payload = {
         ...form,
+        clinic_id: form.clinic_id || null,
         user_id: user.id,
         user_email: user.email,
         role_selected: role,
@@ -254,16 +258,18 @@ export default function OnboardingPage() {
             </div>
             {(role === "professional" || role === "clinic_admin") && (
               <>
-                <div className="space-y-2">
-                  <Label htmlFor="clinic_name">Clinic or hospital</Label>
-                  <Input
-                    id="clinic_name"
-                    className="soft-input"
-                    value={form.clinic_name}
-                    onChange={set("clinic_name")}
-                    placeholder="e.g. Queen Elizabeth Central Hospital"
-                  />
-                </div>
+                <ClinicPicker
+                  id="clinic_name"
+                  label="Clinic or hospital"
+                  value={form.clinic_id || null}
+                  onChange={(clinicId, clinic) =>
+                    setForm((f) => ({
+                      ...f,
+                      clinic_id: clinicId ?? "",
+                      clinic_name: clinic?.name ?? "",
+                    }))
+                  }
+                />
                 <div className="space-y-2">
                   <Label htmlFor="district">District</Label>
                   <Input
@@ -299,16 +305,18 @@ export default function OnboardingPage() {
             )}
             {role === "student" && (
               <>
-                <div className="space-y-2">
-                  <Label htmlFor="clinic_name">Institution</Label>
-                  <Input
-                    id="clinic_name"
-                    className="soft-input"
-                    value={form.clinic_name}
-                    onChange={set("clinic_name")}
-                    placeholder="e.g. University of Malawi"
-                  />
-                </div>
+                <ClinicPicker
+                  id="clinic_name"
+                  label="Institution"
+                  value={form.clinic_id || null}
+                  onChange={(clinicId, clinic) =>
+                    setForm((f) => ({
+                      ...f,
+                      clinic_id: clinicId ?? "",
+                      clinic_name: clinic?.name ?? "",
+                    }))
+                  }
+                />
                 <div className="space-y-2">
                   <Label htmlFor="supervisor_name">
                     Supervising professional

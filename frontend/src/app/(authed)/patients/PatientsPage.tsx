@@ -36,8 +36,10 @@ export default function PatientsPage() {
   const [status, setStatus] = useState("all");
   const router = useRouter();
   const { role, profile } = useWorkspace();
+  const clinicId = String(profile?.clinic_id ?? "").trim();
   const clinicName = String(profile?.clinic_name ?? "").trim();
-  const isClinicAdmin = role === "clinic_admin" && !!clinicName;
+  const isClinicAdmin = role === "clinic_admin" && !!clinicId;
+  const hasClinicMembership = !!clinicId;
 
   const patientsQuery = useQuery({
     queryKey: ["patients"],
@@ -48,11 +50,11 @@ export default function PatientsPage() {
   });
 
   const staffQuery = useQuery({
-    queryKey: ["clinic-staff", clinicName],
-    enabled: isClinicAdmin,
+    queryKey: ["clinic-staff", clinicId],
+    enabled: hasClinicMembership,
     queryFn: async () =>
       asArray(
-        await api.entities.UserProfile.filter({ clinic_name: clinicName }),
+        await api.entities.UserProfile.filter({ clinic_id: clinicId }),
       ) as ClinicStaff[],
   });
 
@@ -78,28 +80,33 @@ export default function PatientsPage() {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="label-xs">
-            {isClinicAdmin ? "Clinic workspace" : "Professional workspace"}
+            {hasClinicMembership ? "Clinic workspace" : "Professional workspace"}
           </p>
           <h1 className="mt-1 text-[26px] font-semibold leading-tight sm:text-[30px]">
             Patients
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isClinicAdmin
-              ? `${patients.length} record${patients.length === 1 ? "" : "s"} at ${clinicName}. You can review the clinic caseload; only the owning clinician can edit another professional’s record.`
-              : `${patients.length} record${patients.length === 1 ? "" : "s"} visible to your account. Records are private to the clinician who registered them.`}
+              ? `${patients.length} record${patients.length === 1 ? "" : "s"} at ${clinicName || "your clinic"}. You can review the clinic caseload; only the owning clinician can edit another professional’s record.`
+              : hasClinicMembership
+                ? `${patients.length} record${patients.length === 1 ? "" : "s"} visible (your caseload plus read-only clinic peers). Only the owning clinician can edit.`
+                : `${patients.length} record${patients.length === 1 ? "" : "s"} visible to your account. Records are private to the clinician who registered them.`}
           </p>
         </div>
         <RegisterPatientDialog onCreated={goToPatient} />
       </header>
 
-      {isClinicAdmin ? (
+      {hasClinicMembership ? (
         <section className="surface space-y-3 p-4">
           <div className="flex items-start gap-2">
             <Building2 className="mt-0.5 h-4 w-4 text-primary" />
             <div>
               <h2 className="text-[14px] font-semibold">Clinic overview</h2>
               <p className="text-[11.5px] text-muted-foreground">
-                Organisation: {clinicName}
+                Organisation: {clinicName || "Assigned clinic"}
+                {!isClinicAdmin
+                  ? " · Peer records are read-only"
+                  : ""}
               </p>
             </div>
           </div>
@@ -108,7 +115,7 @@ export default function PatientsPage() {
               <p className="label-xs">Clinic caseload</p>
               <p className="mt-1 text-[18px] font-semibold">{patients.length}</p>
               <p className="text-[11px] text-muted-foreground">
-                Patients with matching clinic name (including your own).
+                Patients linked to your clinic membership (including your own).
               </p>
             </div>
             <div className="rounded-xl bg-muted/40 p-3 text-[12px]">

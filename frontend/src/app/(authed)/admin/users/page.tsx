@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import ClinicPicker from "@/components/clinics/ClinicPicker";
 import { asArray } from "@/hooks/usePatientRecords";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
@@ -40,6 +41,7 @@ type AdminProfile = {
   id: string;
   user_email?: string;
   role_selected?: string | null;
+  clinic_id?: string | null;
   clinic_name?: string | null;
 };
 
@@ -141,13 +143,16 @@ export default function AdminUsersPage() {
     }
   }
 
-  async function setClinicName(u: AdminUser, clinicName: string) {
+  async function setClinicId(
+    u: AdminUser,
+    clinicId: string | null,
+    clinicName?: string | null,
+  ) {
     const profile = u.email ? profilesByEmail[u.email] : undefined;
-    const next = clinicName.trim();
     try {
       if (profile) {
         await api.entities.UserProfile.update(profile.id, {
-          clinic_name: next || null,
+          clinic_id: clinicId,
         });
       } else {
         await api.entities.UserProfile.create({
@@ -155,14 +160,16 @@ export default function AdminUsersPage() {
           user_email: u.email,
           full_name: u.full_name,
           role_selected: "professional",
-          clinic_name: next || null,
+          clinic_id: clinicId,
           onboarded: true,
         });
       }
       await log(
-        "user.clinic_name_changed",
+        "user.clinic_changed",
         u.email ?? u.id,
-        next ? `Organisation set to ${next}` : "Organisation cleared",
+        clinicId
+          ? `Organisation set to ${clinicName ?? clinicId}`
+          : "Organisation cleared",
       );
       await queryClient.invalidateQueries({ queryKey: ["admin-profiles"] });
       toast.success("Organisation updated");
@@ -338,18 +345,17 @@ export default function AdminUsersPage() {
                     </Select>
                   </td>
                   <td className="px-2 py-2.5">
-                    <Input
-                      key={`${u.id}-${profile?.clinic_name ?? ""}`}
-                      defaultValue={profile?.clinic_name ?? ""}
-                      placeholder="Clinic / organisation"
-                      className="h-8 w-[180px] rounded-lg text-[11.5px]"
-                      onBlur={(e) => {
-                        const next = e.target.value.trim();
-                        const current = (profile?.clinic_name ?? "").trim();
-                        if (next === current) return;
-                        void setClinicName(u, next);
-                      }}
-                    />
+                    <div className="w-[220px] [&_label]:sr-only">
+                      <ClinicPicker
+                        id={`clinic-${u.id}`}
+                        label="Organisation"
+                        value={profile?.clinic_id}
+                        onChange={(clinicId, clinic) => {
+                          if ((profile?.clinic_id ?? null) === clinicId) return;
+                          void setClinicId(u, clinicId, clinic?.name ?? null);
+                        }}
+                      />
+                    </div>
                   </td>
                   <td className="px-4 py-2.5 text-[11px] text-muted-foreground">
                     {fmtDate(u.created_date)}

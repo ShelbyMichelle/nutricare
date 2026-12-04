@@ -13,8 +13,8 @@ export default function SportsGuidanceBanner({
   compact = false,
 }: SportsGuidanceBannerProps) {
   if (!(conditions ?? []).includes("sports")) return null;
-  const module = getModule("sports");
-  if (!module) return null;
+  const sportsModule = getModule("sports");
+  if (!sportsModule) return null;
 
   if (compact) {
     return (
@@ -24,7 +24,7 @@ export default function SportsGuidanceBanner({
           <p className="font-semibold">Sports nutrition prompts</p>
           <p className="mt-0.5 text-sky-900/80">
             Review training timing, recovery meals and fluid needs. Suggested
-            education: {module.education.slice(0, 3).join(" · ")}.
+            education: {sportsModule.education.slice(0, 3).join(" · ")}.
           </p>
         </div>
       </div>
@@ -46,20 +46,20 @@ export default function SportsGuidanceBanner({
         </div>
       </div>
       <ul className="mt-3 space-y-1 text-[12px] leading-relaxed text-sky-950">
-        {module.focus.map((item) => (
+        {sportsModule.focus.map((item) => (
           <li key={item} className="flex gap-2">
             <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-sky-600" />
             <span>{item}</span>
           </li>
         ))}
       </ul>
-      {module.redFlags.length ? (
+      {sportsModule.redFlags.length ? (
         <div className="mt-3 flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50/80 p-2.5 text-[11.5px] text-amber-950">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <div>
             <p className="font-semibold">Red flags</p>
             <ul className="mt-1 space-y-0.5">
-              {module.redFlags.map((flag) => (
+              {sportsModule.redFlags.map((flag) => (
                 <li key={flag}>{flag}</li>
               ))}
             </ul>
@@ -67,7 +67,7 @@ export default function SportsGuidanceBanner({
         </div>
       ) : null}
       <p className="mt-3 text-[11.5px] text-sky-900/80">
-        Education topics: {module.education.join(" · ")}
+        Education topics: {sportsModule.education.join(" · ")}
       </p>
     </div>
   );

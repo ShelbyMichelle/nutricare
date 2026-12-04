@@ -1,13 +1,14 @@
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import {
+  getActiveClinicIds,
+  getActiveMembershipForClinic,
+  getActiveMemberships,
+  normalizeClinicName,
+} from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
 import { patients, userProfiles, users } from "@/lib/schema";
 
-export function normalizeClinicName(value: string | null | undefined) {
-  return String(value ?? "")
-    .trim()
-    .replace(/\s+/g, " ")
-    .toLowerCase();
-}
+export { normalizeClinicName };
 
 export async function isAdminUser(userId: number) {
   const [account] = await db
@@ -18,11 +19,12 @@ export async function isAdminUser(userId: number) {
   return account?.role === "admin";
 }
 
-/** Latest workspace profile for a user (role + clinic_name). */
+/** Latest workspace profile for a user (role + clinic). */
 export async function getWorkspaceProfile(userId: number) {
   const [profile] = await db
     .select({
       roleSelected: userProfiles.roleSelected,
+      clinicId: userProfiles.clinicId,
       clinicName: userProfiles.clinicName,
       userEmail: userProfiles.userEmail,
       fullName: userProfiles.fullName,
@@ -35,14 +37,29 @@ export async function getWorkspaceProfile(userId: number) {
 }
 
 /**
- * Clinic name for a clinic_admin with a non-empty organisation field.
- * Returns null for other roles or blank clinic names.
+ * Clinic id for a clinic_admin with an active membership (preferred)
+ * or workspace clinic_id when role is clinic_admin.
  */
-export async function getClinicAdminClinicName(userId: number) {
+export async function getClinicAdminClinicId(userId: number) {
+  const memberships = await getActiveMemberships(userId);
+  const adminMembership = memberships.find((m) => m.role === "clinic_admin");
+  if (adminMembership) return adminMembership.clinicId;
+
   const profile = await getWorkspaceProfile(userId);
   if (!profile || profile.roleSelected !== "clinic_admin") return null;
-  const clinic = normalizeClinicName(profile.clinicName);
-  return clinic || null;
+  return profile.clinicId || null;
+}
+
+/**
+ * @deprecated Prefer getClinicAdminClinicId. Kept for callers that still
+ * display or filter by name during transition.
+ */
+export async function getClinicAdminClinicName(userId: number) {
+  const clinicId = await getClinicAdminClinicId(userId);
+  if (!clinicId) return null;
+  const profile = await getWorkspaceProfile(userId);
+  const name = normalizeClinicName(profile?.clinicName);
+  return name || null;
 }
 
 /** Platform admin or owning dietitian — allowed to mutate patient records. */
@@ -68,8 +85,8 @@ export async function canManagePatient(
 }
 
 /**
- * Read access: platform admin, owning dietitian, or clinic_admin whose
- * clinic_name matches the patient (case-normalized).
+ * Read access: manage rights, or active membership on the patient's clinic_id
+ * (clinic_admin, clinician, or viewer).
  */
 export async function canViewPatient(
   userId: number,
@@ -77,24 +94,25 @@ export async function canViewPatient(
   patientId: string,
 ) {
   if (await canManagePatient(userId, email, patientId)) return true;
-  const clinic = await getClinicAdminClinicName(userId);
-  if (!clinic) return false;
+
   const [patient] = await db
-    .select({ id: patients.id })
+    .select({ id: patients.id, clinicId: patients.clinicId })
     .from(patients)
-    .where(
-      and(
-        eq(patients.id, patientId),
-        sql`lower(trim(both from coalesce(${patients.clinicName}, ''))) = ${clinic}`,
-      ),
-    )
+    .where(eq(patients.id, patientId))
     .limit(1);
-  return Boolean(patient);
+  if (!patient?.clinicId) return false;
+
+  const membership = await getActiveMembershipForClinic(
+    userId,
+    patient.clinicId,
+  );
+  if (!membership) return false;
+  return ["clinic_admin", "clinician", "viewer"].includes(membership.role);
 }
 
 /**
  * Legacy name used across mutation routes. Kept as manage/write access so
- * clinic_admin oversight cannot mutate another clinician's records by accident.
+ * clinic members cannot mutate another clinician's records by accident.
  */
 export async function canAccessPatient(
   userId: number,
@@ -102,4 +120,17 @@ export async function canAccessPatient(
   patientId: string,
 ) {
   return canManagePatient(userId, email, patientId);
+}
+
+/** Clinic ids the user can list patients for (active memberships). */
+export async function getViewableClinicIds(userId: number) {
+  return getActiveClinicIds(userId);
+}
+
+/** SQL-friendly: patient belongs to one of the given clinic ids. */
+export function patientInClinics(
+  clinicIds: string[],
+) {
+  if (!clinicIds.length) return sql`false`;
+  return inArray(patients.clinicId, clinicIds);
 }

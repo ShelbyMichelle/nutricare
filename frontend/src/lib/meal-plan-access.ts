@@ -1,9 +1,9 @@
-import { and, eq, sql } from "drizzle-orm";
-import { db } from "@/lib/db";
+import { and, eq } from "drizzle-orm";
 import {
-  getClinicAdminClinicName,
+  getClinicAdminClinicId,
   isAdminUser,
 } from "@/lib/patient-access";
+import { db } from "@/lib/db";
 import { patients } from "@/lib/schema";
 
 export const MEAL_PLAN_STATUSES = [
@@ -35,17 +35,14 @@ export async function canReviewMealPlan(args: {
   if (await isAdminUser(args.userId)) return true;
 
   if (!args.patientId) return false;
-  const clinic = await getClinicAdminClinicName(args.userId);
-  if (!clinic) return false;
+  const clinicId = await getClinicAdminClinicId(args.userId);
+  if (!clinicId) return false;
 
   const [patient] = await db
     .select({ id: patients.id })
     .from(patients)
     .where(
-      and(
-        eq(patients.id, args.patientId),
-        sql`lower(trim(both from coalesce(${patients.clinicName}, ''))) = ${clinic}`,
-      ),
+      and(eq(patients.id, args.patientId), eq(patients.clinicId, clinicId)),
     )
     .limit(1);
   return Boolean(patient);

@@ -54,6 +54,7 @@ export default function RegisterPatientDialog({
     phone: "",
     guardian: "",
     district: profile?.district ?? "",
+    clinic_id: profile?.clinic_id ?? "",
     clinic_name: profile?.clinic_name ?? "NutriCare Clinic",
     patient_user_email: "",
     baseline_weight_kg: "",
@@ -117,6 +118,7 @@ export default function RegisterPatientDialog({
       const mrn = `NC-${year}-${Math.floor(1000 + Math.random() * 9000)}`;
       const created = (await api.entities.Patient.create({
         ...form,
+        clinic_id: form.clinic_id || profile?.clinic_id || null,
         mrn,
         age_years: ageFromDob(form.dob) ?? undefined,
         baseline_weight_kg: weight ?? undefined,
@@ -243,9 +245,12 @@ export default function RegisterPatientDialog({
                 id="p-clinic"
                 className="soft-input"
                 value={form.clinic_name}
-                onChange={set("clinic_name")}
+                readOnly
                 required
               />
+              <p className="text-[11px] text-muted-foreground">
+                Taken from your workspace clinic membership.
+              </p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="p-portal">Portal email (optional)</Label>

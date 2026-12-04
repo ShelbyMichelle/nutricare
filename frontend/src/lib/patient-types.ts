@@ -12,6 +12,7 @@ export type Patient = {
   phone?: string | null;
   guardian?: string | null;
   district?: string | null;
+  clinic_id?: string | null;
   clinic_name?: string | null;
   patient_user_email?: string | null;
   baseline_weight_kg?: number | null;
@@ -70,6 +71,7 @@ export type WorkspaceProfile = {
   health_focus_other?: string | null;
   full_name?: string | null;
   phone?: string | null;
+  clinic_id?: string | null;
   clinic_name?: string | null;
   district?: string | null;
   professional_title?: string | null;

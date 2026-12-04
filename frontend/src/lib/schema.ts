@@ -8,6 +8,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -229,6 +230,45 @@ export const dietaryAssessments = pgTable("dietary_assessments", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const clinics = pgTable(
+  "clinics",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    normalizedName: text("normalized_name").notNull(),
+    district: text("district"),
+    active: boolean("active").notNull().default(true),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [uniqueIndex("clinics_normalized_name_uidx").on(table.normalizedName)],
+);
+
+export const clinicMemberships = pgTable(
+  "clinic_memberships",
+  {
+    id: text("id").primaryKey(),
+    clinicId: text("clinic_id")
+      .notNull()
+      .references(() => clinics.id, { onDelete: "cascade" }),
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    role: text("role").notNull().default("clinician"),
+    status: text("status").notNull().default("active"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("clinic_memberships_clinic_user_uidx").on(
+      table.clinicId,
+      table.userId,
+    ),
+    index("clinic_memberships_user_id_idx").on(table.userId),
+    index("clinic_memberships_clinic_id_idx").on(table.clinicId),
+  ],
+);
+
 export const userProfiles = pgTable("user_profiles", {
   id: text("id").primaryKey(),
   userId: integer("user_id")
@@ -240,6 +280,7 @@ export const userProfiles = pgTable("user_profiles", {
   healthFocusOther: text("health_focus_other"),
   fullName: text("full_name"),
   phone: text("phone"),
+  clinicId: text("clinic_id"),
   clinicName: text("clinic_name"),
   district: text("district"),
   professionalTitle: text("professional_title"),
@@ -263,6 +304,7 @@ export const patients = pgTable("patients", {
   phone: text("phone"),
   guardian: text("guardian"),
   district: text("district"),
+  clinicId: text("clinic_id"),
   clinicName: text("clinic_name"),
   patientUserEmail: text("patient_user_email"),
   baselineWeightKg: doublePrecision("baseline_weight_kg"),
@@ -796,6 +838,8 @@ export type AuditLog = typeof auditLogs.$inferSelect;
 export type ReferenceStandard = typeof referenceStandards.$inferSelect;
 export type DietaryAssessment = typeof dietaryAssessments.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;
+export type ClinicRow = typeof clinics.$inferSelect;
+export type ClinicMembershipRow = typeof clinicMemberships.$inferSelect;
 export type AppSettings = typeof appSettings.$inferSelect;
 export type DataRequestRow = typeof dataRequests.$inferSelect;
 export type EducationalContentRow = typeof educationalContent.$inferSelect;

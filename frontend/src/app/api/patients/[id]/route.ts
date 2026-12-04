@@ -2,12 +2,16 @@ import { eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
+import { AthleteProfileSchema } from "@/lib/athlete-profile";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
-import { requirePremiumRoute } from "@/lib/subscription-access";
+import {
+  ensureClinicFromName,
+  getClinicById,
+} from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
 import { canManagePatient, canViewPatient } from "@/lib/patient-access";
-import { AthleteProfileSchema } from "@/lib/athlete-profile";
 import { serializePatient } from "@/lib/patient-serialize";
+import { requirePremiumRoute } from "@/lib/subscription-access";
 import { patients } from "@/lib/schema";
 
 const UpdateSchema = z.object({
@@ -19,6 +23,7 @@ const UpdateSchema = z.object({
   phone: z.string().nullable().optional(),
   guardian: z.string().nullable().optional(),
   district: z.string().nullable().optional(),
+  clinic_id: z.string().nullable().optional(),
   clinic_name: z.string().nullable().optional(),
   patient_user_email: z.string().nullable().optional(),
   baseline_weight_kg: z.number().nullable().optional(),
@@ -65,6 +70,29 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       return NextResponse.json({ detail: "Not found" }, { status: 404 });
     }
     const payload = UpdateSchema.parse(await request.json());
+
+    let clinicPatch: { clinicId?: string | null; clinicName?: string | null } =
+      {};
+    if (payload.clinic_id !== undefined) {
+      if (payload.clinic_id) {
+        const clinic = await getClinicById(payload.clinic_id);
+        clinicPatch = clinic
+          ? { clinicId: clinic.id, clinicName: clinic.name }
+          : { clinicId: null, clinicName: null };
+      } else {
+        clinicPatch = { clinicId: null, clinicName: payload.clinic_name ?? null };
+      }
+    } else if (payload.clinic_name !== undefined) {
+      if (payload.clinic_name) {
+        const clinic = await ensureClinicFromName({ name: payload.clinic_name });
+        clinicPatch = clinic
+          ? { clinicId: clinic.id, clinicName: clinic.name }
+          : { clinicId: null, clinicName: payload.clinic_name };
+      } else {
+        clinicPatch = { clinicId: null, clinicName: null };
+      }
+    }
+
     const [row] = await db
       .update(patients)
       .set({
@@ -84,9 +112,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(payload.district !== undefined
           ? { district: payload.district }
           : {}),
-        ...(payload.clinic_name !== undefined
-          ? { clinicName: payload.clinic_name }
-          : {}),
+        ...clinicPatch,
         ...(payload.patient_user_email !== undefined
           ? { patientUserEmail: payload.patient_user_email }
           : {}),

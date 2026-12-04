@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/components/auth/AuthContext";
+import ClinicPicker from "@/components/clinics/ClinicPicker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,6 +33,7 @@ type FormState = {
   full_name: string;
   phone: string;
   district: string;
+  clinic_id: string;
   clinic_name: string;
   professional_title: string;
 };
@@ -44,6 +46,7 @@ export default function SettingsPage() {
     full_name: profile?.full_name ?? user?.full_name ?? "",
     phone: profile?.phone ?? "",
     district: profile?.district ?? "",
+    clinic_id: profile?.clinic_id ?? "",
     clinic_name: profile?.clinic_name ?? "",
     professional_title: profile?.professional_title ?? "",
   });
@@ -76,15 +79,16 @@ export default function SettingsPage() {
             ? selectedFocusOther.trim() || null
             : null,
       };
+      const profilePayload = {
+        ...form,
+        clinic_id: form.clinic_id || null,
+        ...workspacePreferences,
+      };
       if (profile)
-        await api.entities.UserProfile.update(profile.id, {
-          ...form,
-          ...workspacePreferences,
-        });
+        await api.entities.UserProfile.update(profile.id, profilePayload);
       else
         await api.entities.UserProfile.create({
-          ...form,
-          ...workspacePreferences,
+          ...profilePayload,
           user_id: user.id,
           user_email: user.email,
           consent_privacy: true,
@@ -247,15 +251,18 @@ export default function SettingsPage() {
               onChange={set("phone")}
             />
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="s-clinic">Clinic / institution</Label>
-            <Input
-              id="s-clinic"
-              className="soft-input"
-              value={form.clinic_name}
-              onChange={set("clinic_name")}
-            />
-          </div>
+          <ClinicPicker
+            id="s-clinic"
+            label="Clinic / institution"
+            value={form.clinic_id || null}
+            onChange={(clinicId, clinic) =>
+              setForm((f) => ({
+                ...f,
+                clinic_id: clinicId ?? "",
+                clinic_name: clinic?.name ?? "",
+              }))
+            }
+          />
           <div className="space-y-2">
             <Label htmlFor="s-district">District</Label>
             <Input

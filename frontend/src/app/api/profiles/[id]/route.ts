@@ -3,6 +3,11 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
+import {
+  ensureClinicFromName,
+  getClinicById,
+  syncProfileClinicMembership,
+} from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
 import { serializeProfile } from "@/lib/patient-serialize";
 import { userProfiles } from "@/lib/schema";
@@ -14,6 +19,7 @@ const UpdateSchema = z.object({
   health_focus_other: z.string().nullable().optional(),
   full_name: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
+  clinic_id: z.string().nullable().optional(),
   clinic_name: z.string().nullable().optional(),
   district: z.string().nullable().optional(),
   professional_title: z.string().nullable().optional(),
@@ -52,6 +58,33 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       return NextResponse.json({ detail: "Administrator access only" }, { status: 403 });
     }
 
+    let clinicId = existing.clinicId;
+    let clinicName = existing.clinicName;
+    if (payload.clinic_id !== undefined) {
+      if (payload.clinic_id) {
+        const clinic = await getClinicById(payload.clinic_id);
+        clinicId = clinic?.id ?? null;
+        clinicName = clinic?.name ?? null;
+      } else {
+        clinicId = null;
+        clinicName = payload.clinic_name ?? null;
+      }
+    } else if (payload.clinic_name !== undefined) {
+      if (payload.clinic_name) {
+        const clinic = await ensureClinicFromName({
+          name: payload.clinic_name,
+          district: payload.district ?? existing.district,
+        });
+        clinicId = clinic?.id ?? null;
+        clinicName = clinic?.name ?? payload.clinic_name;
+      } else {
+        clinicId = null;
+        clinicName = null;
+      }
+    }
+
+    const roleSelected = payload.role_selected ?? existing.roleSelected;
+
     const [row] = await db
       .update(userProfiles)
       .set({
@@ -68,9 +101,8 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           ? { fullName: payload.full_name }
           : {}),
         ...(payload.phone !== undefined ? { phone: payload.phone } : {}),
-        ...(payload.clinic_name !== undefined
-          ? { clinicName: payload.clinic_name }
-          : {}),
+        clinicId,
+        clinicName,
         ...(payload.district !== undefined
           ? { district: payload.district }
           : {}),
@@ -106,6 +138,13 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     if (!row) {
       return NextResponse.json({ detail: "Profile not found" }, { status: 404 });
     }
+
+    await syncProfileClinicMembership({
+      userId: row.userId,
+      clinicId: row.clinicId,
+      roleSelected,
+    });
+
     return NextResponse.json(serializeProfile(row));
   } catch (error) {
     return jsonError(error);
