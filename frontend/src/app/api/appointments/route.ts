@@ -1,10 +1,13 @@
-import { and, asc, desc, eq, inArray, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, lt, lte, gte, sql, type SQL } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { appointmentVisibilityFilter } from "@/lib/appointment-access";
 import { jsonError } from "@/lib/api-error";
+import { sendAppointmentConfirmation } from "@/lib/appointment-email";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
+import { todayISO } from "@/lib/format";
 import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { serializeAppointment } from "@/lib/patient-serialize";
 import { appointments, patients } from "@/lib/schema";
@@ -21,6 +24,12 @@ const CreateSchema = z.object({
   notes: z.string().optional(),
 });
 
+function addDaysISO(base: string, days: number) {
+  const date = new Date(`${base}T00:00:00.000Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
 export async function GET(request: NextRequest) {
   try {
     const auth = await requirePremiumRoute(request);
@@ -28,6 +37,8 @@ export async function GET(request: NextRequest) {
     const admin = await isAdminUser(auth.userId);
     const patientId = request.nextUrl.searchParams.get("patient_id");
     const requestedEmail = request.nextUrl.searchParams.get("patient_user_email");
+    const status = request.nextUrl.searchParams.get("status");
+    const window = request.nextUrl.searchParams.get("window");
     const sort = request.nextUrl.searchParams.get("sort") ?? "-scheduled_for";
     if (
       !admin && requestedEmail &&
@@ -45,16 +56,23 @@ export async function GET(request: NextRequest) {
     if (requestedEmail) {
       filters.push(sql`lower(${appointments.patientUserEmail}) = ${requestedEmail.toLowerCase()}`);
     }
+    if (status) {
+      filters.push(eq(appointments.status, status));
+    } else if (window === "overdue" || window === "upcoming") {
+      filters.push(eq(appointments.status, "scheduled"));
+    }
     // Patient-scoped reads are gated by canViewPatient (clinic_admin oversight).
     if (!admin && !patientId) {
-      const clinicianOwnsPatient = inArray(
-        appointments.patientId,
-        db.select({ id: patients.id }).from(patients).where(
-          sql`lower(${patients.dietitianEmail}) = ${auth.email.toLowerCase()}`,
-        ),
-      );
-      const appointmentForPatient = sql`lower(${appointments.patientUserEmail}) = ${auth.email.toLowerCase()}`;
-      filters.push(or(clinicianOwnsPatient, appointmentForPatient)!);
+      const visibility = appointmentVisibilityFilter(auth.email, admin);
+      if (visibility) filters.push(visibility);
+    }
+
+    const today = todayISO();
+    if (window === "overdue") {
+      filters.push(lt(appointments.scheduledFor, today));
+    } else if (window === "upcoming") {
+      filters.push(gte(appointments.scheduledFor, today));
+      filters.push(lte(appointments.scheduledFor, addDaysISO(today, 14)));
     }
 
     const order = sort.startsWith("-")
@@ -90,14 +108,25 @@ export async function POST(request: NextRequest) {
     } else if (!admin) {
       return NextResponse.json({ detail: "A patient must be selected" }, { status: 400 });
     }
-    const [row] = await db
+
+    const patientUserEmail =
+      linkedPatient?.patientUserEmail ?? (admin ? payload.patient_user_email : null) ?? null;
+    const patientName =
+      linkedPatient?.fullName ?? (admin ? payload.patient_name : null) ?? null;
+    const clinicianName = linkedPatient
+      ? payload.clinician_name
+      : admin
+        ? payload.clinician_name
+        : null;
+
+    let [row] = await db
       .insert(appointments)
       .values({
         id: crypto.randomUUID(),
         patientId: payload.patient_id,
-        patientUserEmail: linkedPatient?.patientUserEmail ?? (admin ? payload.patient_user_email : null),
-        patientName: linkedPatient?.fullName ?? (admin ? payload.patient_name : null),
-        clinicianName: linkedPatient ? payload.clinician_name : (admin ? payload.clinician_name : null),
+        patientUserEmail,
+        patientName,
+        clinicianName,
         scheduledFor: payload.scheduled_for,
         title: payload.title,
         mode: payload.mode,
@@ -105,6 +134,27 @@ export async function POST(request: NextRequest) {
         notes: payload.notes,
       })
       .returning();
+
+    const email = patientUserEmail?.trim();
+    if (email) {
+      const sent = await sendAppointmentConfirmation({
+        patientUserEmail: email,
+        patientName,
+        clinicianName,
+        scheduledFor: payload.scheduled_for,
+        title: payload.title,
+        mode: payload.mode,
+      });
+      if (sent.sent) {
+        const [updated] = await db
+          .update(appointments)
+          .set({ confirmationSentAt: new Date(), updatedAt: new Date() })
+          .where(eq(appointments.id, row.id))
+          .returning();
+        if (updated) row = updated;
+      }
+    }
+
     return NextResponse.json(serializeAppointment(row), { status: 201 });
   } catch (error) {
     return jsonError(error);

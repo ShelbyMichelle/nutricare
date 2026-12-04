@@ -69,6 +69,9 @@ export function serializeAppointment(row: AppointmentRow) {
     mode: row.mode,
     status: row.status,
     notes: row.notes,
+    reminder_sent_at: row.reminderSentAt?.toISOString?.() ?? row.reminderSentAt ?? null,
+    confirmation_sent_at:
+      row.confirmationSentAt?.toISOString?.() ?? row.confirmationSentAt ?? null,
     created_at: row.createdAt,
     updated_at: row.updatedAt,
   };

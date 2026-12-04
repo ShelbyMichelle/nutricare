@@ -60,6 +60,8 @@ export type Appointment = {
   mode?: string | null;
   status?: string | null;
   notes?: string | null;
+  reminder_sent_at?: string | null;
+  confirmation_sent_at?: string | null;
 };
 
 export type WorkspaceProfile = {

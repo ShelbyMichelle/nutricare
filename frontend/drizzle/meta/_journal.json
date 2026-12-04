@@ -92,6 +92,13 @@
       "when": 1796400000002,
       "tag": "0012_clinic_tenancy",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796400000003,
+      "tag": "0013_appointment_reminders",
+      "breakpoints": true
     }
   ]
 }

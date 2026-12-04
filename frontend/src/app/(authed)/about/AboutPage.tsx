@@ -163,8 +163,8 @@ export default function AboutPage() {
             Offline synchronisation is designed for but not implemented.
           </li>
           <li>
-            SMS and email reminders are not connected; appointment reminders
-            appear inside the app only.
+            SMS appointment reminders are not connected. Email confirmations and
+            day-before reminders are sent when a patient has a portal email.
           </li>
         </ul>
       </section>

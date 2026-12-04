@@ -5,7 +5,7 @@ import { CalendarClock, HeartPulse, StickyNote } from "lucide-react";
 import { asArray } from "@/hooks/usePatientRecords";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
-import { fmtDate, fmtNumber } from "@/lib/format";
+import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
 import type { Appointment, CarePlan } from "@/lib/patient-types";
 
 export default function CarePlanSection() {
@@ -32,8 +32,9 @@ export default function CarePlanSection() {
   });
 
   const plans = (plansQuery.data ?? []).filter((p) => p.shared !== false);
+  const today = todayISO();
   const upcoming = (appointmentsQuery.data ?? [])
-    .filter((a) => a.status === "scheduled")
+    .filter((a) => a.status === "scheduled" && a.scheduled_for >= today)
     .sort(
       (a, b) =>
         new Date(a.scheduled_for).getTime() -

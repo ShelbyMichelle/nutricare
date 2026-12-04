@@ -354,6 +354,8 @@ export const appointments = pgTable("appointments", {
   mode: text("mode").default("in_clinic"),
   status: text("status").notNull().default("scheduled"),
   notes: text("notes"),
+  reminderSentAt: timestamp("reminder_sent_at", { withTimezone: true }),
+  confirmationSentAt: timestamp("confirmation_sent_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });

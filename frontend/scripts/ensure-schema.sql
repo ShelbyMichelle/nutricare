@@ -327,9 +327,14 @@ CREATE TABLE IF NOT EXISTS appointments (
   mode TEXT DEFAULT 'in_clinic',
   status TEXT NOT NULL DEFAULT 'scheduled',
   notes TEXT,
+  reminder_sent_at TIMESTAMPTZ,
+  confirmation_sent_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ;
+ALTER TABLE appointments ADD COLUMN IF NOT EXISTS confirmation_sent_at TIMESTAMPTZ;
 
 CREATE INDEX IF NOT EXISTS appointments_patient_id_idx ON appointments (patient_id);
 CREATE INDEX IF NOT EXISTS appointments_scheduled_for_idx ON appointments (scheduled_for);

@@ -24,6 +24,7 @@ import TrendChart from "@/components/dashboard/TrendChart";
 import { asArray } from "@/hooks/usePatientRecords";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
+import { fmtDate } from "@/lib/format";
 import { focusLabel, focusTip, matchesFocus } from "@/lib/health-focus";
 import type { AppRole } from "@/lib/nav";
 
@@ -36,23 +37,21 @@ const SAMPLE_WEIGHT = [
   { date: "Nov", weight: 58.4, bmi: 21.5 },
 ];
 
-const SAMPLE_FOLLOWUPS = [
-  {
-    name: "Sample patient A",
-    detail: "Diabetes review · MUAC & weight",
-    when: "Today, 14:30",
-  },
-  {
-    name: "Sample patient B",
-    detail: "Paediatric growth follow-up",
-    when: "Tomorrow, 09:00",
-  },
-  {
-    name: "Sample patient C",
-    detail: "Discharge counselling",
-    when: "Thu, 11:15",
-  },
-];
+type AppointmentSummaryItem = {
+  id: string;
+  patient_id?: string | null;
+  patient_name?: string | null;
+  title: string;
+  scheduled_for: string;
+  mode?: string | null;
+};
+
+type AppointmentSummary = {
+  overdue_count: number;
+  upcoming_count: number;
+  upcoming: AppointmentSummaryItem[];
+  overdue: AppointmentSummaryItem[];
+};
 
 type IconType = ComponentType<
   SVGProps<SVGSVGElement> & { strokeWidth?: number | string }
@@ -332,10 +331,29 @@ function StudentHome() {
 }
 
 function ClinicalHome() {
+  const summaryQuery = useQuery({
+    queryKey: ["appointments-summary"],
+    queryFn: async () => {
+      const response = await fetch("/api/appointments/summary", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!response.ok) {
+        throw new Error("Could not load appointment summary");
+      }
+      return response.json() as Promise<AppointmentSummary>;
+    },
+  });
+  const summary = summaryQuery.data;
+  const overdueCount = summary?.overdue_count ?? 0;
+  const upcoming = summary?.upcoming ?? [];
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-dashed border-border bg-muted/40 px-3.5 py-2 text-[11.5px] text-muted-foreground">
-        Figures below are a <span className="font-semibold text-foreground">sample illustration</span> for demos — not live caseload data from your clinic.
+        Patient and chart figures below are a{" "}
+        <span className="font-semibold text-foreground">sample illustration</span>
+        . Follow-up counts and the upcoming list are live from your caseload.
       </div>
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
@@ -351,13 +369,19 @@ function ClinicalHome() {
           hint="Sample illustration"
           tone="white"
         />
-        <StatCard
-          label="Follow-ups due"
-          value="3"
-          icon={CalendarClock}
-          hint="Sample illustration"
-          tone="white"
-        />
+        <Link href="/appointments?tab=overdue" className="block">
+          <StatCard
+            label="Follow-ups due"
+            value={summaryQuery.isLoading ? "…" : overdueCount}
+            icon={CalendarClock}
+            hint={
+              overdueCount === 0
+                ? "No overdue scheduled appointments"
+                : "Open overdue appointments"
+            }
+            tone="white"
+          />
+        </Link>
         <StatCard
           label="Energy adequacy"
           value="87"
@@ -396,30 +420,59 @@ function ClinicalHome() {
             <h2 className="text-[17px] font-semibold text-foreground">
               Upcoming follow-ups
             </h2>
-            <span className="rounded-full bg-muted px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-              Sample
-            </span>
+            <Link
+              href="/appointments?tab=upcoming"
+              className="text-[11.5px] font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              View all
+            </Link>
           </div>
-          <ul className="mt-3 space-y-3">
-            {SAMPLE_FOLLOWUPS.map((item) => (
-              <li key={item.name} className="flex items-start gap-3">
-                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-semibold text-primary">
-                  {item.name.slice(-1)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-semibold text-foreground">
-                    {item.name}
-                  </p>
-                  <p className="truncate text-[11.5px] text-muted-foreground">
-                    {item.detail}
-                  </p>
-                </div>
-                <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
-                  {item.when}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {summaryQuery.isLoading ? (
+            <p className="mt-3 text-[12.5px] text-muted-foreground">Loading…</p>
+          ) : upcoming.length === 0 ? (
+            <p className="mt-3 text-[12.5px] text-muted-foreground">
+              No upcoming appointments in the next 14 days.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-3">
+              {upcoming.map((item) => {
+                const name = item.patient_name?.trim() || "Patient";
+                const content = (
+                  <>
+                    <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-accent text-[11px] font-semibold text-primary">
+                      {name.slice(0, 1).toUpperCase()}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[13px] font-semibold text-foreground">
+                        {name}
+                      </p>
+                      <p className="truncate text-[11.5px] text-muted-foreground">
+                        {item.title}
+                        {item.mode ? ` · ${item.mode.replaceAll("_", " ")}` : ""}
+                      </p>
+                    </div>
+                    <span className="shrink-0 text-[11px] font-medium text-muted-foreground">
+                      {fmtDate(item.scheduled_for)}
+                    </span>
+                  </>
+                );
+                return (
+                  <li key={item.id}>
+                    {item.patient_id ? (
+                      <Link
+                        href={`/patients/${item.patient_id}`}
+                        className="flex items-start gap-3 rounded-xl transition hover:bg-accent/40"
+                      >
+                        {content}
+                      </Link>
+                    ) : (
+                      <div className="flex items-start gap-3">{content}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          )}
         </section>
       </div>
     </div>

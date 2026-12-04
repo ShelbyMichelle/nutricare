@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 import {
   Activity,
   BookOpenCheck,
+  CalendarClock,
   CalendarDays,
   Calculator,
   FlaskConical,
@@ -120,6 +121,12 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/patients",
         label: "Patients & ADIME",
         icon: Users,
+        roles: ["professional", "clinic_admin", "admin"],
+      },
+      {
+        to: "/appointments",
+        label: "Appointments",
+        icon: CalendarClock,
         roles: ["professional", "clinic_admin", "admin"],
       },
       { to: "/portal", label: "My care", icon: HeartPulse, roles: ["patient"] },

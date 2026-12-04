@@ -96,9 +96,10 @@ npm run db:migrate
 | `JWT_SECRET` | Yes | Long random secret (do not use the dev default) |
 | `NEXT_PUBLIC_API_URL` | Usually `/api` | Browser API base path |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_ID` | Optional | Google sign-in |
-| `APP_ORIGIN` / `NEXT_PUBLIC_APP_ORIGIN` | Yes in production | Absolute app URL for password-reset links (e.g. `https://nutricare-lilac.vercel.app`) |
-| `RESEND_API_KEY` | Yes for production email | Resend API key for verification codes and password-reset emails |
+| `APP_ORIGIN` / `NEXT_PUBLIC_APP_ORIGIN` | Yes in production | Absolute app URL for password-reset and appointment email links (e.g. `https://nutricare-lilac.vercel.app`) |
+| `RESEND_API_KEY` | Yes for production email | Resend API key for verification, password-reset, and appointment emails |
 | `EMAIL_FROM` | Yes for production email | Verified Resend sender, e.g. `NutriCare <no-reply@nutricare.mw>` |
+| `CRON_SECRET` | Yes for production cron | Bearer secret for `/api/cron/appointment-reminders` (set the same value in Vercel) |
 
 ## Auth endpoints
 
@@ -115,3 +116,10 @@ npm run db:migrate
 | POST | `/api/auth/reset-password` | Consume reset token and set a new password |
 
 Sessions use an HttpOnly `auth_token` cookie.
+
+## Appointment reminders
+
+- Scheduling an appointment emails a confirmation when the patient has a portal email.
+- A Vercel cron job (`frontend/vercel.json`) calls `GET /api/cron/appointment-reminders` daily at 06:00 UTC with `Authorization: Bearer $CRON_SECRET`.
+- The job emails patients whose appointment is **tomorrow**, status `scheduled`, and `reminder_sent_at` is still empty.
+- Clinicians see live overdue/upcoming counts on the Dashboard and manage them at `/appointments`.
