@@ -1,10 +1,16 @@
-// Clinical modules: assessment focus, safety prompts and education topics per condition.
-// Deliberately qualitative. No nutrient targets, drug advice or treatment protocols are
-// generated here: those come from the treating team and the clinic's adopted guideline.
+// Clinical modules: assessment focus, safety prompts, education topics, and
+// ADIME tooling hints per condition. Deliberately non-prescriptive — no nutrient
+// targets, drug advice or treatment protocols are generated here.
 
 export type ClinicalReference = {
   label: string;
   url: string;
+};
+
+/** Suggested laboratory row for assessment forms (name + unit only). */
+export type SuggestedLab = {
+  name: string;
+  unit: string;
 };
 
 export type ClinicalModule = {
@@ -14,6 +20,10 @@ export type ClinicalModule = {
   focus: string[];
   redFlags: string[];
   education: string[];
+  /** Labs the clinician may want to document for this condition. */
+  suggestedLabs: SuggestedLab[];
+  /** Monitoring note prompts (append into clinical_note). */
+  monitoringPrompts: string[];
   references: ClinicalReference[];
 };
 
@@ -65,6 +75,19 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Meal timing and medicines",
       "Foot and eye care reminders",
     ],
+    suggestedLabs: [
+      { name: "HbA1c", unit: "%" },
+      { name: "Glucose (fasting)", unit: "mmol/L" },
+      { name: "Glucose (random)", unit: "mmol/L" },
+      { name: "Creatinine", unit: "µmol/L" },
+      { name: "Urine albumin/creatinine", unit: "mg/mmol" },
+    ],
+    monitoringPrompts: [
+      "Hypoglycaemia episodes since last visit",
+      "Home glucose pattern reviewed with patient",
+      "Carb distribution adherence",
+      "Foot self-care discussed",
+    ],
     references: [ADA, WHO],
   },
   {
@@ -87,6 +110,18 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Seasoning with herbs and local spices",
       "Weight and blood pressure",
       "Reading the care plan",
+    ],
+    suggestedLabs: [
+      { name: "Sodium", unit: "mmol/L" },
+      { name: "Potassium", unit: "mmol/L" },
+      { name: "Creatinine", unit: "µmol/L" },
+      { name: "Total cholesterol", unit: "mmol/L" },
+    ],
+    monitoringPrompts: [
+      "Home blood pressure readings reviewed",
+      "Salt/seasoning change since last visit",
+      "Weight and waist trend",
+      "Processed food frequency",
     ],
     references: [WHO, NICE],
   },
@@ -112,6 +147,21 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Fluid allowance",
       "Salt and blood pressure",
     ],
+    suggestedLabs: [
+      { name: "Creatinine", unit: "µmol/L" },
+      { name: "eGFR", unit: "mL/min/1.73m²" },
+      { name: "Potassium", unit: "mmol/L" },
+      { name: "Phosphate", unit: "mmol/L" },
+      { name: "Bicarbonate", unit: "mmol/L" },
+      { name: "Albumin", unit: "g/L" },
+      { name: "Urea", unit: "mmol/L" },
+    ],
+    monitoringPrompts: [
+      "Fluid balance vs prescribed allowance",
+      "Potassium/phosphate results discussed with team",
+      "Protein intake estimate vs plan",
+      "Salt intake and BP check-in",
+    ],
     references: [KDIGO, WHO],
   },
   {
@@ -134,6 +184,19 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Fibre from local foods",
       "Salt and the heart",
       "Activity after a cardiac event",
+    ],
+    suggestedLabs: [
+      { name: "Total cholesterol", unit: "mmol/L" },
+      { name: "LDL cholesterol", unit: "mmol/L" },
+      { name: "HDL cholesterol", unit: "mmol/L" },
+      { name: "Triglycerides", unit: "mmol/L" },
+      { name: "Glucose (fasting)", unit: "mmol/L" },
+    ],
+    monitoringPrompts: [
+      "Cooking fat / fried food frequency",
+      "Fibre-rich food intake",
+      "Weight and waist trend",
+      "Activity tolerance since last visit",
     ],
     references: [WHO, NICE],
   },
@@ -159,6 +222,18 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Managing a poor appetite",
       "Keeping to medicine times",
     ],
+    suggestedLabs: [
+      { name: "CD4 count", unit: "cells/µL" },
+      { name: "Viral load", unit: "copies/mL" },
+      { name: "Haemoglobin", unit: "g/dL" },
+      { name: "Albumin", unit: "g/L" },
+    ],
+    monitoringPrompts: [
+      "Weight trend and appetite",
+      "Oral thrush / swallowing difficulty",
+      "Food security this month",
+      "ART timing with meals reviewed",
+    ],
     references: [WHO],
   },
   {
@@ -181,6 +256,20 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Salt and swelling",
       "Protein foods and liver disease",
       "Avoiding alcohol",
+    ],
+    suggestedLabs: [
+      { name: "ALT", unit: "U/L" },
+      { name: "AST", unit: "U/L" },
+      { name: "Bilirubin (total)", unit: "µmol/L" },
+      { name: "Albumin", unit: "g/L" },
+      { name: "INR / PT", unit: "" },
+      { name: "Sodium", unit: "mmol/L" },
+    ],
+    monitoringPrompts: [
+      "Ascites / oedema change",
+      "Meal frequency and overnight fast",
+      "Confusion or sleepiness (encephalopathy screen)",
+      "Salt and fluid adherence",
     ],
     references: [NICE, ESPEN],
   },
@@ -205,6 +294,18 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Managing taste change",
       "Food safety during treatment",
     ],
+    suggestedLabs: [
+      { name: "Haemoglobin", unit: "g/dL" },
+      { name: "Albumin", unit: "g/L" },
+      { name: "CRP", unit: "mg/L" },
+      { name: "White cell count", unit: "×10⁹/L" },
+    ],
+    monitoringPrompts: [
+      "% weight change since diagnosis",
+      "Appetite / nausea / mucositis this week",
+      "Energy-dense snack tolerance",
+      "Supplements checked with oncology",
+    ],
     references: [ASPEN, WHO],
   },
   {
@@ -227,6 +328,19 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Between-meal nourishing drinks",
       "Food safety on the ward",
       "Planning for discharge",
+    ],
+    suggestedLabs: [
+      { name: "Albumin", unit: "g/L" },
+      { name: "Prealbumin / CRP", unit: "" },
+      { name: "Haemoglobin", unit: "g/dL" },
+      { name: "Glucose (random)", unit: "mmol/L" },
+      { name: "Urea", unit: "mmol/L" },
+    ],
+    monitoringPrompts: [
+      "Oral / enteral intake vs team target",
+      "Wound healing and infection signs",
+      "Protein at each meal",
+      "Fluid balance note from ward",
     ],
     references: [ASPEN, WHO],
   },
@@ -251,6 +365,17 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Growth monitoring",
       "Hygiene and food safety",
     ],
+    suggestedLabs: [
+      { name: "Haemoglobin", unit: "g/dL" },
+      { name: "Ferritin", unit: "µg/L" },
+      { name: "Malaria smear / RDT", unit: "" },
+    ],
+    monitoringPrompts: [
+      "Weight / length plotted on growth chart",
+      "Feeding difficulties this week",
+      "Illness in last 2 weeks",
+      "Caregiver feeding practice review",
+    ],
     references: [WHO],
   },
   {
@@ -273,6 +398,17 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Iron-rich local foods",
       "Breastfeeding the first days",
       "Foods to avoid during pregnancy",
+    ],
+    suggestedLabs: [
+      { name: "Haemoglobin", unit: "g/dL" },
+      { name: "Ferritin", unit: "µg/L" },
+      { name: "Blood glucose (ANC)", unit: "mmol/L" },
+    ],
+    monitoringPrompts: [
+      "Weight gain vs antenatal card",
+      "Iron/folate supplement adherence",
+      "Nausea / appetite / food taboos",
+      "Breastfeeding support plan",
     ],
     references: [WHO],
   },
@@ -297,6 +433,17 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Hydration in the heat",
       "Supplements: check before you buy",
     ],
+    suggestedLabs: [
+      { name: "Haemoglobin", unit: "g/dL" },
+      { name: "Ferritin", unit: "µg/L" },
+      { name: "Vitamin D", unit: "nmol/L" },
+    ],
+    monitoringPrompts: [
+      "Training load this week",
+      "Pre/post session fuelling",
+      "Hydration in heat / sweat losses",
+      "Fatigue, injury or amenorrhoea screen",
+    ],
     references: [ASPEN, WHO],
   },
 ];
@@ -304,4 +451,68 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
 export function getModule(key?: string | null) {
   if (!key) return null;
   return CLINICAL_MODULES.find((module) => module.key === key) ?? null;
+}
+
+export function getModulesForConditions(conditions?: string[] | null) {
+  const keys = new Set((conditions ?? []).map((c) => c.trim()).filter(Boolean));
+  if (!keys.size) return [] as ClinicalModule[];
+  return CLINICAL_MODULES.filter((module) => keys.has(module.key));
+}
+
+function dedupeLabs(labs: SuggestedLab[]) {
+  const seen = new Set<string>();
+  const out: SuggestedLab[] = [];
+  for (const lab of labs) {
+    const key = lab.name.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(lab);
+  }
+  return out;
+}
+
+export function getSuggestedLabsForConditions(conditions?: string[] | null) {
+  return dedupeLabs(
+    getModulesForConditions(conditions).flatMap((m) => m.suggestedLabs),
+  );
+}
+
+export function getEducationForConditions(conditions?: string[] | null) {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const topic of getModulesForConditions(conditions).flatMap(
+    (m) => m.education,
+  )) {
+    const key = topic.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(topic);
+  }
+  return out;
+}
+
+export function getMonitoringPromptsForConditions(
+  conditions?: string[] | null,
+) {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const prompt of getModulesForConditions(conditions).flatMap(
+    (m) => m.monitoringPrompts,
+  )) {
+    const key = prompt.trim().toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push(prompt);
+  }
+  return out;
+}
+
+/** Append a phrase to a free-text field without duplicating it. */
+export function appendPromptText(current: string, phrase: string) {
+  const next = phrase.trim();
+  if (!next) return current;
+  const existing = current.trim();
+  if (!existing) return next;
+  if (existing.toLowerCase().includes(next.toLowerCase())) return existing;
+  return `${existing}; ${next}`;
 }

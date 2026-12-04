@@ -12,12 +12,17 @@ import {
   Sparkles,
 } from "lucide-react";
 import { settingsQuery } from "@/hooks/useWorkspace";
+import { CLINICAL_MODULES } from "@/lib/clinical-modules";
 import { FORMULAS } from "@/lib/formulas";
 
 const SECTIONS = [
   {
     title: "What NutriCare is",
     body: "A nutrition care workspace for dietitians, nutritionists, students, patients and clinics. It follows the ADIME workflow — assessment, nutrition diagnosis, intervention, monitoring and evaluation — and keeps the calculations, food data and education that support your clinical reasoning.",
+  },
+  {
+    title: "Clinical modules",
+    body: "Eleven condition modules (diabetes, hypertension, renal, cardiovascular, HIV, liver, cancer, burns, paediatrics, maternal and sports) provide assessment focus, red flags, education topics, suggested labs and monitoring prompts. When linked on a patient record, these tools appear inside ADIME. They remain prompts for clinical reasoning — not treatment protocols.",
   },
   {
     title: "Who it is for",
@@ -72,7 +77,7 @@ export default function AboutPage() {
         </div>
         <div className="grid gap-3 p-5 sm:grid-cols-3">
           <Stat label="Formulas available" value={available} />
-          <Stat label="Clinical modules" value={11} />
+          <Stat label="Clinical modules" value={CLINICAL_MODULES.length} />
           <Stat label="Roles supported" value={5} />
         </div>
       </header>

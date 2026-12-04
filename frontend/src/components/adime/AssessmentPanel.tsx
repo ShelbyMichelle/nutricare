@@ -6,7 +6,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PencilLine, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import AssessmentHistory from "@/components/adime/AssessmentHistory";
-import SportsGuidanceBanner from "@/components/adime/SportsGuidanceBanner";
+import ModuleGuidanceBanner from "@/components/adime/ModuleGuidanceBanner";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -31,6 +31,7 @@ import {
   emptyAthleteSession,
   type AthleteSession,
 } from "@/lib/athlete-profile";
+import { getSuggestedLabsForConditions } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
 import { calculate, getFormula } from "@/lib/formulas";
@@ -381,9 +382,17 @@ export default function AssessmentPanel({
     }
   }
 
+  const moduleLabs = getSuggestedLabsForConditions(patient?.conditions);
+  const moduleLabNames = new Set(
+    moduleLabs.map((l) => l.name.trim().toLowerCase()),
+  );
+  const generalLabPresets = LAB_PRESETS.filter(
+    (preset) => !moduleLabNames.has(preset.name.trim().toLowerCase()),
+  );
+
   return (
     <div className="space-y-4">
-      <SportsGuidanceBanner conditions={patient?.conditions} />
+      <ModuleGuidanceBanner conditions={patient?.conditions} />
       <form ref={formRef} onSubmit={save} className="space-y-4">
         <div className="surface flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-start gap-3">
@@ -732,19 +741,45 @@ export default function AssessmentPanel({
           <h2 className="text-[16px] font-semibold">
             Biochemical data and clinical findings
           </h2>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {LAB_PRESETS.map((preset) => (
-              <Button
-                key={preset.name}
-                type="button"
-                variant="outline"
-                size="sm"
-                className="h-7 rounded-lg text-[11px]"
-                onClick={() => addLabPreset(preset)}
-              >
-                + {preset.name}
-              </Button>
-            ))}
+          {moduleLabs.length ? (
+            <div className="mt-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Suggested for linked modules
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {moduleLabs.map((preset) => (
+                  <Button
+                    key={`module-${preset.name}`}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 rounded-lg border-emerald-200 bg-emerald-50/60 text-[11px] text-emerald-950"
+                    onClick={() => addLabPreset(preset)}
+                  >
+                    + {preset.name}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          <div className={moduleLabs.length ? "mt-3" : "mt-3"}>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              Common labs
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {generalLabPresets.map((preset) => (
+                <Button
+                  key={preset.name}
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-7 rounded-lg text-[11px]"
+                  onClick={() => addLabPreset(preset)}
+                >
+                  + {preset.name}
+                </Button>
+              ))}
+            </div>
           </div>
           <div className="mt-4 space-y-3">
             {labs.map((lab, i) => (

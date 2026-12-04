@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import SportsGuidanceBanner from "@/components/adime/SportsGuidanceBanner";
+import ModuleGuidanceBanner from "@/components/adime/ModuleGuidanceBanner";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,7 +31,10 @@ import type {
   PatientRecords,
   StructuredGoal,
 } from "@/lib/adime-types";
-import { getModule } from "@/lib/clinical-modules";
+import {
+  appendPromptText,
+  getEducationForConditions,
+} from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
 
@@ -268,13 +271,11 @@ export default function InterventionPanel({
     }
   }
 
-  const sportsModule = (patient?.conditions ?? []).includes("sports")
-    ? getModule("sports")
-    : null;
+  const educationTopics = getEducationForConditions(patient?.conditions);
 
   return (
     <div className="space-y-4">
-      <SportsGuidanceBanner conditions={patient?.conditions} compact />
+      <ModuleGuidanceBanner conditions={patient?.conditions} compact />
       <form ref={formRef} onSubmit={save} className="space-y-4">
         <section className="surface p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -610,18 +611,42 @@ export default function InterventionPanel({
               <Field
                 label="Education topics"
                 hint={
-                  sportsModule
-                    ? `Sports prompts: ${sportsModule.education.join(" · ")}`
+                  educationTopics.length
+                    ? "Tap a module topic to add it to the plan"
                     : undefined
                 }
               >
+                {educationTopics.length ? (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {educationTopics.map((topic) => (
+                      <Button
+                        key={topic}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 rounded-lg border-emerald-200 bg-emerald-50/60 text-[11px] text-emerald-950"
+                        onClick={() =>
+                          setForm((f) => ({
+                            ...f,
+                            education_topics: appendPromptText(
+                              f.education_topics,
+                              topic,
+                            ),
+                          }))
+                        }
+                      >
+                        + {topic}
+                      </Button>
+                    ))}
+                  </div>
+                ) : null}
                 <Textarea
                   className="min-h-[70px]"
                   value={form.education_topics}
                   onChange={set("education_topics")}
                   placeholder={
-                    sportsModule
-                      ? sportsModule.education.join("; ")
+                    educationTopics.length
+                      ? educationTopics.slice(0, 3).join("; ")
                       : undefined
                   }
                 />

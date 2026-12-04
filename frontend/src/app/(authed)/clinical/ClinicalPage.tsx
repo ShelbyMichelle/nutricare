@@ -29,10 +29,10 @@ export default function ClinicalPage() {
           Condition-specific guidance
         </h1>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-          Assessment focus, safety prompts and education topics for each
-          condition. These are prompts for your own clinical reasoning, not
-          protocols: no nutrient targets, medicine advice or treatment plans are
-          generated.
+          Assessment focus, safety prompts, education topics, suggested labs and
+          monitoring check-ins for each condition. Linked on a patient record,
+          they surface inside ADIME as tooling prompts — not protocols: no
+          nutrient targets, medicine advice or treatment plans are generated.
         </p>
       </header>
 
@@ -101,6 +101,30 @@ export default function ClinicalPage() {
                       </span>
                     ))}
                   </div>
+                  <p className="label-xs mt-4">Suggested labs (ADIME)</p>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {m.suggestedLabs.map((lab) => (
+                      <span
+                        key={lab.name}
+                        className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2 py-0.5 text-[11px] text-emerald-950"
+                      >
+                        {lab.name}
+                        {lab.unit ? ` · ${lab.unit}` : ""}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="label-xs mt-4">Monitoring prompts</p>
+                  <ul className="mt-1.5 space-y-1">
+                    {m.monitoringPrompts.map((prompt) => (
+                      <li
+                        key={prompt}
+                        className="flex gap-1.5 text-[12.5px] leading-relaxed text-foreground"
+                      >
+                        <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary/60" />{" "}
+                        {prompt}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
                 <div>
                   <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3">

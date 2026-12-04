@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { PencilLine, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
+import ModuleGuidanceBanner from "@/components/adime/ModuleGuidanceBanner";
 import TrendLines from "@/components/charts/TrendLines";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,10 @@ import type {
   MonitoringRecord,
   PatientRecords,
 } from "@/lib/adime-types";
+import {
+  appendPromptText,
+  getMonitoringPromptsForConditions,
+} from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
 import { calculate, getFormula } from "@/lib/formulas";
@@ -247,8 +252,13 @@ export default function MonitoringPanel({
     });
   }
 
+  const monitoringPrompts = getMonitoringPromptsForConditions(
+    patient?.conditions,
+  );
+
   return (
     <div className="space-y-4">
+      <ModuleGuidanceBanner conditions={patient?.conditions} compact />
       <section className="surface p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
@@ -368,6 +378,36 @@ export default function MonitoringPanel({
               </div>
             </Field>
           </div>
+          {monitoringPrompts.length ? (
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                Module monitoring prompts
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted-foreground">
+                Adds labelled phrases into the clinical note. Not scored
+                protocols.
+              </p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                {monitoringPrompts.map((prompt) => (
+                  <Button
+                    key={prompt}
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="h-7 rounded-lg border-emerald-200 bg-emerald-50/60 text-[11px] text-emerald-950"
+                    onClick={() =>
+                      setForm((f) => ({
+                        ...f,
+                        clinical_note: appendPromptText(f.clinical_note, prompt),
+                      }))
+                    }
+                  >
+                    + {prompt}
+                  </Button>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <div className="field-grid">
             <Field label="Clinical note">
               <Textarea
