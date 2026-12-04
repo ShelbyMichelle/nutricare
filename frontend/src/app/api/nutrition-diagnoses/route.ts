@@ -8,8 +8,14 @@ import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { assessments, nutritionDiagnoses, patients } from "@/lib/schema";
+import {
+  clientOpIdFromRequest,
+  replayOrRun,
+} from "@/lib/sync-idempotency.server";
 
 const CreateSchema = z.object({
+  id: z.string().uuid().optional(),
+  client_op_id: z.string().optional(),
   patient_id: z.string().min(1),
   assessment_id: z.string().optional(),
   domain: z.string().optional(),
@@ -62,6 +68,7 @@ export async function POST(request: NextRequest) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    const clientOpId = clientOpIdFromRequest(request, payload);
     if (!await canAccessPatient(auth.userId, auth.email, payload.patient_id)) {
       return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
     }
@@ -75,23 +82,31 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ detail: "Assessment not found" }, { status: 404 });
       }
     }
-    const [row] = await db
-      .insert(nutritionDiagnoses)
-      .values({
-        id: crypto.randomUUID(),
-        patientId: payload.patient_id,
-        assessmentId: payload.assessment_id,
-        domain: payload.domain,
-        problem: payload.problem,
-        etiology: payload.etiology,
-        signs: payload.signs,
-        statement: payload.statement,
-        status: payload.status ?? "active",
-        diagnosedOn: payload.diagnosed_on,
-        resolvedOn: payload.resolved_on,
-      })
-      .returning();
-    return NextResponse.json(serializeDiagnosis(row), { status: 201 });
+    return replayOrRun(request, {
+      userEmail: auth.email,
+      method: "POST",
+      path: "/api/nutrition-diagnoses",
+      clientOpId,
+      run: async () => {
+        const [row] = await db
+          .insert(nutritionDiagnoses)
+          .values({
+            id: payload.id ?? crypto.randomUUID(),
+            patientId: payload.patient_id,
+            assessmentId: payload.assessment_id,
+            domain: payload.domain,
+            problem: payload.problem,
+            etiology: payload.etiology,
+            signs: payload.signs,
+            statement: payload.statement,
+            status: payload.status ?? "active",
+            diagnosedOn: payload.diagnosed_on,
+            resolvedOn: payload.resolved_on,
+          })
+          .returning();
+        return { status: 201, body: serializeDiagnosis(row) };
+      },
+    });
   } catch (error) {
     return jsonError(error);
   }

@@ -9,8 +9,14 @@ import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { monitoringRecords, patients } from "@/lib/schema";
+import {
+  clientOpIdFromRequest,
+  replayOrRun,
+} from "@/lib/sync-idempotency.server";
 
 const CreateSchema = z.object({
+  id: z.string().uuid().optional(),
+  client_op_id: z.string().optional(),
   patient_id: z.string().min(1),
   observation_date: z.string().min(1),
   weight_kg: z.number().optional(),
@@ -65,35 +71,44 @@ export async function POST(request: NextRequest) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    const clientOpId = clientOpIdFromRequest(request, payload);
     if (!await canAccessPatient(auth.userId, auth.email, payload.patient_id)) {
       return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
     }
-    const [row] = await db
-      .insert(monitoringRecords)
-      .values({
-        id: crypto.randomUUID(),
-        patientId: payload.patient_id,
-        observationDate: payload.observation_date,
-        weightKg: payload.weight_kg,
-        heightCm: payload.height_cm,
-        bmi: payload.bmi,
-        muacCm: payload.muac_cm,
-        energyIntakeKcal: payload.energy_intake_kcal,
-        proteinIntakeG: payload.protein_intake_g,
-        energyAdequacyPercent: payload.energy_adequacy_percent,
-        proteinAdequacyPercent: payload.protein_adequacy_percent,
-        clinicalNote: payload.clinical_note,
-        adverseEvents: payload.adverse_events,
-      })
-      .returning();
-    await writeAuditLog({
-      actorEmail: auth.email,
-      action: "monitoring.create",
-      targetType: "MonitoringRecord",
-      targetLabel: row.id,
-      details: row.patientId,
+    return replayOrRun(request, {
+      userEmail: auth.email,
+      method: "POST",
+      path: "/api/monitoring-records",
+      clientOpId,
+      run: async () => {
+        const [row] = await db
+          .insert(monitoringRecords)
+          .values({
+            id: payload.id ?? crypto.randomUUID(),
+            patientId: payload.patient_id,
+            observationDate: payload.observation_date,
+            weightKg: payload.weight_kg,
+            heightCm: payload.height_cm,
+            bmi: payload.bmi,
+            muacCm: payload.muac_cm,
+            energyIntakeKcal: payload.energy_intake_kcal,
+            proteinIntakeG: payload.protein_intake_g,
+            energyAdequacyPercent: payload.energy_adequacy_percent,
+            proteinAdequacyPercent: payload.protein_adequacy_percent,
+            clinicalNote: payload.clinical_note,
+            adverseEvents: payload.adverse_events,
+          })
+          .returning();
+        await writeAuditLog({
+          actorEmail: auth.email,
+          action: "monitoring.create",
+          targetType: "MonitoringRecord",
+          targetLabel: row.id,
+          details: row.patientId,
+        });
+        return { status: 201, body: serializeMonitoring(row) };
+      },
     });
-    return NextResponse.json(serializeMonitoring(row), { status: 201 });
   } catch (error) {
     return jsonError(error);
   }

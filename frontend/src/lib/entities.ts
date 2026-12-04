@@ -1,31 +1,6 @@
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
-  if (init?.body && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
-
-  const response = await fetch(path, {
-    ...init,
-    headers,
-    credentials: "include",
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    let detail = `Request failed (${response.status})`;
-    try {
-      const data = (await response.json()) as { detail?: string };
-      if (data.detail) detail = data.detail;
-    } catch {
-      // ignore
-    }
-    const error = new Error(detail) as Error & { status: number };
-    error.status = response.status;
-    throw error;
-  }
-
-  if (response.status === 204) return undefined as T;
-  return response.json() as Promise<T>;
+  const { offlineAwareRequest } = await import("@/lib/offline/sync");
+  return offlineAwareRequest<T>(path, init);
 }
 
 type ListResponse<T> = { items: T[] };

@@ -476,9 +476,16 @@ export default function SettingsPage() {
             to the NutriCare database as you go.
           </p>
           <p className="flex items-center gap-1.5">
-            <WifiOff className="h-3.5 w-3.5 text-amber-600" /> Offline: NutriCare
-            shows saved data but does not yet queue or synchronise new entries.
-            Offline capture and de-duplication are planned, not implemented.
+            <WifiOff className="h-3.5 w-3.5 text-amber-600" /> Offline: recently
+            opened patients and ADIME records stay available from this device.
+            New assessments, monitoring, diagnoses, interventions and
+            evaluations are queued locally and sync with idempotency keys when
+            you reconnect.
+          </p>
+          <p>
+            Open the patient record while online before fieldwork so it is
+            cached. Auth, payments, invites and admin actions still need a
+            network connection.
           </p>
         </div>
       </section>

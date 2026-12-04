@@ -18,6 +18,13 @@ const fraunces = Fraunces({
 export const metadata: Metadata = {
   title: "NutriCare · Nutrition care platform",
   description: "NutriCare — nutrition care platform",
+  manifest: "/manifest.webmanifest",
+  themeColor: "#1f5c45",
+  appleWebApp: {
+    capable: true,
+    title: "NutriCare",
+    statusBarStyle: "default",
+  },
 };
 
 export default function RootLayout({

@@ -24,7 +24,16 @@ export function usePatient(patientId?: string | null) {
     enabled: Boolean(patientId),
     queryFn: async () => {
       try {
-        return (await api.entities.Patient.get(patientId!)) as Patient;
+        const patient = (await api.entities.Patient.get(
+          patientId!,
+        )) as Patient;
+        try {
+          const { cachePatient } = await import("@/lib/offline/cache");
+          await cachePatient(patient as unknown as Record<string, unknown>);
+        } catch {
+          // ignore cache failures
+        }
+        return patient;
       } catch (err) {
         const status =
           err && typeof err === "object" && "status" in err
@@ -49,7 +58,7 @@ export async function fetchPatientRecords(
       api.entities.Evaluation.filter({ patient_id: patientId }),
     ]);
 
-  return {
+  const records = {
     assessments: asArray(assessments).sort(
       byDate("assessment_date"),
     ) as PatientRecords["assessments"],
@@ -72,6 +81,21 @@ export async function fetchPatientRecords(
       byDate("evaluation_date"),
     ) as PatientRecords["evaluations"],
   };
+
+  try {
+    const { persistPatientBundle } = await import("@/lib/offline/sync");
+    const { getCachedPatient } = await import("@/lib/offline/cache");
+    const patient = await getCachedPatient(patientId);
+    await persistPatientBundle(
+      patientId,
+      patient,
+      records as unknown as Record<string, unknown>,
+    );
+  } catch {
+    // offline cache is best-effort
+  }
+
+  return records;
 }
 
 export function usePatientRecords(patientId?: string | null) {

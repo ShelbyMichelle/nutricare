@@ -200,6 +200,18 @@ export const auditLogs = pgTable("audit_logs", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/** Idempotent offline sync operations (client outbox dedupe). */
+export const syncOps = pgTable("sync_ops", {
+  id: text("id").primaryKey(),
+  clientOpId: text("client_op_id").notNull().unique(),
+  userEmail: text("user_email"),
+  method: text("method").notNull(),
+  path: text("path").notNull(),
+  responseStatus: integer("response_status").notNull(),
+  responseBody: jsonb("response_body").$type<Record<string, unknown> | null>(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const referenceStandards = pgTable("reference_standards", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),

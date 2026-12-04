@@ -90,7 +90,7 @@ Approximately **80+ API routes** support areas including:
 8. **MAFOODS dataset** — owner confirmed authorised digital use. Load via `tools/prepare_mafoods_db_payload.py` then `tools/import_mafoods_db.mjs` (316 foods). Records import as unverified for admin review.
 9. **WHO growth LMS** — 0–19y HFA/BMI, WFA to 10y, HCFA to 60 mo, plus WFL are bundled with live Z-scores and charts. Preterm: gestational age field + corrected-age WHO under 24 mo. Fenton 2013 LMS is licence-gated (drop-in via `tools/build-fenton-lms.mjs`). Some other formulas remain planned.
 10. **Seed/demo content** — limited or absent for foods and education cases.
-11. **Offline sync** — explicitly unimplemented.
+11. **Offline sync** — field-capture offline is implemented: IndexedDB cache of opened patients/ADIME, outbox for assessments/monitoring/diagnoses/interventions/evaluations, service worker shell, idempotent replay via `sync_ops`. Not full offline-first for all modules.
 12. **Account export** — partially stubbed for some data types.
 
 ### 4.4 Engineering quality

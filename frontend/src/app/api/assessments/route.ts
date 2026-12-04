@@ -10,8 +10,14 @@ import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { assessments, patients } from "@/lib/schema";
+import {
+  clientOpIdFromRequest,
+  replayOrRun,
+} from "@/lib/sync-idempotency.server";
 
 const CreateSchema = z.object({
+  id: z.string().uuid().optional(),
+  client_op_id: z.string().optional(),
   patient_id: z.string().min(1),
   assessment_date: z.string().min(1),
   weight_kg: z.number().optional(),
@@ -83,51 +89,60 @@ export async function POST(request: NextRequest) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    const clientOpId = clientOpIdFromRequest(request, payload);
     if (!await canAccessPatient(auth.userId, auth.email, payload.patient_id)) {
       return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
     }
-    const [row] = await db
-      .insert(assessments)
-      .values({
-        id: crypto.randomUUID(),
-        patientId: payload.patient_id,
-        assessmentDate: payload.assessment_date,
-        weightKg: payload.weight_kg,
-        heightCm: payload.height_cm,
-        lengthCm: payload.length_cm,
-        bmi: payload.bmi,
-        muacCm: payload.muac_cm,
-        headCircumferenceCm: payload.head_circumference_cm,
-        waistCm: payload.waist_cm,
-        hipCm: payload.hip_cm,
-        tricepsSkinfoldMm: payload.triceps_skinfold_mm,
-        subscapularSkinfoldMm: payload.subscapular_skinfold_mm,
-        usualWeightKg: payload.usual_weight_kg,
-        previousWeightKg: payload.previous_weight_kg,
-        percentWeightChange: payload.percent_weight_change,
-        weightHistory: payload.weight_history,
-        clinicalFindings: payload.clinical_findings,
-        medications: payload.medications,
-        labs: payload.labs ?? [],
-        appetite: payload.appetite,
-        allergies: payload.allergies,
-        preferences: payload.preferences,
-        foodAvailability: payload.food_availability,
-        dietaryRecall: payload.dietary_recall,
-        foodFrequency: payload.food_frequency,
-        supplements: payload.supplements,
-        athleteSession: payload.athlete_session ?? {},
-        notes: payload.notes,
-      })
-      .returning();
-    await writeAuditLog({
-      actorEmail: auth.email,
-      action: "assessment.create",
-      targetType: "Assessment",
-      targetLabel: row.id,
-      details: row.patientId,
+    return replayOrRun(request, {
+      userEmail: auth.email,
+      method: "POST",
+      path: "/api/assessments",
+      clientOpId,
+      run: async () => {
+        const [row] = await db
+          .insert(assessments)
+          .values({
+            id: payload.id ?? crypto.randomUUID(),
+            patientId: payload.patient_id,
+            assessmentDate: payload.assessment_date,
+            weightKg: payload.weight_kg,
+            heightCm: payload.height_cm,
+            lengthCm: payload.length_cm,
+            bmi: payload.bmi,
+            muacCm: payload.muac_cm,
+            headCircumferenceCm: payload.head_circumference_cm,
+            waistCm: payload.waist_cm,
+            hipCm: payload.hip_cm,
+            tricepsSkinfoldMm: payload.triceps_skinfold_mm,
+            subscapularSkinfoldMm: payload.subscapular_skinfold_mm,
+            usualWeightKg: payload.usual_weight_kg,
+            previousWeightKg: payload.previous_weight_kg,
+            percentWeightChange: payload.percent_weight_change,
+            weightHistory: payload.weight_history,
+            clinicalFindings: payload.clinical_findings,
+            medications: payload.medications,
+            labs: payload.labs ?? [],
+            appetite: payload.appetite,
+            allergies: payload.allergies,
+            preferences: payload.preferences,
+            foodAvailability: payload.food_availability,
+            dietaryRecall: payload.dietary_recall,
+            foodFrequency: payload.food_frequency,
+            supplements: payload.supplements,
+            athleteSession: payload.athlete_session ?? {},
+            notes: payload.notes,
+          })
+          .returning();
+        await writeAuditLog({
+          actorEmail: auth.email,
+          action: "assessment.create",
+          targetType: "Assessment",
+          targetLabel: row.id,
+          details: row.patientId,
+        });
+        return { status: 201, body: serializeAssessment(row) };
+      },
     });
-    return NextResponse.json(serializeAssessment(row), { status: 201 });
   } catch (error) {
     return jsonError(error);
   }

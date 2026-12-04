@@ -851,3 +851,14 @@ CREATE TABLE IF NOT EXISTS shopping_lists (
 );
 CREATE INDEX IF NOT EXISTS shopping_lists_meal_plan_id_idx ON shopping_lists (meal_plan_id);
 
+
+CREATE TABLE IF NOT EXISTS sync_ops (
+  id TEXT PRIMARY KEY,
+  client_op_id TEXT NOT NULL UNIQUE,
+  user_email TEXT,
+  method TEXT NOT NULL,
+  path TEXT NOT NULL,
+  response_status INTEGER NOT NULL,
+  response_body JSONB,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -42,7 +42,7 @@ const SECTIONS = [
   },
   {
     title: "Offline use",
-    body: "Offline capture and synchronisation are planned but not implemented. While offline the app shows previously saved data and new entries are not queued.",
+    body: "Recently opened patients and ADIME records are cached on this device. Offline, you can capture assessments, monitoring, diagnoses, interventions and evaluations; they sync with de-duplication when you reconnect. Auth, payments and admin actions still need a network connection.",
   },
 ];
 

@@ -9,8 +9,14 @@ import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { canAccessPatient, canViewPatient, isAdminUser } from "@/lib/patient-access";
 import { interventions, nutritionDiagnoses, patients } from "@/lib/schema";
+import {
+  clientOpIdFromRequest,
+  replayOrRun,
+} from "@/lib/sync-idempotency.server";
 
 const CreateSchema = z.object({
+  id: z.string().uuid().optional(),
+  client_op_id: z.string().optional(),
   patient_id: z.string().min(1),
   diagnosis_id: z.string().optional(),
   intervention_date: z.string().min(1),
@@ -81,6 +87,7 @@ export async function POST(request: NextRequest) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
+    const clientOpId = clientOpIdFromRequest(request, payload);
     if (!await canAccessPatient(auth.userId, auth.email, payload.patient_id)) {
       return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
     }
@@ -94,38 +101,46 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ detail: "Diagnosis not found" }, { status: 404 });
       }
     }
-    const [row] = await db
-      .insert(interventions)
-      .values({
-        id: crypto.randomUUID(),
-        patientId: payload.patient_id,
-        diagnosisId: payload.diagnosis_id,
-        interventionDate: payload.intervention_date,
-        goals: payload.goals,
-        goalsStructured: payload.goals_structured ?? [],
-        energyKcal: payload.energy_kcal,
-        proteinG: payload.protein_g,
-        carbG: payload.carb_g,
-        fatG: payload.fat_g,
-        fluidMl: payload.fluid_ml,
-        calculationNotes: payload.calculation_notes,
-        counsellingNotes: payload.counselling_notes,
-        mealPlan: payload.meal_plan,
-        exchanges: payload.exchanges,
-        educationTopics: payload.education_topics,
-        followUpPlan: payload.follow_up_plan,
-        reviewDate: payload.review_date,
-        status: payload.status ?? "active",
-      })
-      .returning();
-    await writeAuditLog({
-      actorEmail: auth.email,
-      action: "intervention.create",
-      targetType: "Intervention",
-      targetLabel: row.id,
-      details: row.patientId,
+    return replayOrRun(request, {
+      userEmail: auth.email,
+      method: "POST",
+      path: "/api/interventions",
+      clientOpId,
+      run: async () => {
+        const [row] = await db
+          .insert(interventions)
+          .values({
+            id: payload.id ?? crypto.randomUUID(),
+            patientId: payload.patient_id,
+            diagnosisId: payload.diagnosis_id,
+            interventionDate: payload.intervention_date,
+            goals: payload.goals,
+            goalsStructured: payload.goals_structured ?? [],
+            energyKcal: payload.energy_kcal,
+            proteinG: payload.protein_g,
+            carbG: payload.carb_g,
+            fatG: payload.fat_g,
+            fluidMl: payload.fluid_ml,
+            calculationNotes: payload.calculation_notes,
+            counsellingNotes: payload.counselling_notes,
+            mealPlan: payload.meal_plan,
+            exchanges: payload.exchanges,
+            educationTopics: payload.education_topics,
+            followUpPlan: payload.follow_up_plan,
+            reviewDate: payload.review_date,
+            status: payload.status ?? "active",
+          })
+          .returning();
+        await writeAuditLog({
+          actorEmail: auth.email,
+          action: "intervention.create",
+          targetType: "Intervention",
+          targetLabel: row.id,
+          details: row.patientId,
+        });
+        return { status: 201, body: serializeIntervention(row) };
+      },
     });
-    return NextResponse.json(serializeIntervention(row), { status: 201 });
   } catch (error) {
     return jsonError(error);
   }
