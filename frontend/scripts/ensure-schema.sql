@@ -264,6 +264,7 @@ CREATE TABLE IF NOT EXISTS patients (
 
 ALTER TABLE patients ADD COLUMN IF NOT EXISTS athlete_profile JSONB NOT NULL DEFAULT '{}'::jsonb;
 ALTER TABLE patients ADD COLUMN IF NOT EXISTS clinic_id TEXT;
+ALTER TABLE patients ADD COLUMN IF NOT EXISTS gestational_age_weeks DOUBLE PRECISION;
 
 CREATE INDEX IF NOT EXISTS patients_dietitian_email_idx ON patients (dietitian_email);
 CREATE INDEX IF NOT EXISTS patients_status_idx ON patients (status);

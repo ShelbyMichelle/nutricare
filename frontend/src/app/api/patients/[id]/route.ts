@@ -21,6 +21,7 @@ const UpdateSchema = z.object({
   sex: z.string().nullable().optional(),
   dob: z.string().nullable().optional(),
   age_years: z.number().nullable().optional(),
+  gestational_age_weeks: z.number().nullable().optional(),
   phone: z.string().nullable().optional(),
   guardian: z.string().nullable().optional(),
   district: z.string().nullable().optional(),
@@ -105,6 +106,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(payload.dob !== undefined ? { dob: payload.dob } : {}),
         ...(payload.age_years !== undefined
           ? { ageYears: payload.age_years }
+          : {}),
+        ...(payload.gestational_age_weeks !== undefined
+          ? { gestationalAgeWeeks: payload.gestational_age_weeks }
           : {}),
         ...(payload.phone !== undefined ? { phone: payload.phone } : {}),
         ...(payload.guardian !== undefined

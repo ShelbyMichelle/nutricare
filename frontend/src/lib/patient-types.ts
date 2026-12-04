@@ -9,6 +9,7 @@ export type Patient = {
   sex?: string | null;
   dob?: string | null;
   age_years?: number | null;
+  gestational_age_weeks?: number | null;
   phone?: string | null;
   guardian?: string | null;
   district?: string | null;

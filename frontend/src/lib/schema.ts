@@ -303,6 +303,8 @@ export const patients = pgTable("patients", {
   sex: text("sex").default("female"),
   dob: text("dob"),
   ageYears: integer("age_years"),
+  /** Completed weeks of gestation at birth (for preterm / Fenton / corrected age). */
+  gestationalAgeWeeks: doublePrecision("gestational_age_weeks"),
   phone: text("phone"),
   guardian: text("guardian"),
   district: text("district"),

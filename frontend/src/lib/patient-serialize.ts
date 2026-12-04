@@ -13,6 +13,7 @@ export function serializePatient(row: PatientRow) {
     sex: row.sex,
     dob: row.dob,
     age_years: row.ageYears,
+    gestational_age_weeks: row.gestationalAgeWeeks,
     phone: row.phone,
     guardian: row.guardian,
     district: row.district,

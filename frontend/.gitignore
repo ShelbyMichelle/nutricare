@@ -27,8 +27,10 @@
 # Generated MAFOODS import payload (built from mafoods_2019_import.csv)
 .mafoods_import_records.json
 
-# Raw CDC WHO LMS CSVs (rebuild with node tools/build-who-lms.mjs)
+# Raw WHO/CDC LMS CSVs (rebuild with node tools/build-who-lms.mjs)
 /tools/who-lms-raw/
+# Licensed Fenton LMS CSVs (never commit)
+/tools/fenton-lms-raw/
 
 # debug
 npm-debug.log*

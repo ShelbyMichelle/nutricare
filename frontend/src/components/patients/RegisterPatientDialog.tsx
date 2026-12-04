@@ -51,6 +51,7 @@ export default function RegisterPatientDialog({
     full_name: "",
     sex: "female",
     dob: "",
+    gestational_age_weeks: "",
     phone: "",
     guardian: "",
     district: profile?.district ?? "",
@@ -104,12 +105,20 @@ export default function RegisterPatientDialog({
       form.baseline_weight_kg === "" ? null : Number(form.baseline_weight_kg);
     const height =
       form.baseline_height_cm === "" ? null : Number(form.baseline_height_cm);
+    const ga =
+      form.gestational_age_weeks === ""
+        ? null
+        : Number(form.gestational_age_weeks);
     if (weight != null && (weight < 0.5 || weight > 400)) {
       setError("Baseline weight should be between 0.5 and 400 kg.");
       return;
     }
     if (height != null && (height < 20 || height > 250)) {
       setError("Baseline height should be between 20 and 250 cm.");
+      return;
+    }
+    if (ga != null && (!Number.isFinite(ga) || ga < 22 || ga > 45)) {
+      setError("Gestational age at birth should be between 22 and 45 weeks.");
       return;
     }
     setBusy(true);
@@ -121,6 +130,7 @@ export default function RegisterPatientDialog({
         clinic_id: form.clinic_id || profile?.clinic_id || null,
         mrn,
         age_years: ageFromDob(form.dob) ?? undefined,
+        gestational_age_weeks: ga,
         baseline_weight_kg: weight ?? undefined,
         baseline_height_cm: height ?? undefined,
         conditions,
@@ -137,6 +147,7 @@ export default function RegisterPatientDialog({
         ...form,
         full_name: "",
         dob: "",
+        gestational_age_weeks: "",
         phone: "",
         guardian: "",
         notes: "",
@@ -210,6 +221,20 @@ export default function RegisterPatientDialog({
                 className="soft-input"
                 value={form.dob}
                 onChange={set("dob")}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="p-ga">Gestational age at birth (weeks)</Label>
+              <Input
+                id="p-ga"
+                type="number"
+                min={22}
+                max={45}
+                step={0.1}
+                className="soft-input"
+                value={form.gestational_age_weeks}
+                onChange={set("gestational_age_weeks")}
+                placeholder="Optional — for preterm / corrected age"
               />
             </div>
             <div className="space-y-2">

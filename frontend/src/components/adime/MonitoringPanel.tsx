@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { PencilLine, Plus, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import ModuleGuidanceBanner from "@/components/adime/ModuleGuidanceBanner";
+import GrowthChart from "@/components/charts/GrowthChart";
 import TrendLines from "@/components/charts/TrendLines";
 import Field from "@/components/forms/Field";
 import { Button } from "@/components/ui/button";
@@ -30,6 +31,12 @@ import {
 import { api } from "@/lib/entities";
 import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
 import { calculate, getFormula } from "@/lib/formulas";
+import {
+  ageInCompletedMonths,
+  normalizeGrowthSex,
+  whoLookupAgeMonths,
+  WHO_AGE_MONTHS_MAX,
+} from "@/lib/who-growth";
 
 const RANGES = [
   { value: "3", label: "Last 3 months" },
@@ -139,6 +146,143 @@ export default function MonitoringPanel({
 
   const baseline = filtered[0];
   const latest = filtered[filtered.length - 1];
+
+  const growthSex = normalizeGrowthSex(patient?.sex);
+  const plotAgeMonths = (asOf: string | null | undefined) => {
+    const chrono = ageInCompletedMonths(patient?.dob, asOf);
+    return whoLookupAgeMonths({
+      chronologicalMonths: chrono,
+      gestationalAgeWeeks: patient?.gestational_age_weeks,
+    }).months;
+  };
+
+  const growthWeightPoints = useMemo(() => {
+    if (!patient?.dob) return [];
+    const fromAssessments = records.assessments.flatMap((a) => {
+      if (a.weight_kg == null) return [];
+      const ageMonths = plotAgeMonths(a.assessment_date);
+      if (ageMonths == null || ageMonths > WHO_AGE_MONTHS_MAX) return [];
+      return [
+        {
+          ageMonths,
+          value: a.weight_kg,
+          label: fmtDate(a.assessment_date),
+        },
+      ];
+    });
+    const fromMonitoring = records.monitoring.flatMap((m) => {
+      if (m.weight_kg == null) return [];
+      const ageMonths = plotAgeMonths(m.observation_date);
+      if (ageMonths == null || ageMonths > WHO_AGE_MONTHS_MAX) return [];
+      return [
+        {
+          ageMonths,
+          value: m.weight_kg,
+          label: fmtDate(m.observation_date),
+        },
+      ];
+    });
+    return [...fromAssessments, ...fromMonitoring].sort(
+      (a, b) => a.ageMonths - b.ageMonths,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- plotAgeMonths closes over patient
+  }, [patient?.dob, patient?.gestational_age_weeks, records.assessments, records.monitoring]);
+
+  const growthLengthPoints = useMemo(() => {
+    if (!patient?.dob) return [];
+    return records.assessments
+      .flatMap((a) => {
+        const length =
+          a.length_cm != null && a.length_cm > 0
+            ? a.length_cm
+            : a.height_cm != null && a.height_cm > 0
+              ? a.height_cm
+              : null;
+        if (length == null) return [];
+        const ageMonths = plotAgeMonths(a.assessment_date);
+        if (ageMonths == null || ageMonths > WHO_AGE_MONTHS_MAX) return [];
+        return [
+          {
+            ageMonths,
+            value: length,
+            label: fmtDate(a.assessment_date),
+          },
+        ];
+      })
+      .sort((a, b) => a.ageMonths - b.ageMonths);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patient?.dob, patient?.gestational_age_weeks, records.assessments]);
+
+  const growthBmiPoints = useMemo(() => {
+    if (!patient?.dob) return [];
+    const fromAssessments = records.assessments.flatMap((a) => {
+      const ageMonths = plotAgeMonths(a.assessment_date);
+      if (ageMonths == null || ageMonths > WHO_AGE_MONTHS_MAX) return [];
+      let bmi = a.bmi ?? null;
+      if (bmi == null && a.weight_kg != null) {
+        const length =
+          a.length_cm != null && a.length_cm > 0
+            ? a.length_cm
+            : a.height_cm != null && a.height_cm > 0
+              ? a.height_cm
+              : null;
+        if (length != null && length > 0) {
+          bmi = a.weight_kg / (length / 100) ** 2;
+        }
+      }
+      if (bmi == null || !(bmi > 0)) return [];
+      return [
+        {
+          ageMonths,
+          value: bmi,
+          label: fmtDate(a.assessment_date),
+        },
+      ];
+    });
+    const fromMonitoring = records.monitoring.flatMap((m) => {
+      if (m.bmi == null || !(m.bmi > 0)) return [];
+      const ageMonths = plotAgeMonths(m.observation_date);
+      if (ageMonths == null || ageMonths > WHO_AGE_MONTHS_MAX) return [];
+      return [
+        {
+          ageMonths,
+          value: m.bmi,
+          label: fmtDate(m.observation_date),
+        },
+      ];
+    });
+    return [...fromAssessments, ...fromMonitoring].sort(
+      (a, b) => a.ageMonths - b.ageMonths,
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patient?.dob, patient?.gestational_age_weeks, records.assessments, records.monitoring]);
+
+  const growthHeadPoints = useMemo(() => {
+    if (!patient?.dob) return [];
+    return records.assessments
+      .flatMap((a) => {
+        if (a.head_circumference_cm == null || !(a.head_circumference_cm > 0)) {
+          return [];
+        }
+        const ageMonths = plotAgeMonths(a.assessment_date);
+        if (ageMonths == null || ageMonths > WHO_AGE_MONTHS_MAX) return [];
+        return [
+          {
+            ageMonths,
+            value: a.head_circumference_cm,
+            label: fmtDate(a.assessment_date),
+          },
+        ];
+      })
+      .sort((a, b) => a.ageMonths - b.ageMonths);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [patient?.dob, patient?.gestational_age_weeks, records.assessments]);
+
+  const growthEligible = useMemo(() => {
+    if (!growthSex || !patient?.dob) return false;
+    const months = ageInCompletedMonths(patient.dob, todayISO());
+    return months != null && months <= WHO_AGE_MONTHS_MAX + 12;
+  }, [growthSex, patient?.dob]);
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
@@ -554,31 +698,47 @@ export default function MonitoringPanel({
             ]}
           />
         </ChartCard>
-        <div className="surface p-4">
-          <div className="mb-1 flex items-baseline justify-between">
-            <h3 className="text-[14px] font-semibold">Growth indicators</h3>
-            <span className="text-[10.5px] text-muted-foreground">
-              use Formula library
-            </span>
-          </div>
-          <div className="space-y-2 text-[12px] leading-relaxed text-muted-foreground">
-            <p>
-              Height and weight trends are plotted above. WHO weight-for-age,
-              length-for-age and weight-for-length Z-scores (birth–24 months)
-              and MUAC classification are available in the{" "}
-              <span className="font-semibold text-foreground">
-                Formula library
+        {growthEligible && growthSex ? (
+          <div className="surface p-4 lg:col-span-2">
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <h3 className="text-[14px] font-semibold">
+                WHO growth chart (0–19 years)
+              </h3>
+              <span className="text-[10.5px] text-muted-foreground">
+                Assessments + observations vs LMS curves
               </span>
-              . Record the indicator and table version with any Z-score you use
-              in the care record.
-            </p>
-            <p>
-              MUAC trends are charted above; classify against WHO/UNICEF (or
-              national) cut-offs via the MUAC calculator rather than from
-              memory.
-            </p>
+            </div>
+            <GrowthChart
+              sex={growthSex}
+              weightPoints={growthWeightPoints}
+              lengthPoints={growthLengthPoints}
+              bmiPoints={growthBmiPoints}
+              headPoints={growthHeadPoints}
+            />
           </div>
-        </div>
+        ) : (
+          <div className="surface p-4">
+            <div className="mb-1 flex items-baseline justify-between">
+              <h3 className="text-[14px] font-semibold">Growth indicators</h3>
+              <span className="text-[10.5px] text-muted-foreground">
+                WHO 0–19 years
+              </span>
+            </div>
+            <div className="space-y-2 text-[12px] leading-relaxed text-muted-foreground">
+              <p>
+                WHO weight- (to 10y), length/height- and BMI-for-age (to 19y),
+                and head circumference (to 60 mo) charts plot here when the
+                patient has a date of birth and sex. Live Z-scores also appear
+                on Assessment. Set gestational age at registration for preterm
+                corrected-age WHO scoring.
+              </p>
+              <p>
+                Fenton 2013 LMS tables are licence-gated and enable when you
+                run the Fenton build after obtaining a licence.
+              </p>
+            </div>
+          </div>
+        )}
         <ChartCard
           title="Nutrient adequacy"
           subtitle="% of intervention target"

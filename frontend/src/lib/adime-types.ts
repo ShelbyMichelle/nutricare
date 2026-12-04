@@ -135,6 +135,8 @@ export type AdimePatient = {
   baseline_weight_kg?: number | null;
   baseline_height_cm?: number | null;
   age_years?: number | null;
+  dob?: string | null;
+  gestational_age_weeks?: number | null;
   sex?: string | null;
   conditions?: string[] | null;
   athlete_profile?: AthleteProfile | null;

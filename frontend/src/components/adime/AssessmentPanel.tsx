@@ -33,8 +33,18 @@ import {
 } from "@/lib/athlete-profile";
 import { getSuggestedLabsForConditions } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
-import { fmtDate, fmtNumber, todayISO } from "@/lib/format";
+import { fmtDate, fmtNumber, todayISO, TONE_CLASSES } from "@/lib/format";
 import { calculate, getFormula } from "@/lib/formulas";
+import {
+  FENTON_LMS_AVAILABLE,
+  computeVisitFentonZScores,
+} from "@/lib/fenton-growth";
+import {
+  ageInCompletedMonths,
+  computeVisitWhoZScores,
+  isPretermGestation,
+  WHO_AGE_MONTHS_MAX,
+} from "@/lib/who-growth";
 
 const emptyLab = (): LabValue => ({
   name: "",
@@ -202,6 +212,74 @@ export default function AssessmentPanel({
     });
     return res.error ? null : res;
   }, [form.muac_cm, muacGroup]);
+
+  const ageMonths = useMemo(() => {
+    if (patient?.dob) {
+      return ageInCompletedMonths(
+        patient.dob,
+        form.assessment_date || todayISO(),
+      );
+    }
+    if (patient?.age_years != null && Number.isFinite(patient.age_years)) {
+      return Math.round(patient.age_years * 12);
+    }
+    return null;
+  }, [patient?.dob, patient?.age_years, form.assessment_date]);
+
+  const whoZResult = useMemo(() => {
+    const toNum = (v: string) =>
+      v === "" || v == null ? undefined : Number(v);
+    return computeVisitWhoZScores({
+      sex: patient?.sex,
+      ageMonths,
+      gestationalAgeWeeks: patient?.gestational_age_weeks,
+      weightKg: toNum(form.weight_kg),
+      lengthCm: toNum(form.length_cm),
+      heightCm: toNum(form.height_cm),
+      headCircumferenceCm: toNum(form.head_circumference_cm),
+    });
+  }, [
+    patient?.sex,
+    patient?.gestational_age_weeks,
+    ageMonths,
+    form.weight_kg,
+    form.length_cm,
+    form.height_cm,
+    form.head_circumference_cm,
+  ]);
+
+  const fentonZResult = useMemo(() => {
+    const toNum = (v: string) =>
+      v === "" || v == null ? undefined : Number(v);
+    return computeVisitFentonZScores({
+      sex: patient?.sex,
+      chronologicalMonths: ageMonths,
+      gestationalAgeWeeks: patient?.gestational_age_weeks,
+      weightKg: toNum(form.weight_kg),
+      lengthCm: toNum(form.length_cm),
+      heightCm: toNum(form.height_cm),
+      headCircumferenceCm: toNum(form.head_circumference_cm),
+    });
+  }, [
+    patient?.sex,
+    patient?.gestational_age_weeks,
+    ageMonths,
+    form.weight_kg,
+    form.length_cm,
+    form.height_cm,
+    form.head_circumference_cm,
+  ]);
+
+  const whoZScores = whoZResult.chips;
+  const showWhoBlock =
+    ageMonths != null &&
+    ageMonths >= 0 &&
+    ageMonths <= WHO_AGE_MONTHS_MAX &&
+    !!patient?.sex;
+  const showFentonNote =
+    isPretermGestation(patient?.gestational_age_weeks) &&
+    ageMonths != null &&
+    ageMonths < 24;
 
   function syncFindingsText(nextChecks: Record<string, boolean>) {
     const phrases = CLINICAL_FINDINGS.filter((f) => nextChecks[f.id]).map(
@@ -724,6 +802,97 @@ export default function AssessmentPanel({
               </p>
             </div>
           </div>
+          {showWhoBlock ? (
+            <div className="mt-3 rounded-xl border border-border/70 bg-accent/30 px-3.5 py-3">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="text-[10.5px] font-semibold uppercase tracking-wide text-primary/70">
+                  WHO growth Z-scores (0–19 years)
+                </p>
+                <span className="text-[11px] text-muted-foreground">
+                  {whoZResult.usedCorrected
+                    ? `${fmtNumber(whoZResult.lookupMonths, 1)} mo corrected`
+                    : `${ageMonths ?? "—"} completed month${ageMonths === 1 ? "" : "s"}`}
+                  {patient?.dob ? " from DOB" : " from age"}
+                </span>
+              </div>
+              {whoZScores.length ? (
+                <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {whoZScores.map((chip) => (
+                    <div
+                      key={chip.indicator}
+                      className="rounded-lg bg-white/80 px-3 py-2 ring-1 ring-border/60"
+                    >
+                      <p className="text-[11px] font-medium text-muted-foreground">
+                        {chip.label}
+                      </p>
+                      <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
+                        {fmtNumber(chip.z, 2)} Z
+                      </p>
+                      <span
+                        className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[10.5px] font-medium ring-1 ${
+                          TONE_CLASSES[chip.interpretation.tone]
+                        }`}
+                      >
+                        {chip.interpretation.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-1.5 text-[12px] text-muted-foreground">
+                  Enter weight, length/height and/or head circumference to
+                  calculate WHO Z-scores from the bundled LMS tables.
+                </p>
+              )}
+              {fentonZResult.chips.length ? (
+                <div className="mt-3 border-t border-border/60 pt-3">
+                  <p className="text-[10.5px] font-semibold uppercase tracking-wide text-primary/70">
+                    Fenton 2013 (PMA {fmtNumber(fentonZResult.pmaWeeks, 1)} wk)
+                  </p>
+                  <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {fentonZResult.chips.map((chip) => (
+                      <div
+                        key={chip.indicator}
+                        className="rounded-lg bg-white/80 px-3 py-2 ring-1 ring-border/60"
+                      >
+                        <p className="text-[11px] font-medium text-muted-foreground">
+                          {chip.label}
+                        </p>
+                        <p className="mt-0.5 text-[15px] font-semibold tabular-nums">
+                          {fmtNumber(chip.z, 2)} Z
+                        </p>
+                        <span
+                          className={`mt-1 inline-flex rounded-md px-1.5 py-0.5 text-[10.5px] font-medium ring-1 ${
+                            TONE_CLASSES[chip.interpretation.tone]
+                          }`}
+                        >
+                          {chip.interpretation.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              {showFentonNote && !FENTON_LMS_AVAILABLE ? (
+                <p className="mt-2 text-[10.5px] leading-relaxed text-amber-800">
+                  Preterm infant (GA {patient?.gestational_age_weeks} wk): WHO
+                  uses corrected age under 24 months chronological. Fenton 2013
+                  LMS tables are licence-gated — obtain a licence, place CSVs in{" "}
+                  <code className="rounded bg-amber-100 px-1">tools/fenton-lms-raw</code>
+                  , then run{" "}
+                  <code className="rounded bg-amber-100 px-1">
+                    node tools/build-fenton-lms.mjs
+                  </code>
+                  .
+                </p>
+              ) : null}
+              <p className="mt-2 text-[10.5px] leading-relaxed text-muted-foreground">
+                Display only — not a diagnosis. Prefer recumbent length under 2
+                years and standing height thereafter. WFA to 10y; HFA/BMI to
+                19y; HCFA to 60 mo; WFL 45–110 cm.
+              </p>
+            </div>
+          ) : null}
           <Field
             className="mt-3.5"
             label="Weight history"

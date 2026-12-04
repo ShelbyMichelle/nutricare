@@ -848,8 +848,10 @@ export const FORMULAS: FormulaDefinition[] = [
         type: "select",
         options: [
           { value: "wfa", label: "Weight-for-age" },
-          { value: "lfa", label: "Length-for-age" },
+          { value: "lfa", label: "Length/height-for-age" },
           { value: "wfl", label: "Weight-for-length" },
+          { value: "bfa", label: "BMI-for-age" },
+          { value: "hcfa", label: "Head circumference-for-age" },
         ],
       },
       {
@@ -860,15 +862,15 @@ export const FORMULAS: FormulaDefinition[] = [
       },
       {
         key: "age_months",
-        label: "Age (completed months) — for WFA / LFA",
+        label: "Age (completed months) — for WFA / LFA / BMI / HCFA",
         unit: "months",
         min: 0,
-        max: 24,
+        max: 228,
         step: 0.1,
       },
       {
         key: "length_cm",
-        label: "Recumbent length — for WFL (and optional check)",
+        label: "Recumbent length — for WFL only",
         unit: "cm",
         min: 45,
         max: 110,
@@ -876,10 +878,11 @@ export const FORMULAS: FormulaDefinition[] = [
       },
       {
         key: "measurement",
-        label: "Measurement (kg for weight indicators, cm for length-for-age)",
-        unit: "kg or cm",
+        label:
+          "Measurement (kg, cm, or kg/m² for BMI-for-age)",
+        unit: "kg / cm / kg/m²",
         min: 1,
-        max: 30,
+        max: 120,
         step: 0.01,
       },
     ],
@@ -890,7 +893,7 @@ export const FORMULAS: FormulaDefinition[] = [
       const index =
         indicator === "wfl" ? num(inputs.length_cm) : num(inputs.age_months);
       if (indicator !== "wfl" && !Number.isFinite(num(inputs.age_months))) {
-        throw new Error("Enter age in completed months (0–24).");
+        throw new Error("Enter age in completed months (0–228).");
       }
       if (indicator === "wfl" && !Number.isFinite(num(inputs.length_cm))) {
         throw new Error("Enter recumbent length (45–110 cm) for weight-for-length.");
@@ -905,7 +908,7 @@ export const FORMULAS: FormulaDefinition[] = [
         throw new Error(
           indicator === "wfl"
             ? "Length is outside the bundled WHO weight-for-length table (45–110 cm)."
-            : "Age is outside the bundled WHO tables (birth to 24 completed months).",
+            : "Age is outside the bundled WHO table for this indicator (WFA to 10y, HFA/BMI to 19y, HCFA to 60 mo).",
         );
       }
       if (result.error || result.z == null) {
@@ -918,8 +921,10 @@ export const FORMULAS: FormulaDefinition[] = [
       const indicator = String(inputs.indicator);
       const labels: Record<string, string> = {
         wfa: "Weight-for-age",
-        lfa: "Length-for-age",
+        lfa: "Length/height-for-age",
         wfl: "Weight-for-length",
+        bfa: "BMI-for-age",
+        hcfa: "Head circumference-for-age",
       };
       return [
         {
@@ -932,7 +937,8 @@ export const FORMULAS: FormulaDefinition[] = [
         },
         {
           label: "Table coverage",
-          value: "WHO Child Growth Standards, birth–24 months (CDC LMS tables)",
+          value:
+            "WHO Child Growth Standards + Reference 2007 (WFA to 10y; HFA/BMI to 19y; HCFA to 60 mo; WFL 45–110 cm)",
         },
       ];
     },
@@ -947,17 +953,16 @@ export const FORMULAS: FormulaDefinition[] = [
       working: "LMS Z from WHO WFA boy tables at 9 months for 8.9 kg (near median)",
       result: "≈ 0 Z",
     },
-    reference: `WHO Child Growth Standards. Geneva: WHO; 2006. LMS tables: ${WHO_LMS_SOURCE}`,
+    reference: `WHO Child Growth Standards (2006) and Growth Reference 2007. LMS tables: ${WHO_LMS_SOURCE}`,
     applicability:
-      "Infants and children from birth to 24 completed months for weight-for-age, length-for-age and weight-for-length. For 24–60 months or BMI-for-age, use WHO Anthro / official expansion tables.",
+      "Birth to 19 years depending on indicator: WFA to 10y, length/height-for-age and BMI-for-age to 19y, HCFA to 60 months, WFL 45–110 cm.",
     limitations:
-      "Bundled tables cover birth–24 months only (CDC redistribution of WHO LMS). Standing height-for-age 24–60 months and BMI-for-age are not included yet.",
+      "Fenton 2013 preterm LMS is licence-gated and not bundled by default. Prefer recumbent length under 24 months and standing height thereafter.",
     warnings: [
       "Record which indicator and table were used.",
       "Z-scores support assessment; they are not a diagnosis on their own.",
     ],
     tests: [
-      // Median weight at 9 months for boys ≈ 8.9014 kg → Z ≈ 0
       {
         inputs: {
           indicator: "wfa",
@@ -968,7 +973,6 @@ export const FORMULAS: FormulaDefinition[] = [
         },
         expected: 0,
       },
-      // Length-for-age median for girls at 12 months = 74.015 cm → Z ≈ 0
       {
         inputs: {
           indicator: "lfa",
@@ -979,6 +983,90 @@ export const FORMULAS: FormulaDefinition[] = [
         },
         expected: 0,
       },
+      {
+        inputs: {
+          indicator: "bfa",
+          sex: "male",
+          age_months: 24,
+          length_cm: 70,
+          measurement: 16.0189,
+        },
+        expected: 0,
+      },
+      {
+        inputs: {
+          indicator: "hcfa",
+          sex: "male",
+          age_months: 0,
+          length_cm: 50,
+          measurement: 34.4618,
+        },
+        expected: 0,
+      },
+      // Height-for-age median boys at 61 months (WHO 2007) ≈ 110.2647 → Z ≈ 0
+      {
+        inputs: {
+          indicator: "lfa",
+          sex: "male",
+          age_months: 61,
+          length_cm: 70,
+          measurement: 110.2647,
+        },
+        expected: 0,
+      },
+    ],
+  },
+  {
+    id: "fenton_zscore",
+    name: "Fenton 2013 preterm Z-scores",
+    category: "Growth & paediatrics",
+    status: "planned",
+    equation: "Z = ((measurement ÷ M)^L − 1) ÷ (L × S) — LMS at postmenstrual age",
+    units: "Z-score",
+    inputs: [
+      {
+        key: "indicator",
+        label: "Indicator",
+        type: "select",
+        options: [
+          { value: "weight", label: "Weight-for-PMA" },
+          { value: "length", label: "Length-for-PMA" },
+          { value: "hc", label: "Head circumference-for-PMA" },
+        ],
+      },
+      {
+        key: "sex",
+        label: "Sex",
+        type: "select",
+        options: SEX,
+      },
+      {
+        key: "pma_weeks",
+        label: "Postmenstrual age",
+        unit: "weeks",
+        min: 22,
+        max: 50,
+        step: 0.1,
+      },
+      {
+        key: "measurement",
+        label: "Measurement",
+        unit: "kg or cm",
+        min: 0.2,
+        max: 80,
+        step: 0.01,
+      },
+    ],
+    plannedNote:
+      "Fenton 2013 LMS parameters are available from the author by licence only and are not redistributed with NutriCare. After you obtain a licence, place CSVs in tools/fenton-lms-raw/ and run node tools/build-fenton-lms.mjs to enable scoring in Assessment and this formula.",
+    reference:
+      "Fenton TR, Kim JH. A systematic review and meta-analysis to revise the Fenton growth chart for preterm infants. BMC Pediatrics. 2013;13:59.",
+    applicability:
+      "Preterm infants at postmenstrual age 22–50 weeks once licensed LMS tables are installed.",
+    limitations:
+      "Not calculated until licensed LMS data is built locally. Do not invent Fenton values from memory.",
+    warnings: [
+      "Commercial redistribution of Fenton LMS requires a licence (Innovate Calgary / Dr Tanis Fenton).",
     ],
   },
   {
