@@ -96,9 +96,9 @@ npm run db:migrate
 | `JWT_SECRET` | Yes | Long random secret (do not use the dev default) |
 | `NEXT_PUBLIC_API_URL` | Usually `/api` | Browser API base path |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_ID` | Optional | Google sign-in |
-| `APP_ORIGIN` / `NEXT_PUBLIC_APP_ORIGIN` | Recommended in prod | Used for password-reset links |
-| `RESEND_API_KEY` | Yes for production signup | Resend API key used to deliver email verification codes |
-| `EMAIL_FROM` | Yes for production signup | Sender address verified in Resend, e.g. `NutriCare <accounts@example.com>` |
+| `APP_ORIGIN` / `NEXT_PUBLIC_APP_ORIGIN` | Yes in production | Absolute app URL for password-reset links (e.g. `https://nutricare-lilac.vercel.app`) |
+| `RESEND_API_KEY` | Yes for production email | Resend API key for verification codes and password-reset emails |
+| `EMAIL_FROM` | Yes for production email | Verified Resend sender, e.g. `NutriCare <no-reply@nutricare.mw>` |
 
 ## Auth endpoints
 
@@ -111,7 +111,7 @@ npm run db:migrate
 | POST | `/api/auth/google` | Google access-token sign-in |
 | GET | `/api/auth/me` | Current session |
 | POST | `/api/auth/logout` | Clear session cookie |
-| POST | `/api/auth/forgot-password` | Issue reset token |
-| POST | `/api/auth/reset-password` | Consume reset token |
+| POST | `/api/auth/forgot-password` | Email a one-hour password-reset link (generic response either way) |
+| POST | `/api/auth/reset-password` | Consume reset token and set a new password |
 
 Sessions use an HttpOnly `auth_token` cookie.

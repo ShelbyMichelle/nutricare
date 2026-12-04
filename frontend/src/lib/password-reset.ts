@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
 import { hashPassword } from "@/lib/password";
 import { passwordResetTokens, users } from "@/lib/schema";
 
@@ -26,7 +27,7 @@ export function getAppOrigin() {
   );
 }
 
-export async function issuePasswordResetToken(userId: number) {
+export async function issuePasswordResetToken(userId: number, email: string) {
   const rawToken = createRawResetToken();
   const tokenHash = hashResetToken(rawToken);
   const expiresAt = getResetTokenExpiry();
@@ -50,13 +51,32 @@ export async function issuePasswordResetToken(userId: number) {
 
   const resetUrl = `${getAppOrigin()}/reset-password?token=${rawToken}`;
 
-  if (process.env.NODE_ENV !== "production") {
-    console.info(`[password-reset] Reset link for user ${userId}: ${resetUrl}`);
+  const emailResult = await sendEmail({
+    to: email,
+    subject: "Reset your NutriCare password",
+    text: [
+      "We received a request to reset your NutriCare password.",
+      "",
+      `Open this link to choose a new password (expires in 1 hour):`,
+      resetUrl,
+      "",
+      "If you did not request this, you can ignore this email.",
+    ].join("\n"),
+    html: `
+      <p>We received a request to reset your NutriCare password.</p>
+      <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Reset password</a></p>
+      <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
+      <p style="color:#666;font-size:14px">This link expires in 1 hour. If you did not request a reset, you can ignore this email.</p>
+    `.trim(),
+  });
+
+  if (!emailResult.sent) {
+    console.error(`[password-reset] Failed to email reset link for user ${userId}`);
+  } else if (emailResult.development) {
+    console.info(`[password-reset] Dev reset link for user ${userId}: ${resetUrl}`);
   }
 
-  // Email delivery can be wired later. For now the token is stored securely
-  // and the link is logged in development.
-  return { rawToken, resetUrl, expiresAt };
+  return { rawToken, resetUrl, expiresAt, emailed: emailResult.sent };
 }
 
 export async function resetPasswordWithToken(rawToken: string, newPassword: string) {

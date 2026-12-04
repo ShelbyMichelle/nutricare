@@ -1,6 +1,7 @@
 import { createHmac, randomInt } from "node:crypto";
 import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { sendEmail } from "@/lib/email";
 import { emailVerificationCodes, users } from "@/lib/schema";
 
 const CODE_TTL_MS = 10 * 60 * 1000;
@@ -30,38 +31,17 @@ export async function sendVerificationCode(userId: number, email: string) {
     expiresAt: new Date(now.getTime() + CODE_TTL_MS),
   });
 
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.EMAIL_FROM;
-  if (!apiKey || !from) {
-    if (process.env.NODE_ENV !== "production") {
-      console.info(`[email-verification] Code for ${email}: ${code}`);
-      return { sent: true, development: true };
-    }
-    console.error("[email-verification] RESEND_API_KEY and EMAIL_FROM must be configured");
-    return { sent: false, throttled: false };
-  }
+  const result = await sendEmail({
+    to: email,
+    subject: "Verify your NutriCare email",
+    text: `Your NutriCare verification code is ${code}. It expires in 10 minutes.`,
+    html: `<p>Your NutriCare verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>It expires in 10 minutes.</p>`,
+  });
 
-  try {
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [email],
-        subject: "Verify your NutriCare email",
-        text: `Your NutriCare verification code is ${code}. It expires in 10 minutes.`,
-        html: `<p>Your NutriCare verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>It expires in 10 minutes.</p>`,
-      }),
-    });
-    if (!response.ok) {
-      console.error("[email-verification] Email provider rejected the message:", response.status);
-      return { sent: false, throttled: false };
-    }
-    return { sent: true, development: false };
-  } catch (error) {
-    console.error("[email-verification] Email provider request failed:", error);
+  if (!result.sent) {
     return { sent: false, throttled: false };
   }
+  return { sent: true, development: result.development };
 }
 
 export async function verifyEmailCode(userId: number, code: string) {

@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
     // Only issue a reset token for accounts that can use email/password login.
     // Always return the same generic response either way.
     if (user?.hashedPassword) {
-      await issuePasswordResetToken(user.id);
+      await issuePasswordResetToken(user.id, email);
     }
 
     return NextResponse.json(GENERIC_RESPONSE);
