@@ -35,12 +35,16 @@ export async function POST(request: NextRequest) {
       })
       .returning();
     const delivery = await sendVerificationCode(user.id, user.email);
+    const sendFailureDetail =
+      "reason" in delivery && delivery.reason === "missing_config"
+        ? "Your account was created, but email is not configured on the server (RESEND_API_KEY / EMAIL_FROM). Ask the administrator to set these in Vercel, then resend the code."
+        : "Your account was created, but the email could not be sent. Check Resend (API key, verified from-address/domain), then try resending the code.";
     return NextResponse.json({
       verification_required: true,
       email_sent: delivery.sent,
       detail: delivery.sent
         ? "Enter the verification code sent to your email."
-        : "Your account was created, but the email could not be sent. Try resending the code.",
+        : sendFailureDetail,
     }, { status: 201 });
   } catch (error) {
     return jsonError(error);

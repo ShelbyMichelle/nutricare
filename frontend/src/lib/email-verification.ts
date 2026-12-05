@@ -39,7 +39,11 @@ export async function sendVerificationCode(userId: number, email: string) {
   });
 
   if (!result.sent) {
-    return { sent: false, throttled: false };
+    return {
+      sent: false,
+      throttled: false,
+      reason: result.reason,
+    };
   }
   return { sent: true, development: result.development };
 }
