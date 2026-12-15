@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import FoodPracticePage from "./FoodPracticePage";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Food composition practice · NutriCare",
-};
-
+/** Food composition practice was removed; keep the route for old bookmarks. */
 export default function Page() {
-  return <FoodPracticePage />;
+  redirect("/learning");
 }

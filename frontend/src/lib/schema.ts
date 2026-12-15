@@ -200,6 +200,91 @@ export const auditLogs = pgTable("audit_logs", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+/** NGO / donor nutrition programmes (NutriDash-style reporting). */
+export const programmes = pgTable("programmes", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  organizationName: text("organization_name"),
+  clinicId: text("clinic_id"),
+  district: text("district"),
+  startDate: text("start_date"),
+  endDate: text("end_date"),
+  status: text("status").notNull().default("active"),
+  challenges: text("challenges"),
+  recommendations: text("recommendations"),
+  createdByEmail: text("created_by_email"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const programmeTargets = pgTable("programme_targets", {
+  id: text("id").primaryKey(),
+  programmeId: text("programme_id").notNull(),
+  metricKey: text("metric_key").notNull(),
+  label: text("label").notNull(),
+  targetValue: doublePrecision("target_value").notNull(),
+  unit: text("unit").default("count"),
+  periodStart: text("period_start"),
+  periodEnd: text("period_end"),
+  notes: text("notes"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** CommCare-style scheduled NGO programme reports. */
+export const scheduledProgrammeReports = pgTable("scheduled_programme_reports", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  programmeId: text("programme_id"),
+  clinicId: text("clinic_id"),
+  district: text("district"),
+  reportType: text("report_type").notNull().default("donor_pack"),
+  frequency: text("frequency").notNull().default("monthly"),
+  periodMode: text("period_mode").notNull().default("previous_month"),
+  format: text("format").notNull().default("excel"),
+  recipients: jsonb("recipients").$type<string[]>().notNull().default([]),
+  active: boolean("active").notNull().default(true),
+  nextRunAt: timestamp("next_run_at", { withTimezone: true }),
+  lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+  lastStatus: text("last_status"),
+  lastError: text("last_error"),
+  lastSnapshot: jsonb("last_snapshot").$type<Record<string, unknown> | null>(),
+  createdByEmail: text("created_by_email"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** Saved formula calculator runs for clinical auditability. */
+export const formulaCalculations = pgTable("formula_calculations", {
+  id: text("id").primaryKey(),
+  userEmail: text("user_email").notNull(),
+  patientId: text("patient_id"),
+  formulaId: text("formula_id").notNull(),
+  equationName: text("equation_name").notNull(),
+  referenceText: text("reference_text"),
+  referenceYear: text("reference_year"),
+  sourceLabel: text("source_label"),
+  ageBand: text("age_band"),
+  sex: text("sex"),
+  weightKg: doublePrecision("weight_kg"),
+  heightCm: doublePrecision("height_cm"),
+  factor: text("factor"),
+  units: text("units"),
+  calculatedValue: doublePrecision("calculated_value").notNull(),
+  finalValue: doublePrecision("final_value").notNull(),
+  overridden: boolean("overridden").notNull().default(false),
+  overrideReason: text("override_reason"),
+  inputs: jsonb("inputs").$type<Record<string, unknown>>().notNull().default({}),
+  detail: jsonb("detail")
+    .$type<Array<{ label: string; value: string }> | null>()
+    .default(null),
+  calculatedAt: timestamp("calculated_at", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 /** Idempotent offline sync operations (client outbox dedupe). */
 export const syncOps = pgTable("sync_ops", {
   id: text("id").primaryKey(),
@@ -233,6 +318,17 @@ export const dietaryAssessments = pgTable("dietary_assessments", {
   method: text("method").notNull().default("recall_24h"),
   recallDate: text("recall_date").notNull(),
   entries: jsonb("entries").$type<Array<Record<string, unknown>>>().notNull().default([]),
+  /** Snapshot of the first saved recall before corrections. */
+  originalEntries: jsonb("original_entries")
+    .$type<Array<Record<string, unknown>>>()
+    .notNull()
+    .default([]),
+  corrected: boolean("corrected").notNull().default(false),
+  energyTargetKcal: doublePrecision("energy_target_kcal"),
+  proteinTargetG: doublePrecision("protein_target_g"),
+  fluidTargetMl: doublePrecision("fluid_target_ml"),
+  /** manual | intervention | adult_fluid | holliday_segar | none */
+  fluidTargetMethod: text("fluid_target_method").default("none"),
   frequencyNotes: text("frequency_notes"),
   referenceStandardId: text("reference_standard_id"),
   referenceName: text("reference_name"),
@@ -502,6 +598,10 @@ export const assessments = pgTable("assessments", {
   previousWeightKg: doublePrecision("previous_weight_kg"),
   percentWeightChange: doublePrecision("percent_weight_change"),
   weightHistory: text("weight_history"),
+  reasonForVisit: text("reason_for_visit"),
+  medicalHistory: text("medical_history"),
+  medicalDiagnosis: text("medical_diagnosis"),
+  symptoms: text("symptoms"),
   clinicalFindings: text("clinical_findings"),
   medications: text("medications"),
   labs: jsonb("labs")
@@ -513,13 +613,20 @@ export const assessments = pgTable("assessments", {
   preferences: text("preferences"),
   foodAvailability: text("food_availability"),
   dietaryRecall: text("dietary_recall"),
+  usualIntake: text("usual_intake"),
   foodFrequency: text("food_frequency"),
+  dietaryRestrictions: text("dietary_restrictions"),
+  feedingDifficulties: text("feeding_difficulties"),
+  nfpeFindings: text("nfpe_findings"),
+  socialContext: text("social_context"),
   supplements: text("supplements"),
   athleteSession: jsonb("athlete_session")
     .$type<Record<string, unknown>>()
     .notNull()
     .default({}),
   notes: text("notes"),
+  /** draft | completed */
+  status: text("status").notNull().default("completed"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
@@ -568,6 +675,9 @@ export const interventions = pgTable("interventions", {
   mealPlan: text("meal_plan"),
   exchanges: text("exchanges"),
   educationTopics: text("education_topics"),
+  feedingPlan: text("feeding_plan"),
+  referral: text("referral"),
+  responsible: text("responsible"),
   followUpPlan: text("follow_up_plan"),
   reviewDate: text("review_date"),
   status: text("status").notNull().default("active"),
@@ -578,6 +688,7 @@ export const interventions = pgTable("interventions", {
 export const monitoringRecords = pgTable("monitoring_records", {
   id: text("id").primaryKey(),
   patientId: text("patient_id").notNull(),
+  interventionId: text("intervention_id"),
   observationDate: text("observation_date").notNull(),
   weightKg: doublePrecision("weight_kg"),
   heightCm: doublePrecision("height_cm"),
@@ -611,6 +722,7 @@ export const evaluations = pgTable("evaluations", {
     .default([]),
   summary: text("summary"),
   barriers: text("barriers"),
+  interventionChanges: text("intervention_changes"),
   nextSteps: text("next_steps"),
   nextReviewDate: text("next_review_date"),
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -853,6 +965,11 @@ export type Food = typeof foods.$inferSelect;
 export type FoodPortion = typeof foodPortions.$inferSelect;
 export type FoodRevision = typeof foodRevisions.$inferSelect;
 export type AuditLog = typeof auditLogs.$inferSelect;
+export type ProgrammeRow = typeof programmes.$inferSelect;
+export type ProgrammeTargetRow = typeof programmeTargets.$inferSelect;
+export type ScheduledProgrammeReportRow =
+  typeof scheduledProgrammeReports.$inferSelect;
+export type FormulaCalculationRow = typeof formulaCalculations.$inferSelect;
 export type ReferenceStandard = typeof referenceStandards.$inferSelect;
 export type DietaryAssessment = typeof dietaryAssessments.$inferSelect;
 export type UserProfile = typeof userProfiles.$inferSelect;

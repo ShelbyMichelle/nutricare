@@ -31,6 +31,7 @@ const CreateSchema = z.object({
     .optional(),
   summary: z.string().optional(),
   barriers: z.string().optional(),
+  intervention_changes: z.string().optional(),
   next_steps: z.string().optional(),
   next_review_date: z.string().optional(),
 });
@@ -106,6 +107,7 @@ export async function POST(request: NextRequest) {
             goalOutcomes: payload.goal_outcomes ?? [],
             summary: payload.summary,
             barriers: payload.barriers,
+            interventionChanges: payload.intervention_changes,
             nextSteps: payload.next_steps,
             nextReviewDate: payload.next_review_date,
           })

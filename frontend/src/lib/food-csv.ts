@@ -181,6 +181,51 @@ const normalise = (text: unknown) =>
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 
+/**
+ * Split a published MFCT/MAFOODS food name into English title, local names,
+ * and a short description. Names often end with parenthetical Chichewa labels
+ * such as "Bread, wheat, white, commercial, (Buledi woyera)".
+ */
+export function parseMfctFoodName(rawName: string): {
+  name: string;
+  english_name: string | null;
+  local_names: string | null;
+  description: string | null;
+} {
+  const name = String(rawName ?? "").trim();
+  if (!name) {
+    return {
+      name: "",
+      english_name: null,
+      local_names: null,
+      description: null,
+    };
+  }
+  const match = name.match(/^(.*?)\s*,?\s*\(([^)]+)\)\s*$/);
+  if (!match) {
+    return {
+      name,
+      english_name: name,
+      local_names: null,
+      description: `MFCT food record: ${name}.`,
+    };
+  }
+  const english = match[1].replace(/,\s*$/, "").trim() || name;
+  const local = match[2]
+    .split("/")
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .join(" / ");
+  return {
+    name,
+    english_name: english,
+    local_names: local || null,
+    description: local
+      ? `${english}. Local name(s): ${local}. Source: Malawian Food Composition Table 2019 (MAFOODS/MFCT).`
+      : `${english}. Source: Malawian Food Composition Table 2019 (MAFOODS/MFCT).`,
+  };
+}
+
 /** Split CSV text into rows, honouring quoted fields and line breaks. */
 export function parseCsv(text: string) {
   const rows: string[][] = [];
@@ -505,6 +550,11 @@ export function buildImportPreview(
 
     const name = get("name");
     if (!name) errors.push("Food name is empty.");
+    const parsedName = parseMfctFoodName(name);
+    const englishName =
+      get("english_name") || parsedName.english_name || undefined;
+    const localNames =
+      get("local_names") || parsedName.local_names || undefined;
 
     const group = normaliseGroup(get("food_group"));
     if (group.guessed && get("food_group")) {
@@ -619,22 +669,45 @@ export function buildImportPreview(
       id: `import-${index + 1}`,
       name,
       food_code: code || undefined,
-      english_name: get("english_name") || undefined,
-      local_names: get("local_names") || undefined,
+      english_name: englishName,
+      local_names: localNames,
+      description:
+        parsedName.description ||
+        (meta.provenance === "mafoods_2019"
+          ? `Source: Malawian Food Composition Table 2019 (MAFOODS/MFCT).`
+          : undefined),
       food_group: group.value,
       preparation_state: prep,
       edible_portion_percent: numOrNull(get("edible_portion_percent")),
       data_quality: quality,
-      source: get("source") || meta.source || undefined,
-      source_url: get("source_url") || meta.source_url || undefined,
+      source:
+        get("source") ||
+        meta.source ||
+        (meta.provenance === "mafoods_2019"
+          ? "Malawian Food Composition Table 2019 (MAFOODS)"
+          : undefined),
+      source_url:
+        get("source_url") ||
+        meta.source_url ||
+        (meta.provenance === "mafoods_2019"
+          ? "https://mafoods.luanar.ac.mw/composition-table"
+          : undefined),
       reference: get("reference") || undefined,
       year: year ?? (meta.provenance === "mafoods_2019" ? 2019 : undefined),
       notes: get("notes") || undefined,
       nutrient_qualifiers: qualifiers,
       nutrient_origins: origins,
       image_url: get("image_url") || undefined,
-      dataset_edition: meta.edition || undefined,
-      dataset_version: meta.version || undefined,
+      dataset_edition:
+        meta.edition ||
+        (meta.provenance === "mafoods_2019"
+          ? "MAFOODS 1st edition, 2019"
+          : undefined),
+      dataset_version:
+        meta.version ||
+        (meta.provenance === "mafoods_2019"
+          ? "July 2019 publication"
+          : undefined),
       provenance: meta.provenance || "mafoods_2019",
       verified:
         !!meta.markVerified &&

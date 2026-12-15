@@ -5,6 +5,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ArrowLeft, CalendarClock, FileText, ShieldAlert } from "lucide-react";
 import CareActions from "@/components/patients/CareActions";
+import ConditionEducationPanel from "@/components/patients/ConditionEducationPanel";
+import EditPatientDialog from "@/components/patients/EditPatientDialog";
 import PremiumGate from "@/components/PremiumGate";
 import { usePatient, usePatientRecords } from "@/hooks/usePatientRecords";
 import { athleteProfileSummary } from "@/lib/athlete-profile";
@@ -158,6 +160,7 @@ export default function PatientLayout({
             </div>
           </div>
           <div className="flex flex-col items-stretch gap-2 sm:items-end">
+            <EditPatientDialog patient={patient} />
             <CareActions patient={patient} records={records} />
             <Link
               href={`/patients/${patientId}/report`}
@@ -168,6 +171,8 @@ export default function PatientLayout({
           </div>
         </div>
       </header>
+
+      <ConditionEducationPanel conditions={patient.conditions} />
 
       <nav className="-mx-1 overflow-x-auto">
         <ul className="flex min-w-max gap-1 px-1">

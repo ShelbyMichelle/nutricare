@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, Building2, FileText, Search, Users } from "lucide-react";
 import PremiumGate from "@/components/PremiumGate";
 import RegisterPatientDialog from "@/components/patients/RegisterPatientDialog";
@@ -35,6 +35,7 @@ export default function PatientsPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { role, profile } = useWorkspace();
   const clinicId = String(profile?.clinic_id ?? "").trim();
   const clinicName = String(profile?.clinic_name ?? "").trim();
@@ -72,7 +73,10 @@ export default function PatientsPage() {
     });
   }, [patients, search, status]);
 
-  const goToPatient = (p: Patient) => router.push(`/patients/${p.id}`);
+  const goToPatient = async (p: Patient) => {
+    await queryClient.invalidateQueries({ queryKey: ["patients"] });
+    router.push(`/patients/${p.id}`);
+  };
 
   return (
     <PremiumGate title="Premium patient workspace">

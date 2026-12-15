@@ -13,7 +13,7 @@ const DEFAULTS = {
   tnm_number: "0883241810",
   bank_name: "National Bank of Malawi",
   bank_account: "1008224737",
-  support_whatsapp: "0883241810",
+  support_whatsapp: "0992587360",
   support_email: "apatsakabondo87@gmail.com",
   payment_instructions: "",
   privacy_notice: "",
@@ -79,6 +79,15 @@ export async function GET() {
 
   if (!row) {
     return NextResponse.json(DEFAULTS);
+  }
+  // Migrate legacy default support number to the owner-requested WhatsApp line.
+  if (row.supportWhatsapp === "0883241810") {
+    const [updated] = await db
+      .update(appSettings)
+      .set({ supportWhatsapp: DEFAULTS.support_whatsapp })
+      .where(eq(appSettings.id, row.id))
+      .returning();
+    return NextResponse.json(serialize(updated ?? row));
   }
   return NextResponse.json(serialize(row));
 }

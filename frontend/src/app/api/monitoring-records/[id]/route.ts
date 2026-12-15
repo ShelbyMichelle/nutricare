@@ -12,6 +12,7 @@ import { monitoringRecords } from "@/lib/schema";
 
 const UpdateSchema = z.object({
   patient_id: z.string().min(1).optional(),
+  intervention_id: z.string().nullable().optional(),
   observation_date: z.string().min(1).optional(),
   weight_kg: z.number().nullable().optional(),
   height_cm: z.number().nullable().optional(),
@@ -52,6 +53,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       .set({
         ...(payload.patient_id !== undefined
           ? { patientId: payload.patient_id }
+          : {}),
+        ...(payload.intervention_id !== undefined
+          ? { interventionId: payload.intervention_id }
           : {}),
         ...(payload.observation_date !== undefined
           ? { observationDate: payload.observation_date }

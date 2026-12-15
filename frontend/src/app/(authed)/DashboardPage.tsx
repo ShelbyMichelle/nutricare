@@ -86,7 +86,6 @@ function quickLinksFor(
       { to: "/learning", icon: GraduationCap, label: "Continue practice" },
       { to: "/formulas", icon: Scale, label: "Open the formula library" },
       { to: "/foods", icon: Utensils, label: "Search Malawi food data" },
-      { to: "/food-practice", icon: ClipboardList, label: "Food practice" },
       { to: "/education", icon: BookOpenCheck, label: "Education library" },
     ];
   }
@@ -319,10 +318,10 @@ function StudentHome() {
             body="MAFOODS-backed values"
           />
           <HomeCta
-            href="/food-practice"
-            icon={ClipboardList}
-            title="Food practice"
-            body="Portion and nutrient drills"
+            href="/learning"
+            icon={GraduationCap}
+            title="Learning & practice"
+            body="Cases and PES practice"
           />
         </div>
       </section>

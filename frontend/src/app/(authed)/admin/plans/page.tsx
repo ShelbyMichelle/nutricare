@@ -79,7 +79,7 @@ export default function AdminPlansPage() {
         tnm_number: s.tnm_number ?? "0883241810",
         bank_name: s.bank_name ?? "National Bank of Malawi",
         bank_account: s.bank_account ?? "1008224737",
-        support_whatsapp: s.support_whatsapp ?? "0883241810",
+        support_whatsapp: s.support_whatsapp ?? "0992587360",
         support_email: s.support_email ?? "apatsakabondo87@gmail.com",
         payment_instructions: s.payment_instructions ?? "",
         privacy_notice: s.privacy_notice ?? "",

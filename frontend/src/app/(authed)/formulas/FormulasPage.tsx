@@ -29,7 +29,7 @@ export default function FormulasPage() {
     const term = search.trim().toLowerCase();
     return FORMULAS.filter((f) => {
       const haystack =
-        `${f.name} ${f.equation} ${f.category} ${f.reference ?? ""} ${f.applicability ?? ""}`.toLowerCase();
+        `${f.name} ${f.equation} ${f.category} ${f.sourceLabel ?? ""} ${f.referenceYear ?? ""} ${f.reference ?? ""} ${f.applicability ?? ""}`.toLowerCase();
       const matchTerm = !term || haystack.includes(term);
       const matchCat = category === "all" || f.category === category;
       const matchStatus = status === "all" || f.status === status;
@@ -123,6 +123,9 @@ export default function FormulasPage() {
                 <div>
                   <p className="text-[10.5px] font-semibold uppercase tracking-wide text-muted-foreground">
                     {f.category}
+                    {f.sourceLabel
+                      ? ` · ${f.sourceLabel}${f.referenceYear != null ? ` ${f.referenceYear}` : ""}`
+                      : ""}
                   </p>
                   <h2 className="mt-0.5 text-[15px] font-semibold leading-snug text-foreground">
                     {f.name}

@@ -48,7 +48,7 @@ const SECTIONS = [
 
 export default function AboutPage() {
   const settings = useQuery(settingsQuery);
-  const whatsapp = settings.data?.support_whatsapp ?? "0883241810";
+  const whatsapp = settings.data?.support_whatsapp ?? "0992587360";
   const email = settings.data?.support_email ?? "apatsakabondo87@gmail.com";
   const available = FORMULAS.filter((f) => f.status === "available").length;
 

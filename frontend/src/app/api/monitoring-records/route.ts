@@ -18,6 +18,7 @@ const CreateSchema = z.object({
   id: z.string().uuid().optional(),
   client_op_id: z.string().optional(),
   patient_id: z.string().min(1),
+  intervention_id: z.string().optional(),
   observation_date: z.string().min(1),
   weight_kg: z.number().optional(),
   height_cm: z.number().optional(),
@@ -86,6 +87,7 @@ export async function POST(request: NextRequest) {
           .values({
             id: payload.id ?? crypto.randomUUID(),
             patientId: payload.patient_id,
+            interventionId: payload.intervention_id,
             observationDate: payload.observation_date,
             weightKg: payload.weight_kg,
             heightCm: payload.height_cm,

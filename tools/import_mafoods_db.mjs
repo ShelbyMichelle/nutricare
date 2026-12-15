@@ -36,7 +36,7 @@ try {
       const batch = records.slice(offset, offset + 100);
       const rows = await tx`
         insert into foods ${tx(batch,
-          "id", "name", "english_name", "food_code", "local_names", "food_group",
+          "id", "name", "english_name", "food_code", "local_names", "description", "food_group",
           "preparation_state", "provenance", "data_quality", "dataset_edition", "dataset_version",
           "source", "source_url", "reference", "year", "notes", "verified", "revision",
           "nutrients", "nutrient_qualifiers", "nutrient_origins")}

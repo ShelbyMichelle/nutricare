@@ -11,6 +11,7 @@ import {
   Share2,
   Stethoscope,
   Target,
+  Utensils,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ const TABS: Record<string, string> = {
   diagnosis: "/diagnosis",
   intervention: "/intervention",
   monitoring: "/monitoring",
+  dietary: "/dietary",
   timeline: "/timeline",
 };
 
@@ -91,25 +93,50 @@ export default function PatientTimeline({
         await api.entities.CarePlan.filter({ patient_id: patientId }),
       ) as CarePlan[],
   });
+  const dietaryQuery = useQuery({
+    queryKey: ["timeline-dietary", patientId],
+    queryFn: async () =>
+      asArray(
+        await api.entities.DietaryAssessment.filter({ patient_id: patientId }),
+      ) as Array<{
+        id: string;
+        recall_date?: string | null;
+        method?: string | null;
+        notes?: string | null;
+      }>,
+  });
 
   const appointments = appointmentsQuery.data ?? [];
   const carePlans = carePlansQuery.data ?? [];
+  const dietaryAssessments = dietaryQuery.data ?? [];
 
   const events = useMemo(() => {
     const list: TimelineEvent[] = [
       ...records.assessments.map((a) => ({
         id: `a-${a.id}`,
         date: a.assessment_date,
-        type: "Assessment",
+        type: a.status === "draft" ? "Assessment draft" : "Assessment",
         tone: "green" as const,
         icon: ClipboardList,
         title: a.weight_kg
           ? `${fmtNumber(a.weight_kg)} kg${a.bmi ? ` · BMI ${fmtNumber(a.bmi)}` : ""}${a.muac_cm ? ` · MUAC ${fmtNumber(a.muac_cm)} cm` : ""}`
-          : "Clinical assessment recorded",
-        detail: [a.clinical_findings, a.dietary_recall]
+          : a.reason_for_visit || "Clinical assessment recorded",
+        detail: [a.reason_for_visit, a.clinical_findings, a.dietary_recall]
           .filter(Boolean)
           .join(" · "),
         tab: "assessment" as const,
+      })),
+      ...dietaryAssessments.map((d) => ({
+        id: `diet-${d.id}`,
+        date: d.recall_date,
+        type: "Dietary intake",
+        tone: "blue" as const,
+        icon: Utensils,
+        title: d.method
+          ? d.method.replace(/_/g, " ")
+          : "Dietary assessment recorded",
+        detail: d.notes ?? undefined,
+        tab: "dietary" as const,
       })),
       ...records.diagnoses.map((d) => ({
         id: `d-${d.id}`,
@@ -206,7 +233,7 @@ export default function PatientTimeline({
         })),
     ];
     return list.sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
-  }, [records, appointments, carePlans]);
+  }, [records, appointments, carePlans, dietaryAssessments]);
 
   const followUps = useMemo(() => {
     const today = todayISO();

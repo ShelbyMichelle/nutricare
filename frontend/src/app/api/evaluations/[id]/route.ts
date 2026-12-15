@@ -25,6 +25,7 @@ const UpdateSchema = z.object({
     .optional(),
   summary: z.string().nullable().optional(),
   barriers: z.string().nullable().optional(),
+  intervention_changes: z.string().nullable().optional(),
   next_steps: z.string().nullable().optional(),
   next_review_date: z.string().nullable().optional(),
 });
@@ -87,6 +88,9 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(payload.summary !== undefined ? { summary: payload.summary } : {}),
         ...(payload.barriers !== undefined
           ? { barriers: payload.barriers }
+          : {}),
+        ...(payload.intervention_changes !== undefined
+          ? { interventionChanges: payload.intervention_changes }
           : {}),
         ...(payload.next_steps !== undefined
           ? { nextSteps: payload.next_steps }

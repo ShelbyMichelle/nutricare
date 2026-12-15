@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowRight, ChevronDown, PencilLine } from "lucide-react";
+import { ArrowRight, ChevronDown, Eye, PencilLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { Assessment } from "@/lib/adime-types";
 import { fmtDate, fmtNumber } from "@/lib/format";
@@ -9,14 +9,18 @@ import { fmtDate, fmtNumber } from "@/lib/format";
 type AssessmentHistoryProps = {
   records: Assessment[];
   editingId: string | null;
+  viewingId?: string | null;
   onEdit: (record: Assessment) => void;
+  onView?: (record: Assessment) => void;
   onCancel: () => void;
 };
 
 export default function AssessmentHistory({
   records,
   editingId,
+  viewingId = null,
   onEdit,
+  onView,
   onCancel,
 }: AssessmentHistoryProps) {
   const [open, setOpen] = useState(true);
@@ -44,27 +48,42 @@ export default function AssessmentHistory({
               a.weight_kg != null && previous?.weight_kg != null
                 ? Number(a.weight_kg) - Number(previous.weight_kg)
                 : null;
+            const active = editingId === a.id || viewingId === a.id;
             return (
               <li
                 key={a.id}
-                className={`py-3 ${editingId === a.id ? "rounded-xl bg-accent/40 px-3" : ""}`}
+                className={`py-3 ${active ? "rounded-xl bg-accent/40 px-3" : ""}`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <p className="text-[13px] font-semibold">
                       {fmtDate(a.assessment_date)}
                     </p>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                       visit {records.length - index}
                     </span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                        a.status === "draft"
+                          ? "bg-amber-50 text-amber-800"
+                          : "bg-emerald-50 text-emerald-800"
+                      }`}
+                    >
+                      {a.status === "draft" ? "draft" : "completed"}
+                    </span>
                     {editingId === a.id ? (
                       <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
                         editing
                       </span>
                     ) : null}
+                    {viewingId === a.id ? (
+                      <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-sky-900">
+                        viewing
+                      </span>
+                    ) : null}
                   </div>
                   <div className="flex items-center gap-2">
-                    {editingId === a.id ? (
+                    {active ? (
                       <Button
                         type="button"
                         variant="ghost"
@@ -72,22 +91,36 @@ export default function AssessmentHistory({
                         className="text-[11.5px]"
                         onClick={onCancel}
                       >
-                        Stop editing
+                        Close
                       </Button>
                     ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 rounded-lg bg-white text-[11.5px]"
-                        onClick={() => onEdit(a)}
-                      >
-                        <PencilLine className="h-3.5 w-3.5" /> Edit
-                      </Button>
+                      <>
+                        {onView ? (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="gap-1.5 rounded-lg bg-white text-[11.5px]"
+                            onClick={() => onView(a)}
+                          >
+                            <Eye className="h-3.5 w-3.5" /> View
+                          </Button>
+                        ) : null}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="gap-1.5 rounded-lg bg-white text-[11.5px]"
+                          onClick={() => onEdit(a)}
+                        >
+                          <PencilLine className="h-3.5 w-3.5" /> Edit
+                        </Button>
+                      </>
                     )}
                   </div>
                 </div>
                 <p className="mt-1 text-[11.5px] text-muted-foreground">
+                  {a.reason_for_visit ? `${a.reason_for_visit} · ` : ""}
                   {a.weight_kg
                     ? `${fmtNumber(a.weight_kg)} kg`
                     : "no weight"}{" "}
@@ -118,28 +151,13 @@ export default function AssessmentHistory({
                     Recall: {a.dietary_recall}
                   </p>
                 ) : null}
-                {a.clinical_findings ? (
-                  <p className="mt-1 line-clamp-2 text-[12px] text-muted-foreground">
-                    Clinical: {a.clinical_findings}
-                  </p>
-                ) : null}
-                {a.labs && a.labs.length > 0 ? (
-                  <p className="mt-1 text-[11.5px] text-muted-foreground">
-                    Labs:{" "}
-                    {a.labs
-                      .map(
-                        (l) =>
-                          `${l.name} ${l.value ?? ""}${l.unit ? ` ${l.unit}` : ""}`,
-                      )
-                      .join(" · ")}
-                  </p>
-                ) : null}
               </li>
             );
           })}
-          {records.length === 0 ? (
-            <li className="py-3 text-[12.5px] text-muted-foreground">
-              No assessments saved yet.
+          {!records.length ? (
+            <li className="py-6 text-center text-[12.5px] text-muted-foreground">
+              No assessments yet. Save the first visit above — later follow-ups
+              are added as new dated visits and do not erase earlier ones.
             </li>
           ) : null}
         </ul>

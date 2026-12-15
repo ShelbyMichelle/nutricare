@@ -239,13 +239,13 @@ export default function PaymentPage({
             </p>
             <div className="mt-1.5 space-y-1.5 text-[12px]">
               <a
-                href={`https://wa.me/265${(settings?.support_whatsapp ?? "0883241810").replace(/^0/, "")}`}
+                href={`https://wa.me/265${(settings?.support_whatsapp ?? "0992587360").replace(/^0/, "")}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-1.5 font-medium text-primary hover:underline"
               >
                 <MessageCircle className="h-3.5 w-3.5" /> WhatsApp{" "}
-                {settings?.support_whatsapp ?? "0883241810"}
+                {settings?.support_whatsapp ?? "0992587360"}
               </a>
               <a
                 href={`mailto:${settings?.support_email ?? "apatsakabondo87@gmail.com"}`}

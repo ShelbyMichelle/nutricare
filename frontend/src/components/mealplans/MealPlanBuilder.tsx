@@ -57,9 +57,15 @@ import {
   estimateMealNutrientTotals,
   estimateObservedWeightTrajectory,
   estimatePlanWeightTrajectory,
+  foodMatchesAllergy,
+  foodMatchesAvoidText,
   generateMalawiMealPlan,
+  inferLifeStage,
+  mealPrepHint,
+  scanMealPlanConflicts,
   suggestFoodSubstitutions,
   usualFoodsFromDietaryEntries,
+  type CookingSkill,
   type FoodSubstitution,
   type MealPurpose,
   type PathwayRulesInput,
@@ -190,6 +196,9 @@ export default function MealPlanBuilder({
   const [maintenanceKcal, setMaintenanceKcal] = useState("");
   const [usualFoods, setUsualFoods] = useState<UsualFoodFormRow[]>([]);
   const [generatorWarnings, setGeneratorWarnings] = useState<string[]>([]);
+  const [preferInSeason, setPreferInSeason] = useState(true);
+  const [cookingSkill, setCookingSkill] =
+    useState<CookingSkill>("intermediate");
   const [form, setForm] = useState({
     title: "",
     patient_id: "",
@@ -320,7 +329,87 @@ export default function MealPlanBuilder({
   const setValue = (key: keyof typeof form) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
+  const selectedPatient = (patients.data ?? []).find(
+    (p) => p.id === form.patient_id,
+  );
+  const personalization = useMemo(() => {
+    const assessments = [...(patientAssessments.data ?? [])].reverse();
+    const withDiet = assessments.find(
+      (row) =>
+        row.allergies ||
+        row.preferences ||
+        row.food_availability ||
+        row.dietary_restrictions ||
+        row.usual_intake ||
+        row.medical_diagnosis,
+    );
+    const allergies = withDiet?.allergies ?? null;
+    const preferences = withDiet?.preferences ?? null;
+    const foodAvailability = withDiet?.food_availability ?? null;
+    const restrictions =
+      withDiet?.dietary_restrictions ??
+      (selectedPatient?.conditions?.length
+        ? `Condition-related: ${selectedPatient.conditions.join(", ")}`
+        : null);
+    const dislikeMatch = String(preferences ?? "").match(
+      /dislikes?\s*[:\-–]\s*([^.;]+)/i,
+    );
+    const dislikes = dislikeMatch?.[1]?.trim() ?? null;
+    const lifeStage = inferLifeStage({
+      ageYears: selectedPatient?.age_years,
+      gestationalAgeWeeks: selectedPatient?.gestational_age_weeks,
+      notes: selectedPatient?.notes,
+      preferences,
+    });
+    const notes: string[] = [];
+    if (allergies) notes.push(`Allergies / intolerances: ${allergies}`);
+    if (restrictions) notes.push(`Restrictions / conditions: ${restrictions}`);
+    if (preferences) notes.push(`Preferences: ${preferences}`);
+    if (dislikes) notes.push(`Dislikes: ${dislikes}`);
+    if (foodAvailability) notes.push(`Available foods: ${foodAvailability}`);
+    if (lifeStage !== "adult") notes.push(`Life stage: ${lifeStage}`);
+    if (withDiet?.medical_diagnosis) {
+      notes.push(`Medical diagnosis on file: ${withDiet.medical_diagnosis}`);
+    }
+    return {
+      allergies,
+      preferences,
+      foodAvailability,
+      restrictions,
+      dislikes,
+      lifeStage,
+      reviewWarnings: notes,
+      avoidText: [allergies, restrictions, dislikes]
+        .filter(Boolean)
+        .join(", "),
+    };
+  }, [patientAssessments.data, selectedPatient]);
+  const reviewWarnings = personalization.reviewWarnings;
+
   function addFood(slot: string, food: FoodRecord) {
+    if (foodMatchesAllergy(food, personalization.allergies)) {
+      toast.error(
+        `Cannot add “${food.name}” — it matches a recorded allergy/intolerance.`,
+      );
+      return;
+    }
+    if (
+      foodMatchesAvoidText(
+        food,
+        personalization.restrictions,
+        personalization.dislikes,
+      )
+    ) {
+      toast.error(
+        `“${food.name}” conflicts with recorded restrictions or disliked foods.`,
+      );
+      return;
+    }
+    if (food.provenance !== "mafoods_2019") {
+      toast.message(
+        `“${food.name}” is not an MFCT/MAFOODS entry. Prefer MFCT foods when available.`,
+      );
+    }
     setForm((f) => ({
       ...f,
       meals: [
@@ -342,6 +431,15 @@ export default function MealPlanBuilder({
   function addRecipe(slot: string, recipeId: string) {
     const recipe = recipeIndex[recipeId];
     if (!recipe) return;
+    for (const ingredient of recipe.ingredients ?? []) {
+      const food = foodIndex[ingredient.food_id];
+      if (food && foodMatchesAllergy(food, personalization.allergies)) {
+        toast.error(
+          `Cannot add “${recipe.name}” — ingredient “${food.name}” matches a recorded allergy.`,
+        );
+        return;
+      }
+    }
     setForm((f) => ({
       ...f,
       meals: [
@@ -454,32 +552,9 @@ export default function MealPlanBuilder({
         ? dayEnergy
         : Number(form.target_energy_kcal) || 0,
   });
-  const reviewWarnings = useMemo(() => {
-    const notes: string[] = [];
-    const assessment = [...(patientAssessments.data ?? [])]
-      .reverse()
-      .find(
-        (row) =>
-          row.allergies || row.preferences || row.food_availability,
-      );
-    if (assessment?.allergies) {
-      notes.push(`Allergies / intolerances on file: ${assessment.allergies}`);
-    }
-    if (assessment?.preferences) {
-      notes.push(`Food preferences on file: ${assessment.preferences}`);
-    }
-    if (assessment?.food_availability) {
-      notes.push(`Food availability on file: ${assessment.food_availability}`);
-    }
-    return notes;
-  }, [patientAssessments.data]);
-
   const selectedPathway = (pathways.data ?? []).find(
     (item) => item.id === form.pathway_id,
   );
-  const allergyNote = [...(patientAssessments.data ?? [])]
-    .reverse()
-    .find((row) => row.allergies)?.allergies;
 
   const planTotals = useMemo(
     () => estimateMealNutrientTotals(liveRows, foods, recipes),
@@ -500,6 +575,32 @@ export default function MealPlanBuilder({
   const capBreaches = checkNutrientCaps(
     averageDailyTotals,
     selectedPathway?.nutrient_caps,
+  );
+
+  const planConflicts = useMemo(
+    () =>
+      scanMealPlanConflicts({
+        meals: liveRows,
+        foods,
+        recipes,
+        allergies: personalization.allergies,
+        restrictions: personalization.restrictions,
+        dislikes: personalization.dislikes,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      form.meals,
+      foods,
+      recipes,
+      personalization.allergies,
+      personalization.restrictions,
+      personalization.dislikes,
+      portionsByFood,
+    ],
+  );
+  const allergyConflicts = planConflicts.filter((c) => c.reason === "allergy");
+  const missingMfctConflicts = planConflicts.filter(
+    (c) => c.reason === "non_mfct",
   );
 
   const isAuthor =
@@ -525,10 +626,115 @@ export default function MealPlanBuilder({
       requirePrice: Number(budgetMwk) > 0,
       deficitKeys,
       pathway: selectedPathway ?? null,
-      allergies: allergyNote,
+      allergies: personalization.allergies,
+      restrictions: personalization.restrictions,
+      dislikes: personalization.dislikes,
+      preferences: personalization.preferences,
+      foodAvailability: personalization.foodAvailability,
+      preferInSeason,
+      lifeStage: personalization.lifeStage,
+      cookingSkill,
       otherTotals,
       portionGrams: grams ?? 100,
     };
+  }
+
+  async function requestMissingFood(query: string) {
+    try {
+      await api.entities.DataRequest.create({
+        type: "mfct_food_addition",
+        message: `Missing food for meal planner (request authorised MFCT addition or labelled alternative): “${query}”. Patient: ${selectedPatient?.full_name ?? "unlinked"}.`,
+      });
+      toast.success(
+        "Missing-food request submitted for authorised MFCT database addition.",
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not submit the missing-food request",
+      );
+    }
+  }
+
+  function replaceMealSlot(slot: string) {
+    const target = Number(form.target_energy_kcal);
+    if (!Number.isFinite(target) || target < 500) {
+      toast.error("Enter the patient's reviewed daily energy target first.");
+      return;
+    }
+    const dayCount = selectedPathway?.day_count ?? form.day_count ?? 1;
+    const result = generateMalawiMealPlan({
+      foods,
+      purpose: form.purpose as MealPurpose,
+      targetEnergyKcal: target,
+      targetProteinG:
+        Number(form.target_protein_g) > 0
+          ? Number(form.target_protein_g)
+          : null,
+      budgetMwk: budgetMwk === "" ? null : Number(budgetMwk),
+      deficitKeys,
+      pathway: selectedPathway
+        ? { ...selectedPathway, day_count: dayCount }
+        : { day_count: dayCount },
+      allergies: personalization.allergies,
+      restrictions: personalization.restrictions,
+      dislikes: personalization.dislikes,
+      preferences: personalization.preferences,
+      foodAvailability: personalization.foodAvailability,
+      preferInSeason,
+      lifeStage: personalization.lifeStage,
+      cookingSkill,
+      dayCount,
+      days: [activeDay],
+      slots: [slot],
+      excludeFoodIds: activeDayRows
+        .filter((row) => row.slot === slot && row.kind !== "recipe")
+        .map((row) => row.id),
+    });
+    if (!result.meals.length) {
+      toast.error(result.warnings[0] ?? "Could not regenerate this meal.");
+      return;
+    }
+    setForm((current) => ({
+      ...current,
+      meals: [
+        ...current.meals.filter(
+          (row) =>
+            !(
+              (Number(row.day) > 0 ? Number(row.day) : 1) === activeDay &&
+              row.slot === slot
+            ),
+        ),
+        ...result.meals.map((meal) => {
+          const food = foodIndex[meal.id];
+          const row: MealRow = {
+            day: meal.day ?? activeDay,
+            slot: meal.slot,
+            kind: "food",
+            id: meal.id,
+            name: meal.name,
+            key: rowKey(),
+            amount: String(meal.grams),
+            unit: "g",
+            grams: meal.grams,
+          };
+          return food
+            ? {
+                ...row,
+                suggestions: suggestFoodSubstitutions(
+                  substitutionArgs(food, meal.grams),
+                ),
+              }
+            : row;
+        }),
+      ],
+    }));
+    setGeneratorWarnings((current) => [
+      ...current.filter((note) => !note.startsWith(`Day ${activeDay}:`)),
+      ...result.warnings,
+    ]);
+    toast.success(`Replaced ${slot} for day ${activeDay}. Totals recalculated.`);
   }
 
   function addUsualFood(food: FoodRecord) {
@@ -587,7 +793,15 @@ export default function MealPlanBuilder({
       pathway: selectedPathway
         ? { ...selectedPathway, day_count: dayCount }
         : { day_count: dayCount },
-      allergies: allergyNote,
+      allergies: personalization.allergies,
+      restrictions: personalization.restrictions,
+      dislikes: personalization.dislikes,
+      preferences: personalization.preferences,
+      foodAvailability: personalization.foodAvailability,
+      preferInSeason,
+      lifeStage: personalization.lifeStage,
+      cookingSkill,
+      dayCount,
     });
     if (!result.meals.length) {
       setGeneratorWarnings([...result.warnings, ...reviewWarnings]);
@@ -597,6 +811,9 @@ export default function MealPlanBuilder({
     const usualSummary = usualFoods.length
       ? `Usual diet reviewed: ${usualFoods.length} food line${usualFoods.length === 1 ? "" : "s"}; ${gapReport.deficits.length} nutrient target${gapReport.deficits.length === 1 ? "" : "s"} below 80%.`
       : null;
+    const personalSummary = reviewWarnings.length
+      ? `Personalisation applied from patient record (${personalization.lifeStage}).`
+      : null;
     setActiveDay(1);
     setForm((current) => ({
       ...current,
@@ -604,7 +821,9 @@ export default function MealPlanBuilder({
       title:
         current.title ||
         `Suggested ${form.purpose.replaceAll("_", " ")} plan`,
-      notes: [current.notes, usualSummary].filter(Boolean).join("\n"),
+      notes: [current.notes, usualSummary, personalSummary]
+        .filter(Boolean)
+        .join("\n"),
       meals: result.meals.map((meal) => {
         const food = foodIndex[meal.id];
         const row: MealRow = {
@@ -618,23 +837,16 @@ export default function MealPlanBuilder({
         return food
           ? {
               ...row,
-              suggestions: suggestFoodSubstitutions({
-                food,
-                foods,
-                purpose: form.purpose as MealPurpose,
-                requirePrice: Number(budgetMwk) > 0,
-                deficitKeys,
-                pathway: selectedPathway ?? null,
-                allergies: allergyNote,
-                portionGrams: meal.grams,
-              }),
+              suggestions: suggestFoodSubstitutions(
+                substitutionArgs(food, meal.grams),
+              ),
             }
           : row;
       }),
     }));
     setGeneratorWarnings([...result.warnings, ...reviewWarnings]);
     toast.success(
-      `Suggested ${dayCount}-day plan created. Review portions and substitutions before saving.`,
+      `Suggested ${dayCount}-day plan created. Review, edit and approve before sharing.`,
     );
   }
 
@@ -664,6 +876,13 @@ export default function MealPlanBuilder({
       toast.error(
         "Pathway hard caps are exceeded. Adjust foods before saving for review.",
       );
+      return;
+    }
+    if (allergyConflicts.length) {
+      toast.error(
+        "This plan still includes foods that match recorded allergies. Remove them before saving.",
+      );
+      return;
     }
     setBusy(true);
     try {
@@ -746,6 +965,25 @@ export default function MealPlanBuilder({
       toast.error("Resolve pathway hard-cap breaches before submitting.");
       return;
     }
+    if (
+      (status === "pending_review" ||
+        status === "approved" ||
+        status === "shared") &&
+      allergyConflicts.length
+    ) {
+      toast.error(
+        "Remove allergen-conflicting foods before review, approval or sharing.",
+      );
+      return;
+    }
+    if (status === "shared" && !form.patient_id) {
+      toast.error("Link a patient before sharing the plan to their record.");
+      return;
+    }
+    if (status === "shared" && form.status !== "approved") {
+      toast.error("Approve the plan before sharing it with the patient.");
+      return;
+    }
     setBusy(true);
     try {
       await api.entities.MealPlan.update(planId, {
@@ -760,11 +998,11 @@ export default function MealPlanBuilder({
         status === "pending_review"
           ? "Submitted for clinical review"
           : status === "approved"
-            ? "Plan approved"
+            ? "Plan approved — you can now share it"
             : status === "rejected"
               ? "Plan rejected"
               : status === "shared"
-                ? "Plan marked shared"
+                ? "Plan shared to the patient record"
                 : "Status updated",
       );
     } catch (error) {
@@ -1014,16 +1252,84 @@ export default function MealPlanBuilder({
             placeholder="For plan-based weight estimate"
           />
         </div>
+        <div className="space-y-1">
+          <Label>Plan length (days)</Label>
+          <Select
+            value={String(form.day_count || 1)}
+            onValueChange={(value) => {
+              const days = Math.min(7, Math.max(1, Number(value) || 1));
+              setForm((current) => ({ ...current, day_count: days }));
+              setActiveDay((day) => Math.min(day, days));
+            }}
+          >
+            <SelectTrigger className="soft-input">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {[1, 2, 3, 4, 5, 6, 7].map((days) => (
+                <SelectItem key={days} value={String(days)}>
+                  {days === 1 ? "1 day" : `${days}-day week slice`}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="flex items-end">
+          <label className="flex w-full items-center gap-2 rounded-xl border border-border/70 px-3 py-2 text-[12px]">
+            <input
+              type="checkbox"
+              className="h-3.5 w-3.5"
+              checked={preferInSeason}
+              onChange={(e) => setPreferInSeason(e.target.checked)}
+            />
+            Prefer local/seasonal foods when seasonality is recorded
+          </label>
+        </div>
+        <div className="space-y-1">
+          <Label>Cooking skill (EatLove-style)</Label>
+          <Select
+            value={cookingSkill}
+            onValueChange={(value) => setCookingSkill(value as CookingSkill)}
+          >
+            <SelectTrigger className="soft-input">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="beginner">
+                Beginner — simple boiled/steamed/raw prep
+              </SelectItem>
+              <SelectItem value="intermediate">Intermediate</SelectItem>
+              <SelectItem value="advanced">
+                Advanced — richer prep methods OK
+              </SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="flex items-end sm:col-span-2">
           <Button
             type="button"
             variant="outline"
             className="w-full"
             onClick={generatePlan}
           >
-            <Sparkles className="h-3.5 w-3.5" /> Generate with Meal Intelligence
+            <Sparkles className="h-3.5 w-3.5" /> Generate personalised MFCT plan
           </Button>
         </div>
+        {form.patient_id && reviewWarnings.length ? (
+          <div className="rounded-xl border border-border/70 bg-muted/40 p-3 text-[11.5px] sm:col-span-2">
+            <p className="font-semibold">Personalisation inputs on file</p>
+            <ul className="mt-1 space-y-0.5 text-muted-foreground">
+              {reviewWarnings.map((note) => (
+                <li key={note}>{note}</li>
+              ))}
+            </ul>
+          </div>
+        ) : form.patient_id ? (
+          <p className="text-[11.5px] text-muted-foreground sm:col-span-2">
+            Link assessments with allergies, restrictions, preferences and food
+            availability so generation can personalise from the patient record.
+          </p>
+        ) : null}
 
         <div className="space-y-2.5 rounded-xl border border-border/70 p-3 sm:col-span-2">
           <div>
@@ -1049,6 +1355,9 @@ export default function MealPlanBuilder({
           <FoodPicker
             foods={foods}
             onSelect={addUsualFood}
+            preferMafoods
+            avoidText={personalization.avoidText}
+            onNoMatch={(query) => void requestMissingFood(query)}
             placeholder="Add a usual food (name, local name or MAFOODS code)"
           />
           {usualFoods.length ? (
@@ -1136,10 +1445,10 @@ export default function MealPlanBuilder({
         </div>
 
         <p className="text-[11px] text-muted-foreground sm:col-span-2">
-          Suggestions use the local MAFOODS-backed food library, usual-diet
-          gaps and the selected purpose. Budget matching needs a sourced,
-          recent local price; check portions and nutrient totals before
-          sharing.
+          Suggestions use the Malawian Food Composition Table (MFCT/MAFOODS) as
+          the default food source, together with usual-diet gaps and the
+          selected purpose. Budget matching needs a sourced, recent local
+          price; check portions and nutrient totals before sharing.
         </p>
         {generatorWarnings.length > 0 ? (
           <ul className="space-y-1 rounded-xl bg-amber-50 p-3 text-[11.5px] text-amber-900 sm:col-span-2">
@@ -1148,11 +1457,22 @@ export default function MealPlanBuilder({
             ))}
           </ul>
         ) : null}
-        {reviewWarnings.length > 0 ? (
-          <ul className="space-y-1 rounded-xl border border-border p-3 text-[11.5px] text-muted-foreground sm:col-span-2">
-            {reviewWarnings.map((warning) => (
-              <li key={warning}>{warning}</li>
+        {planConflicts.length > 0 ? (
+          <ul className="space-y-1 rounded-xl border border-rose-200 bg-rose-50 p-3 text-[11.5px] text-rose-950 sm:col-span-2">
+            {planConflicts.slice(0, 8).map((conflict) => (
+              <li key={`${conflict.reason}-${conflict.foodId}-${conflict.foodName}`}>
+                <span className="font-semibold capitalize">
+                  {conflict.reason.replaceAll("_", " ")}:
+                </span>{" "}
+                {conflict.foodName} — {conflict.detail}
+              </li>
             ))}
+            {missingMfctConflicts.length ? (
+              <li>
+                Prefer MFCT/MAFOODS entries. Use the food search “Request MFCT
+                addition” action for missing local foods.
+              </li>
+            ) : null}
           </ul>
         ) : null}
         {foodCostLines.length > 0 ? (
@@ -1397,133 +1717,215 @@ export default function MealPlanBuilder({
               key={slot.value}
               className="rounded-xl border border-border/70 p-3"
             >
-              <div className="flex items-baseline justify-between">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-[13px] font-semibold">{slot.label}</p>
-                <span className="text-[11px] text-muted-foreground">
-                  {slotTotals?.values.energy_kcal == null
-                    ? "energy not calculable"
-                    : `${round(slotTotals.values.energy_kcal, 0)} kcal`}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-muted-foreground">
+                    {slotTotals?.values.energy_kcal == null
+                      ? "energy not calculable"
+                      : `${round(slotTotals.values.energy_kcal, 0)} kcal`}
+                    {slotTotals?.values.protein_g != null
+                      ? ` · ${round(slotTotals.values.protein_g, 1)} g protein`
+                      : ""}
+                  </span>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-7 px-2 text-[10.5px]"
+                    disabled={
+                      !(Number(form.target_energy_kcal) >= 500) || busy
+                    }
+                    onClick={() => replaceMealSlot(slot.value)}
+                  >
+                    Replace meal
+                  </Button>
+                </div>
               </div>
 
               {items.length > 0 ? (
                 <ul className="mt-2 space-y-2">
-                  {items.map((row) => (
-                    <li key={row.key} className="rounded-lg bg-muted/40 p-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <p className="text-[12.5px] font-medium">
-                          {row.name}
-                          <span className="ml-1.5 text-[10.5px] font-normal text-muted-foreground">
-                            {row.kind === "recipe" ? "recipe" : "food"}
-                          </span>
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => removeRow(row.key)}
-                          className="rounded p-1 text-muted-foreground hover:bg-accent"
-                        >
-                          <X className="h-3.5 w-3.5" />
-                        </button>
-                      </div>
-                      {row.kind === "recipe" ? (
-                        <div className="mt-1 flex items-center gap-2">
-                          <Input
-                            type="number"
-                            min="0"
-                            step="0.5"
-                            className="h-9 w-20 rounded-lg"
-                            value={row.servings ?? "1"}
-                            onChange={(e) =>
-                              updateRow(row.key, {
-                                servings: e.target.value,
-                              })
-                            }
-                          />
-                          <span className="text-[11px] text-muted-foreground">
-                            servings of the recipe
-                          </span>
+                  {items.map((row) => {
+                    const food = row.kind === "food" ? foodIndex[row.id] : null;
+                    const recipe =
+                      row.kind === "recipe" ? recipeIndex[row.id] : null;
+                    const prep = mealPrepHint({ food, recipe });
+                    const rowConflict = planConflicts.find(
+                      (conflict) => conflict.mealKey === row.key,
+                    );
+                    const ingredientLines =
+                      recipe?.ingredients?.map((ingredient) => {
+                        const grams = Number(ingredient.grams) || 0;
+                        const scale =
+                          (Number(row.servings) || 1) /
+                          (Number(recipe.servings) || 1);
+                        return `${ingredient.food_name ?? "Ingredient"} · ${round(grams * scale, 0)} g`;
+                      }) ?? [];
+                    return (
+                      <li key={row.key} className="rounded-lg bg-muted/40 p-2">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-[12.5px] font-medium">
+                            {row.name}
+                            <span className="ml-1.5 text-[10.5px] font-normal text-muted-foreground">
+                              {row.kind === "recipe" ? "recipe" : "food"}
+                              {food?.provenance === "mafoods_2019"
+                                ? " · MFCT"
+                                : food
+                                  ? " · non-MFCT"
+                                  : ""}
+                            </span>
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => removeRow(row.key)}
+                            className="rounded p-1 text-muted-foreground hover:bg-accent"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
                         </div>
-                      ) : (
-                        <PortionInput
-                          className="mt-1"
-                          food={foodIndex[row.id]}
-                          portions={portionsByFood[row.id] ?? []}
-                          amount={row.amount ?? ""}
-                          unit={row.unit ?? "g"}
-                          onAmount={(v) => updateRow(row.key, { amount: v })}
-                          onUnit={(v) => updateRow(row.key, { unit: v })}
-                        />
-                      )}
-                      {row.kind !== "recipe" ? (
-                        <div className="mt-2 space-y-1.5">
-                          {!row.suggestions?.length ? (
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 px-2 text-[10.5px]"
-                              onClick={() => {
-                                const food = foodIndex[row.id];
-                                if (!food) return;
+                        {rowConflict ? (
+                          <p className="mt-1 text-[10.5px] font-medium text-rose-700">
+                            {rowConflict.detail}
+                          </p>
+                        ) : null}
+                        {row.kind === "recipe" ? (
+                          <div className="mt-1 flex items-center gap-2">
+                            <Input
+                              type="number"
+                              min="0"
+                              step="0.5"
+                              className="h-9 w-20 rounded-lg"
+                              value={row.servings ?? "1"}
+                              onChange={(e) =>
                                 updateRow(row.key, {
-                                  suggestions: suggestFoodSubstitutions(
-                                    substitutionArgs(food, row.grams),
-                                  ),
-                                });
-                              }}
-                            >
-                              Suggest swaps
-                            </Button>
-                          ) : (
-                            <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="text-[10.5px] text-muted-foreground">
-                                Pathway/allergy-aware swaps:
-                              </span>
-                              {row.suggestions.map((alternative) => (
-                                <Button
-                                  key={alternative.food.id}
-                                  type="button"
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-7 rounded-lg px-2 text-[10.5px]"
-                                  onClick={() =>
-                                    updateRow(row.key, {
-                                      id: alternative.food.id,
-                                      name: alternative.food.name,
-                                      suggestions: suggestFoodSubstitutions(
-                                        substitutionArgs(
-                                          alternative.food,
-                                          row.grams,
+                                  servings: e.target.value,
+                                })
+                              }
+                            />
+                            <span className="text-[11px] text-muted-foreground">
+                              servings of the recipe
+                            </span>
+                          </div>
+                        ) : (
+                          <PortionInput
+                            className="mt-1"
+                            food={foodIndex[row.id]}
+                            portions={portionsByFood[row.id] ?? []}
+                            amount={row.amount ?? ""}
+                            unit={row.unit ?? "g"}
+                            onAmount={(v) => updateRow(row.key, { amount: v })}
+                            onUnit={(v) => updateRow(row.key, { unit: v })}
+                          />
+                        )}
+                        {ingredientLines.length ? (
+                          <ul className="mt-1.5 space-y-0.5 text-[10.5px] text-muted-foreground">
+                            {ingredientLines.map((line) => (
+                              <li key={line}>{line}</li>
+                            ))}
+                          </ul>
+                        ) : null}
+                        {prep ? (
+                          <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted-foreground">
+                            Prep: {prep}
+                          </p>
+                        ) : null}
+                        {row.kind !== "recipe" ? (
+                          <div className="mt-2 space-y-1.5">
+                            {!row.suggestions?.length ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 px-2 text-[10.5px]"
+                                onClick={() => {
+                                  const current = foodIndex[row.id];
+                                  if (!current) return;
+                                  updateRow(row.key, {
+                                    suggestions: suggestFoodSubstitutions(
+                                      substitutionArgs(current, row.grams),
+                                    ),
+                                  });
+                                }}
+                              >
+                                Suggest swaps
+                              </Button>
+                            ) : (
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="text-[10.5px] text-muted-foreground">
+                                  Allergy-aware energy-matched swaps:
+                                </span>
+                                {row.suggestions.map((alternative) => (
+                                  <Button
+                                    key={alternative.food.id}
+                                    type="button"
+                                    size="sm"
+                                    variant="outline"
+                                    className="h-7 rounded-lg px-2 text-[10.5px]"
+                                    onClick={() => {
+                                      const grams =
+                                        alternative.suggestedGrams ??
+                                        row.grams ??
+                                        100;
+                                      updateRow(row.key, {
+                                        id: alternative.food.id,
+                                        name: alternative.food.name,
+                                        amount: String(grams),
+                                        unit: "g",
+                                        grams,
+                                        suggestions: suggestFoodSubstitutions(
+                                          substitutionArgs(
+                                            alternative.food,
+                                            grams,
+                                          ),
                                         ),
-                                      ),
-                                    })
-                                  }
-                                >
-                                  {alternative.food.name}
-                                  {alternative.reasons.length
-                                    ? ` · ${alternative.reasons.join(", ")}`
-                                    : ""}
-                                  {Number(budgetMwk) > 0 &&
-                                  currentMarketPriceMwkPerKg(alternative.food) !=
-                                    null
-                                    ? ` · ${Math.round(currentMarketPriceMwkPerKg(alternative.food)!)} MWK/kg`
-                                    : ""}
-                                </Button>
-                              ))}
-                            </div>
-                          )}
-                        </div>
-                      ) : null}
-                    </li>
-                  ))}
+                                      });
+                                    }}
+                                  >
+                                    {alternative.food.name}
+                                    {alternative.reasons.length
+                                      ? ` · ${alternative.reasons.join(", ")}`
+                                      : ""}
+                                    {Number(budgetMwk) > 0 &&
+                                    currentMarketPriceMwkPerKg(
+                                      alternative.food,
+                                    ) != null
+                                      ? ` · ${Math.round(currentMarketPriceMwkPerKg(alternative.food)!)} MWK/kg`
+                                      : ""}
+                                  </Button>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : null}
+                      </li>
+                    );
+                  })}
                 </ul>
+              ) : null}
+
+              {slotTotals &&
+              (slotTotals.values.energy_kcal != null ||
+                slotTotals.missing.length) ? (
+                <div className="mt-2 rounded-lg border border-border/60 bg-card/60 p-2">
+                  <p className="mb-1 text-[10.5px] font-semibold text-muted-foreground">
+                    {slot.label} nutrients
+                  </p>
+                  <NutrientTable
+                    values={slotTotals.values}
+                    missing={slotTotals.missing}
+                    compact
+                  />
+                </div>
               ) : null}
 
               <div className="mt-2 space-y-1.5">
                 <FoodPicker
                   foods={foods}
                   onSelect={(food) => addFood(slot.value, food)}
-                  placeholder={`Add a food to ${slot.label.toLowerCase()}`}
+                  preferMafoods
+                  avoidText={personalization.avoidText}
+                  onNoMatch={(query) => void requestMissingFood(query)}
+                  placeholder={`Add an MFCT food to ${slot.label.toLowerCase()}`}
                 />
                 {recipes.length > 0 ? (
                   <Select

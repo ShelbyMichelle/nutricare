@@ -60,6 +60,9 @@ const EMPTY = {
   meal_plan: "",
   exchanges: "",
   education_topics: "",
+  feeding_plan: "",
+  referral: "",
+  responsible: "",
   follow_up_plan: "",
   review_date: "",
   status: "active",
@@ -237,6 +240,9 @@ export default function InterventionPanel({
         meal_plan: form.meal_plan,
         exchanges: form.exchanges,
         education_topics: form.education_topics,
+        feeding_plan: form.feeding_plan,
+        referral: form.referral,
+        responsible: form.responsible,
         follow_up_plan: form.follow_up_plan,
         review_date: form.review_date || undefined,
         status: form.status || "active",
@@ -612,7 +618,7 @@ export default function InterventionPanel({
                 label="Education topics"
                 hint={
                   educationTopics.length
-                    ? "Tap a module topic to add it to the plan"
+                    ? "Tap a condition topic to add it. Full articles open from the patient education panel and library — not sports-only."
                     : undefined
                 }
               >
@@ -650,6 +656,47 @@ export default function InterventionPanel({
                       : undefined
                   }
                 />
+              </Field>
+            </div>
+            <div className="field-grid">
+              <Field label="Feeding plan">
+                <Textarea
+                  className="min-h-[60px]"
+                  value={form.feeding_plan}
+                  onChange={set("feeding_plan")}
+                  placeholder="Oral, enteral or ward feeding instructions"
+                />
+              </Field>
+              <Field label="Referral">
+                <Textarea
+                  className="min-h-[60px]"
+                  value={form.referral}
+                  onChange={set("referral")}
+                  placeholder="e.g. speech therapy, social support, clinic"
+                />
+              </Field>
+              <Field label="Responsible clinician / team">
+                <Input
+                  className="soft-input"
+                  value={form.responsible}
+                  onChange={set("responsible")}
+                  placeholder="Who owns follow-through"
+                />
+              </Field>
+              <Field label="Status">
+                <Select
+                  value={form.status}
+                  onValueChange={(v) => setForm((f) => ({ ...f, status: v }))}
+                >
+                  <SelectTrigger className="soft-input">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="active">Active</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="superseded">Superseded</SelectItem>
+                  </SelectContent>
+                </Select>
               </Field>
             </div>
             <Field label="Follow-up plan">

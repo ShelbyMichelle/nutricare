@@ -36,6 +36,9 @@ const UpdateSchema = z.object({
   meal_plan: z.string().nullable().optional(),
   exchanges: z.string().nullable().optional(),
   education_topics: z.string().nullable().optional(),
+  feeding_plan: z.string().nullable().optional(),
+  referral: z.string().nullable().optional(),
+  responsible: z.string().nullable().optional(),
   follow_up_plan: z.string().nullable().optional(),
   review_date: z.string().nullable().optional(),
   status: z.string().optional(),
@@ -121,6 +124,15 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           : {}),
         ...(payload.education_topics !== undefined
           ? { educationTopics: payload.education_topics }
+          : {}),
+        ...(payload.feeding_plan !== undefined
+          ? { feedingPlan: payload.feeding_plan }
+          : {}),
+        ...(payload.referral !== undefined
+          ? { referral: payload.referral }
+          : {}),
+        ...(payload.responsible !== undefined
+          ? { responsible: payload.responsible }
           : {}),
         ...(payload.follow_up_plan !== undefined
           ? { followUpPlan: payload.follow_up_plan }

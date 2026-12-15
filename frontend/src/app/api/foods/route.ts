@@ -9,6 +9,7 @@ import {
   foodInsertValues,
   serializeFood,
 } from "@/lib/food-serialize";
+import { ensureMafoodsFoods } from "@/lib/mafoods-ensure";
 import { foods } from "@/lib/schema";
 
 const CreateSchema = z
@@ -20,6 +21,7 @@ const CreateSchema = z
 export async function GET(request: NextRequest) {
   const auth = await requireUserRoute(request);
   if (isUnauthorizedResponse(auth)) return auth;
+  await ensureMafoodsFoods();
   const sort = request.nextUrl.searchParams.get("sort") ?? "name";
   const rows = await db
     .select()

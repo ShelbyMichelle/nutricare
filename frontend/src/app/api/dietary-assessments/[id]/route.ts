@@ -13,6 +13,12 @@ const UpdateSchema = z.object({
   method: z.string().min(1).optional(),
   recall_date: z.string().min(1).optional(),
   entries: z.array(z.record(z.string(), z.unknown())).optional(),
+  original_entries: z.array(z.record(z.string(), z.unknown())).optional(),
+  corrected: z.boolean().optional(),
+  energy_target_kcal: z.number().nullable().optional(),
+  protein_target_g: z.number().nullable().optional(),
+  fluid_target_ml: z.number().nullable().optional(),
+  fluid_target_method: z.string().nullable().optional(),
   frequency_notes: z.string().optional().nullable(),
   reference_standard_id: z.string().optional().nullable(),
   reference_name: z.string().optional().nullable(),
@@ -29,6 +35,12 @@ function serialize(row: typeof dietaryAssessments.$inferSelect) {
     method: row.method,
     recall_date: row.recallDate,
     entries: row.entries,
+    original_entries: row.originalEntries ?? [],
+    corrected: row.corrected ?? false,
+    energy_target_kcal: row.energyTargetKcal,
+    protein_target_g: row.proteinTargetG,
+    fluid_target_ml: row.fluidTargetMl,
+    fluid_target_method: row.fluidTargetMethod ?? "none",
     frequency_notes: row.frequencyNotes,
     reference_standard_id: row.referenceStandardId,
     reference_name: row.referenceName,
@@ -49,7 +61,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const [existing] = await db
-      .select({ patientId: dietaryAssessments.patientId })
+      .select()
       .from(dietaryAssessments)
       .where(eq(dietaryAssessments.id, id))
       .limit(1);
@@ -63,6 +75,25 @@ export async function PATCH(request: NextRequest, { params }: Params) {
     ) {
       return NextResponse.json({ detail: "Patient not found" }, { status: 404 });
     }
+    // Preserve the first-saved recall as original when a correction is saved.
+    let originalEntries = existing.originalEntries ?? [];
+    let corrected = existing.corrected ?? false;
+    if (payload.entries !== undefined) {
+      if (!originalEntries.length && existing.entries?.length) {
+        originalEntries = existing.entries;
+      }
+      if (
+        originalEntries.length &&
+        JSON.stringify(payload.entries) !== JSON.stringify(originalEntries)
+      ) {
+        corrected = true;
+      }
+    }
+    if (payload.original_entries !== undefined) {
+      originalEntries = payload.original_entries;
+    }
+    if (payload.corrected !== undefined) corrected = payload.corrected;
+
     const [row] = await db
       .update(dietaryAssessments)
       .set({
@@ -74,6 +105,20 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           ? { recallDate: payload.recall_date }
           : {}),
         ...(payload.entries !== undefined ? { entries: payload.entries } : {}),
+        originalEntries,
+        corrected,
+        ...(payload.energy_target_kcal !== undefined
+          ? { energyTargetKcal: payload.energy_target_kcal }
+          : {}),
+        ...(payload.protein_target_g !== undefined
+          ? { proteinTargetG: payload.protein_target_g }
+          : {}),
+        ...(payload.fluid_target_ml !== undefined
+          ? { fluidTargetMl: payload.fluid_target_ml }
+          : {}),
+        ...(payload.fluid_target_method !== undefined
+          ? { fluidTargetMethod: payload.fluid_target_method }
+          : {}),
         ...(payload.frequency_notes !== undefined
           ? { frequencyNotes: payload.frequency_notes }
           : {}),

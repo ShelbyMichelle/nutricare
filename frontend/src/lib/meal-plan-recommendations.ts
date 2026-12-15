@@ -100,7 +100,94 @@ export type UsualDietGapReport = {
 export type FoodSubstitution = {
   food: FoodRecord;
   reasons: string[];
+  /** Grams that approximately match the original item's energy. */
+  suggestedGrams?: number;
 };
+
+export type LifeStage =
+  | "child"
+  | "adolescent"
+  | "adult"
+  | "pregnancy"
+  | "breastfeeding";
+
+/** EatLove-style cooking skill used to bias meal generation. */
+export type CookingSkill = "beginner" | "intermediate" | "advanced";
+
+function preparationComplexity(food: FoodRecord) {
+  const text = `${food.preparation_state ?? ""} ${food.description ?? ""} ${food.notes ?? ""}`.toLowerCase();
+  if (/raw|fresh|boiled|steam|porridge|nsima|plain|soak/.test(text)) return 1;
+  if (/fried|roast|bake|grill|ferment|complex|stuff/.test(text)) return 3;
+  return 2;
+}
+
+/** Infer life stage from patient demographics and free-text clinical notes. */
+export function inferLifeStage(args: {
+  ageYears?: number | null;
+  gestationalAgeWeeks?: number | null;
+  notes?: string | null;
+  preferences?: string | null;
+}): LifeStage {
+  if (Number(args.gestationalAgeWeeks) > 0) return "pregnancy";
+  const text = `${args.notes ?? ""} ${args.preferences ?? ""}`.toLowerCase();
+  if (/\bbreast.?feed|\blactat|\bnursing\b/.test(text)) return "breastfeeding";
+  const age = Number(args.ageYears);
+  if (Number.isFinite(age)) {
+    if (age < 12) return "child";
+    if (age < 18) return "adolescent";
+  }
+  return "adult";
+}
+
+const MONTH_NAMES = [
+  "january",
+  "february",
+  "march",
+  "april",
+  "may",
+  "june",
+  "july",
+  "august",
+  "september",
+  "october",
+  "november",
+  "december",
+] as const;
+
+/** True when food seasonality mentions the given month (or is blank = year-round). */
+export function foodInSeason(
+  food: FoodRecord,
+  monthIndex = new Date().getMonth(),
+) {
+  const season = String(food.seasonality ?? "").trim().toLowerCase();
+  if (!season) return true;
+  if (/year.?round|all.?year|always|any/.test(season)) return true;
+  const month = MONTH_NAMES[Math.min(11, Math.max(0, monthIndex))];
+  const short = month.slice(0, 3);
+  return season.includes(month) || season.includes(short);
+}
+
+/** Short preparation / cooking cue for a meal-plan line. */
+export function mealPrepHint(args: {
+  food?: FoodRecord | null;
+  recipe?: RecipeRecord | null;
+}): string | null {
+  if (args.recipe) {
+    const method = String(args.recipe.cooking_method ?? "").trim();
+    const desc = String(args.recipe.description ?? "").trim();
+    if (method && desc) return `${method}. ${desc}`;
+    if (method) return method;
+    if (desc) return desc;
+    return "Follow the saved recipe method and portion per serving.";
+  }
+  const food = args.food;
+  if (!food) return null;
+  const bits = [food.preparation_state, food.description, food.notes]
+    .map((value) => String(value ?? "").trim())
+    .filter(Boolean);
+  if (bits.length) return bits.join(". ");
+  return "Weigh the edible portion; cook with minimal added oil/salt unless the plan specifies otherwise.";
+}
 
 /** Rough tissue-energy equivalent used only for illustrative projections. */
 export const KCAL_PER_KG_TISSUE = 7700;
@@ -183,11 +270,147 @@ function allergyTokens(raw?: string | null) {
     .filter((part) => part.length >= 3);
 }
 
+function foodHaystack(food: FoodRecord) {
+  return [
+    food.name,
+    food.english_name,
+    food.local_names,
+    food.regional_names,
+    food.food_group,
+    food.description,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+}
+
+/** True when a food name/group matches an allergy / intolerance token. */
 export function foodMatchesAllergy(food: FoodRecord, allergies?: string | null) {
   const tokens = allergyTokens(allergies);
   if (!tokens.length) return false;
-  const haystack = `${food.name} ${food.food_group ?? ""}`.toLowerCase();
+  const haystack = foodHaystack(food);
   return tokens.some((token) => haystack.includes(token));
+}
+
+/** True when food matches allergies, restrictions, or disliked foods. */
+export function foodMatchesAvoidText(
+  food: FoodRecord,
+  ...lists: Array<string | null | undefined>
+) {
+  return lists.some((list) => foodMatchesAllergy(food, list));
+}
+
+/** Soft preference: boost foods whose names appear in preference text. */
+export function foodMatchesPreference(
+  food: FoodRecord,
+  preferences?: string | null,
+) {
+  const tokens = allergyTokens(preferences);
+  if (!tokens.length) return false;
+  return tokens.some((token) => foodHaystack(food).includes(token));
+}
+
+export type MealConflict = {
+  mealKey?: string;
+  foodId: string;
+  foodName: string;
+  reason: "allergy" | "restriction" | "dislike" | "non_mfct";
+  detail: string;
+};
+
+/** Scan plan rows (and recipe ingredients) for allergy / restriction / MFCT issues. */
+export function scanMealPlanConflicts(args: {
+  meals: Array<{
+    key?: string;
+    kind?: string;
+    id: string;
+    name?: string;
+  }>;
+  foods: FoodRecord[];
+  recipes?: Array<{
+    id: string;
+    name?: string;
+    ingredients?: Array<{ food_id: string; food_name?: string | null }>;
+  }>;
+  allergies?: string | null;
+  restrictions?: string | null;
+  dislikes?: string | null;
+}): MealConflict[] {
+  const foodIndex = Object.fromEntries(args.foods.map((f) => [f.id, f]));
+  const recipeIndex = Object.fromEntries(
+    (args.recipes ?? []).map((r) => [r.id, r]),
+  );
+  const conflicts: MealConflict[] = [];
+
+  const checkFood = (
+    food: FoodRecord | undefined,
+    fallbackName: string,
+    mealKey?: string,
+  ) => {
+    if (!food) {
+      conflicts.push({
+        mealKey,
+        foodId: "",
+        foodName: fallbackName,
+        reason: "non_mfct",
+        detail: "Food is missing from the library — request an authorised MFCT addition or labelled alternative.",
+      });
+      return;
+    }
+    if (foodMatchesAllergy(food, args.allergies)) {
+      conflicts.push({
+        mealKey,
+        foodId: food.id,
+        foodName: food.name,
+        reason: "allergy",
+        detail: `Conflicts with recorded allergy/intolerance (${args.allergies}).`,
+      });
+    }
+    if (foodMatchesAllergy(food, args.restrictions)) {
+      conflicts.push({
+        mealKey,
+        foodId: food.id,
+        foodName: food.name,
+        reason: "restriction",
+        detail: `Conflicts with dietary restrictions (${args.restrictions}).`,
+      });
+    }
+    if (foodMatchesAllergy(food, args.dislikes)) {
+      conflicts.push({
+        mealKey,
+        foodId: food.id,
+        foodName: food.name,
+        reason: "dislike",
+        detail: `Matches a disliked food (${args.dislikes}).`,
+      });
+    }
+    if (food.provenance !== "mafoods_2019") {
+      conflicts.push({
+        mealKey,
+        foodId: food.id,
+        foodName: food.name,
+        reason: "non_mfct",
+        detail:
+          "Not an MFCT/MAFOODS entry. Prefer MFCT foods when available, or request authorised addition.",
+      });
+    }
+  };
+
+  for (const meal of args.meals) {
+    if (meal.kind === "recipe") {
+      const recipe = recipeIndex[meal.id];
+      for (const ingredient of recipe?.ingredients ?? []) {
+        checkFood(
+          foodIndex[ingredient.food_id],
+          ingredient.food_name ?? "Recipe ingredient",
+          meal.key,
+        );
+      }
+      continue;
+    }
+    checkFood(foodIndex[meal.id], meal.name ?? "Food", meal.key);
+  }
+  return conflicts;
 }
 
 const CAP_LABELS: Record<string, string> = {
@@ -301,14 +524,25 @@ function foodScore(
   purpose: PurposeKey,
   budgeted: boolean,
   deficitKeys: NutrientKey[] = [],
+  extras?: {
+    preferences?: string | null;
+    foodAvailability?: string | null;
+    preferInSeason?: boolean;
+    lifeStage?: LifeStage | null;
+    cookingSkill?: CookingSkill | null;
+  },
 ) {
   const energy = nutrientValue(food, "energy_kcal") ?? 0;
   const protein = nutrientValue(food, "protein_g") ?? 0;
   const fibre = nutrientValue(food, "fibre_g") ?? 0;
   const sodium = nutrientValue(food, "sodium_mg");
   const availableCarb = nutrientValue(food, "available_carbohydrate_g");
+  const iron = nutrientValue(food, "iron_mg") ?? 0;
+  const calcium = nutrientValue(food, "calcium_mg") ?? 0;
+  // MFCT/MAFOODS is the default clinical food source. Prefer it strongly even
+  // before administrator verification so meal plans stay Malawi-local.
   let score = food.verified ? 1.5 : 0;
-  if (food.provenance === "mafoods_2019") score += 0.5;
+  if (food.provenance === "mafoods_2019") score += 3.5;
   if (purpose === "sports") {
     const group = groupRole(food);
     score += protein * 0.22 + energy * 0.007;
@@ -333,6 +567,37 @@ function foodScore(
     const price = currentMarketPriceMwkPerKg(food) ?? 0;
     score -= (price / Math.max(energy, 1)) * 0.2;
   }
+  if (extras?.preferences && foodMatchesPreference(food, extras.preferences)) {
+    score += 2.2;
+  }
+  if (
+    extras?.foodAvailability &&
+    foodMatchesPreference(food, extras.foodAvailability)
+  ) {
+    score += 1.8;
+  }
+  if (extras?.preferInSeason) {
+    score += foodInSeason(food) ? 1.2 : -1.5;
+  }
+  if (
+    extras?.lifeStage === "pregnancy" ||
+    extras?.lifeStage === "breastfeeding"
+  ) {
+    score += protein * 0.12 + iron * 0.15 + calcium * 0.05;
+  } else if (
+    extras?.lifeStage === "child" ||
+    extras?.lifeStage === "adolescent"
+  ) {
+    score += protein * 0.1 + calcium * 0.002 + calcium * 0.08;
+  }
+  if (extras?.cookingSkill) {
+    const complexity = preparationComplexity(food);
+    if (extras.cookingSkill === "beginner") {
+      score += complexity === 1 ? 2 : complexity === 2 ? 0.3 : -2;
+    } else if (extras.cookingSkill === "advanced") {
+      score += complexity >= 2 ? 0.8 : 0;
+    }
+  }
   return score;
 }
 
@@ -346,6 +611,14 @@ function isUsable(food: FoodRecord, budgeted: boolean) {
   );
 }
 
+type ScoreExtras = {
+  preferences?: string | null;
+  foodAvailability?: string | null;
+  preferInSeason?: boolean;
+  lifeStage?: LifeStage | null;
+  cookingSkill?: CookingSkill | null;
+};
+
 function chooseFood(
   foods: FoodRecord[],
   role: string,
@@ -354,6 +627,7 @@ function chooseFood(
   useCount: Map<string, number>,
   deficitKeys: NutrientKey[] = [],
   excludeIds: Set<string> = new Set(),
+  extras?: ScoreExtras,
 ) {
   return foods
     .filter(
@@ -365,7 +639,7 @@ function chooseFood(
     .map((food) => ({
       food,
       score:
-        foodScore(food, purpose, budgeted, deficitKeys) -
+        foodScore(food, purpose, budgeted, deficitKeys, extras) -
         (useCount.get(food.id) ?? 0) * 0.8,
     }))
     .sort((a, b) => b.score - a.score)[0]?.food;
@@ -729,10 +1003,27 @@ export function generateMalawiMealPlan(args: {
   deficitKeys?: NutrientKey[];
   pathway?: PathwayRulesInput | null;
   allergies?: string | null;
+  restrictions?: string | null;
+  dislikes?: string | null;
+  preferences?: string | null;
+  foodAvailability?: string | null;
+  /** When true, soft-prefer foods marked in season for the current month. */
+  preferInSeason?: boolean;
+  lifeStage?: LifeStage | null;
+  cookingSkill?: CookingSkill | null;
+  /** Override pathway day count (1–7). */
+  dayCount?: number | null;
+  /** Only regenerate these days (defaults to all template days). */
+  days?: number[] | null;
+  /** Only regenerate these meal slots. */
+  slots?: string[] | null;
+  /** Exclude these food ids (e.g. when replacing a single item). */
+  excludeFoodIds?: string[] | null;
 }): MealGenerationResult {
   const { foods, purpose, targetEnergyKcal } = args;
   const deficitKeys = args.deficitKeys ?? [];
-  if (purpose === "paediatric") {
+  const lifeStage = args.lifeStage ?? null;
+  if (purpose === "paediatric" || lifeStage === "child") {
     return {
       meals: [],
       estimatedEnergyKcal: 0,
@@ -741,23 +1032,81 @@ export function generateMalawiMealPlan(args: {
       unpricedItems: 0,
       budgetExceeded: false,
       warnings: [
-        "The general generator is not suitable for paediatric plans. Use an individually reviewed paediatric care plan and build the meals with the treating team.",
+        "The general generator is not suitable for paediatric / child plans. Use an individually reviewed paediatric care plan and build the meals with the treating team.",
       ],
     };
   }
   const budgeted = Number(args.budgetMwk) > 0;
   const rules = args.pathway?.food_group_rules;
-  const pool = foods.filter(
+  const scoreExtras: ScoreExtras = {
+    preferences: args.preferences,
+    foodAvailability: args.foodAvailability,
+    preferInSeason: !!args.preferInSeason,
+    lifeStage,
+    cookingSkill: args.cookingSkill ?? null,
+  };
+  const excludeIds = new Set(args.excludeFoodIds ?? []);
+  const eligible = foods.filter(
     (food) =>
-      !isAvoided(food, rules) && !foodMatchesAllergy(food, args.allergies),
+      !excludeIds.has(food.id) &&
+      !isAvoided(food, rules) &&
+      !foodMatchesAvoidText(
+        food,
+        args.allergies,
+        args.restrictions,
+        args.dislikes,
+      ),
   );
-  const dayTemplates = resolveDayTemplates(args.pathway);
+  const mafoodsEligible = eligible.filter(
+    (food) => food.provenance === "mafoods_2019",
+  );
+  // Default food source for generation is the Malawian Food Composition Table.
+  const pool = mafoodsEligible.length ? mafoodsEligible : eligible;
+  const pathwayForDays: PathwayRulesInput = {
+    ...(args.pathway ?? {}),
+    day_count:
+      Number(args.dayCount) > 0
+        ? Number(args.dayCount)
+        : args.pathway?.day_count,
+  };
+  const dayTemplates = resolveDayTemplates(pathwayForDays).filter((template) =>
+    args.days?.length ? args.days.includes(template.day) : true,
+  );
   const useCount = new Map<string, number>();
   let meals: GeneratedMealItem[] = [];
   const warnings: string[] = [];
+  if (args.allergies) {
+    warnings.push(
+      `Allergies / intolerances applied — never recommending: ${args.allergies}.`,
+    );
+  }
+  if (args.restrictions) {
+    warnings.push(`Dietary restrictions applied: ${args.restrictions}.`);
+  }
+  if (args.dislikes) {
+    warnings.push(`Disliked foods avoided where possible: ${args.dislikes}.`);
+  }
+  if (lifeStage && lifeStage !== "adult") {
+    warnings.push(`Life stage personalisation: ${lifeStage}.`);
+  }
+  if (args.cookingSkill) {
+    warnings.push(
+      `Cooking skill applied: ${args.cookingSkill} (EatLove-style meal bias).`,
+    );
+  }
+  if (!mafoodsEligible.length && eligible.length) {
+    warnings.push(
+      "No Malawian Food Composition Table (MFCT/MAFOODS) foods were available, so the planner used other library foods. Import or restore MFCT as the default source.",
+    );
+  } else if (!eligible.length) {
+    warnings.push(
+      "No eligible MFCT foods remain after allergies, restrictions and pathway avoid rules. Review the patient profile or broaden the food library.",
+    );
+  }
 
   for (const dayTemplate of dayTemplates) {
     for (const planSlot of dayTemplate.slots) {
+      if (args.slots?.length && !args.slots.includes(planSlot.slot)) continue;
       const roles = (planSlot.roles?.length
         ? planSlot.roles
         : [{ group: GROUPS.staples, share: 1 }]
@@ -770,8 +1119,8 @@ export function generateMalawiMealPlan(args: {
         const preferred = [...candidates].sort(
           (a, b) =>
             preferBoost(b, rules) - preferBoost(a, rules) ||
-            foodScore(b, purpose, budgeted, deficitKeys) -
-              foodScore(a, purpose, budgeted, deficitKeys),
+            foodScore(b, purpose, budgeted, deficitKeys, scoreExtras) -
+              foodScore(a, purpose, budgeted, deficitKeys, scoreExtras),
         );
         const food =
           chooseFood(
@@ -781,15 +1130,26 @@ export function generateMalawiMealPlan(args: {
             budgeted,
             useCount,
             deficitKeys,
+            excludeIds,
+            scoreExtras,
           ) ??
-          chooseFood(pool, role, purpose, budgeted, useCount, deficitKeys);
+          chooseFood(
+            pool,
+            role,
+            purpose,
+            budgeted,
+            useCount,
+            deficitKeys,
+            excludeIds,
+            scoreExtras,
+          );
         if (!food) return [];
         useCount.set(food.id, (useCount.get(food.id) ?? 0) + 1);
         return [{ food, share }];
       });
       if (selected.length !== roles.length) {
         warnings.push(
-          `Day ${dayTemplate.day}: some ${planSlot.slot} food groups were unavailable in the current food library.`,
+          `Day ${dayTemplate.day}: some ${planSlot.slot} food groups were unavailable after allergy/restriction filters.`,
         );
       }
       const shareTotal = selected.reduce((sum, item) => sum + item.share, 0);
@@ -845,7 +1205,10 @@ export function generateMalawiMealPlan(args: {
   }
 
   const totals = estimateMealNutrientTotals(meals, foods);
-  const perDayDivisor = Math.max(1, dayTemplates.length);
+  const perDayDivisor = Math.max(
+    1,
+    Number(pathwayForDays.day_count) || dayTemplates.length || 1,
+  );
   const dailyTotals = Object.fromEntries(
     Object.entries(totals).map(([key, value]) => [key, value / perDayDivisor]),
   );
@@ -941,6 +1304,13 @@ export function suggestFoodSubstitutions(args: {
   deficitKeys?: NutrientKey[];
   pathway?: PathwayRulesInput | null;
   allergies?: string | null;
+  restrictions?: string | null;
+  dislikes?: string | null;
+  preferences?: string | null;
+  foodAvailability?: string | null;
+  preferInSeason?: boolean;
+  lifeStage?: LifeStage | null;
+  cookingSkill?: CookingSkill | null;
   /** Current plan totals excluding this item; used to prefer swaps that stay under caps. */
   otherTotals?: Partial<Record<string, number>>;
   portionGrams?: number;
@@ -954,6 +1324,15 @@ export function suggestFoodSubstitutions(args: {
   const caps = args.pathway?.nutrient_caps ?? {};
   const grams = Number(args.portionGrams) > 0 ? Number(args.portionGrams) : 100;
   const rules = args.pathway?.food_group_rules;
+  const scoreExtras: ScoreExtras = {
+    preferences: args.preferences,
+    foodAvailability: args.foodAvailability,
+    preferInSeason: !!args.preferInSeason,
+    lifeStage: args.lifeStage,
+    cookingSkill: args.cookingSkill ?? null,
+  };
+  const originalEnergy =
+    ((nutrientValue(args.food, "energy_kcal") ?? 0) * grams) / 100;
 
   return args.foods
     .filter(
@@ -961,14 +1340,24 @@ export function suggestFoodSubstitutions(args: {
         food.id !== args.food.id &&
         groupRole(food) === role &&
         !isAvoided(food, rules) &&
-        !foodMatchesAllergy(food, args.allergies) &&
+        !foodMatchesAvoidText(
+          food,
+          args.allergies,
+          args.restrictions,
+          args.dislikes,
+        ) &&
         isUsable(food, requirePrice),
     )
     .map((food) => {
       const reasons: string[] = [];
       let score =
-        foodScore(food, args.purpose, requirePrice, deficitKeys) +
+        foodScore(food, args.purpose, requirePrice, deficitKeys, scoreExtras) +
         preferBoost(food, rules);
+      const altEnergyPer100 = nutrientValue(food, "energy_kcal") ?? 0;
+      const suggestedGrams =
+        altEnergyPer100 > 0 && originalEnergy > 0
+          ? Math.max(5, Math.round((originalEnergy / altEnergyPer100) * 100))
+          : grams;
       const price = currentMarketPriceMwkPerKg(food);
       if (
         requirePrice &&
@@ -994,7 +1383,7 @@ export function suggestFoodSubstitutions(args: {
           if (bound.max == null) continue;
           const per100 = nutrientValue(food, key as NutrientKey) ?? 0;
           const projected =
-            (args.otherTotals[key] ?? 0) + (per100 * grams) / 100;
+            (args.otherTotals[key] ?? 0) + (per100 * suggestedGrams) / 100;
           if (projected > bound.max) {
             withinCaps = false;
             break;
@@ -1008,17 +1397,32 @@ export function suggestFoodSubstitutions(args: {
         }
       }
       if (food.provenance === "mafoods_2019") reasons.push("MAFOODS");
+      else reasons.push("non-MFCT — prefer MAFOODS");
       if (preferBoost(food, rules) > 0) reasons.push("pathway prefer");
+      if (foodMatchesPreference(food, args.preferences)) {
+        reasons.push("matches preference");
+        score += 1;
+      }
+      if (args.preferInSeason && foodInSeason(food)) {
+        reasons.push("in season");
+        score += 0.6;
+      }
+      if (suggestedGrams !== grams) reasons.push(`~${suggestedGrams} g`);
       if (!reasons.length) reasons.push("same food group");
       return {
         food,
         reasons: [...new Set(reasons)].slice(0, 4),
+        suggestedGrams,
         score,
       };
     })
     .sort((a, b) => b.score - a.score)
     .slice(0, 5)
-    .map(({ food, reasons }) => ({ food, reasons }));
+    .map(({ food, reasons, suggestedGrams }) => ({
+      food,
+      reasons,
+      suggestedGrams,
+    }));
 }
 
 export function estimateObservedWeightTrajectory(
@@ -1108,3 +1512,4 @@ export function estimatePlanWeightTrajectory(args: {
       "Illustrative estimate, not a guarantee. Actual weight change depends on adherence, health, activity and individual metabolism.",
   };
 }
+

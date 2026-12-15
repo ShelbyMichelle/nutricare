@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import {
   AlertTriangle,
   BookMarked,
   Calculator,
   CheckCircle2,
   Info,
+  Save,
 } from "lucide-react";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -26,8 +34,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import { api } from "@/lib/entities";
 import { fmtNumber, TONE_CLASSES } from "@/lib/format";
 import {
+  buildFormulaAuditPayload,
   calculate,
   getFormula,
   runTests,
@@ -58,30 +69,100 @@ export default function FormulaDialog({
 
   const [inputs, setInputs] = useState<Record<string, string>>(initial);
   const [result, setResult] = useState<FormulaResult | null>(null);
+  const [overrideEnabled, setOverrideEnabled] = useState(false);
+  const [overrideValue, setOverrideValue] = useState("");
+  const [overrideReason, setOverrideReason] = useState("");
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     setInputs(initial);
     setResult(null);
+    setOverrideEnabled(false);
+    setOverrideValue("");
+    setOverrideReason("");
   }, [initial]);
 
   if (!formula) return null;
 
   const tests = runTests(formula);
   const available = formula.status === "available";
+  const allowsOverride = !!formula.allowsOverride;
 
   function onOpenChangeLocal(next: boolean) {
     if (!next) {
       setInputs(initial);
       setResult(null);
+      setOverrideEnabled(false);
+      setOverrideValue("");
+      setOverrideReason("");
     }
     onOpenChange(next);
+  }
+
+  async function saveCalculation() {
+    if (!formula || result?.value == null) return;
+    const calculated = result.value;
+    const finalValue = overrideEnabled
+      ? Number(overrideValue)
+      : calculated;
+    if (overrideEnabled) {
+      if (!Number.isFinite(finalValue)) {
+        toast.error("Enter a valid override value.");
+        return;
+      }
+      if (!overrideReason.trim()) {
+        toast.error("Record the reason for overriding the calculated requirement.");
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      const payload = buildFormulaAuditPayload({
+        formula,
+        inputs,
+        calculatedValue: calculated,
+        finalValue,
+        overridden: overrideEnabled,
+        overrideReason,
+        detail: result.detail ?? null,
+      });
+      await api.entities.FormulaCalculation.create({
+        formula_id: payload.formula_id,
+        equation_name: payload.equation_name,
+        reference: payload.reference,
+        reference_year: payload.reference_year,
+        source_label: payload.source_label,
+        age_band: payload.age_band,
+        sex: payload.sex,
+        weight_kg: payload.weight_kg,
+        height_cm: payload.height_cm,
+        factor: payload.factor,
+        units: payload.units,
+        calculated_value: payload.calculated_value,
+        final_value: payload.final_value,
+        overridden: payload.overridden,
+        override_reason: payload.override_reason,
+        inputs: payload.inputs,
+        detail: payload.detail,
+        calculated_at: payload.calculated_at,
+      });
+      toast.success("Calculation saved to the audit log.");
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Could not save the calculation log",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <Dialog open={open} onOpenChange={onOpenChangeLocal}>
       <DialogContent className="max-h-[92vh] max-w-2xl overflow-y-auto scrollbar-slim">
         <DialogHeader>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge variant="secondary" className="rounded-full text-[10.5px]">
               {formula.category}
             </Badge>
@@ -95,9 +176,17 @@ export default function FormulaDialog({
             >
               {available ? "Available" : "Planned"}
             </Badge>
+            {formula.sourceLabel ? (
+              <Badge variant="outline" className="rounded-full text-[10.5px]">
+                {formula.sourceLabel}
+                {formula.referenceYear != null
+                  ? ` · ${formula.referenceYear}`
+                  : ""}
+              </Badge>
+            ) : null}
           </div>
           <DialogTitle className="pt-1 text-left">{formula.name}</DialogTitle>
-          <DialogDescription className="text-left">
+          <DialogDescription className="text-left whitespace-pre-line">
             {formula.equation}
           </DialogDescription>
         </DialogHeader>
@@ -138,7 +227,10 @@ export default function FormulaDialog({
                       </SelectTrigger>
                       <SelectContent>
                         {field.options.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
+                          <SelectItem
+                            key={option.value || option.label}
+                            value={option.value || "__choose__"}
+                          >
                             {option.label}
                           </SelectItem>
                         ))}
@@ -166,7 +258,13 @@ export default function FormulaDialog({
             </div>
             <Button
               className="mt-3 w-full rounded-xl"
-              onClick={() => setResult(calculate(formula, inputs))}
+              onClick={() => {
+                const next = calculate(formula, inputs);
+                setResult(next);
+                if (next.value != null) {
+                  setOverrideValue(String(Math.round(next.value * 10) / 10));
+                }
+              }}
             >
               Calculate
             </Button>
@@ -177,33 +275,99 @@ export default function FormulaDialog({
               </p>
             ) : null}
             {result?.value != null ? (
-              <div className="mt-3 rounded-xl border border-primary/15 bg-white p-3.5">
-                <p className="font-display text-[24px] font-semibold text-primary">
-                  {fmtNumber(result.value)}{" "}
-                  <span className="text-[12px] font-medium text-muted-foreground">
-                    {formula.units}
-                  </span>
-                </p>
-                {result.interpretation ? (
-                  <span
-                    className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${
-                      TONE_CLASSES[result.interpretation.tone ?? "gray"]
-                    }`}
-                  >
-                    {result.interpretation.label}
-                  </span>
-                ) : null}
-                {result.detail?.map((row) => (
-                  <p
-                    key={row.label}
-                    className="mt-1.5 text-[11.5px] text-muted-foreground"
-                  >
-                    <span className="font-medium text-foreground">
-                      {row.label}:
-                    </span>{" "}
-                    {row.value}
+              <div className="mt-3 space-y-3 rounded-xl border border-primary/15 bg-white p-3.5">
+                <div>
+                  <p className="text-[11px] font-medium text-muted-foreground">
+                    Calculated result
                   </p>
-                ))}
+                  <p className="font-display text-[24px] font-semibold text-primary">
+                    {fmtNumber(result.value)}{" "}
+                    <span className="text-[12px] font-medium text-muted-foreground">
+                      {formula.units}
+                    </span>
+                  </p>
+                  {result.interpretation ? (
+                    <span
+                      className={`mt-1 inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ${
+                        TONE_CLASSES[result.interpretation.tone ?? "gray"]
+                      }`}
+                    >
+                      {result.interpretation.label}
+                    </span>
+                  ) : null}
+                  {result.detail?.map((row) => (
+                    <p
+                      key={row.label}
+                      className="mt-1.5 text-[11.5px] text-muted-foreground"
+                    >
+                      <span className="font-medium text-foreground">
+                        {row.label}:
+                      </span>{" "}
+                      {row.value}
+                    </p>
+                  ))}
+                </div>
+
+                {allowsOverride ? (
+                  <div className="space-y-2 rounded-xl border border-border/70 bg-muted/30 p-3">
+                    <label className="flex items-center gap-2 text-[12px] font-medium">
+                      <input
+                        type="checkbox"
+                        className="h-3.5 w-3.5"
+                        checked={overrideEnabled}
+                        onChange={(event) =>
+                          setOverrideEnabled(event.target.checked)
+                        }
+                      />
+                      Override calculated requirement
+                    </label>
+                    {overrideEnabled ? (
+                      <>
+                        <div className="space-y-1">
+                          <Label className="text-[12px]">
+                            Documented requirement ({formula.units})
+                          </Label>
+                          <Input
+                            type="number"
+                            className="h-10 rounded-xl bg-white"
+                            value={overrideValue}
+                            onChange={(event) =>
+                              setOverrideValue(event.target.value)
+                            }
+                          />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[12px]">
+                            Reason for override (required)
+                          </Label>
+                          <Textarea
+                            className="min-h-[72px] rounded-xl bg-white text-[12px]"
+                            value={overrideReason}
+                            onChange={(event) =>
+                              setOverrideReason(event.target.value)
+                            }
+                            placeholder="e.g. Measured REE available; protocol dose; clinical judgement…"
+                          />
+                        </div>
+                      </>
+                    ) : null}
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      className="w-full"
+                      disabled={saving}
+                      onClick={() => void saveCalculation()}
+                    >
+                      <Save className="h-3.5 w-3.5" />
+                      {saving ? "Saving…" : "Save calculation for audit"}
+                    </Button>
+                    <p className="text-[10.5px] text-muted-foreground">
+                      Stores equation name, reference year, age band, sex,
+                      weight, height, factor, values and timestamp.
+                    </p>
+                  </div>
+                ) : null}
               </div>
             ) : null}
           </section>

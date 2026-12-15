@@ -19,6 +19,22 @@ KEYS = [
 GROUPS={"MW01":"staples","MW02":"legumes","MW03":"animal","MW04":"vegetables","MW05":"fruits","MW06":"fats","MW07":"baby_foods","MW08":"other"}
 EXPECTED={"MW01":70,"MW02":19,"MW03":69,"MW04":36,"MW05":25,"MW06":5,"MW07":84,"MW08":8}
 number=re.compile(r"^[+-]?(?:\d+\.?\d*|\.\d+)$")
+name_local=re.compile(r"^(.*?)\s*,?\s*\(([^)]+)\)\s*$")
+
+def split_mfct_name(raw: str):
+    text=(raw or "").strip()
+    match=name_local.match(text)
+    if not match:
+        return text, text or None, None, (f"MFCT food record: {text}." if text else None)
+    english=match.group(1).rstrip(", ").strip() or text
+    local=" / ".join(part.strip() for part in match.group(2).split("/") if part.strip())
+    description=(
+        f"{english}. Local name(s): {local}. Source: Malawian Food Composition Table 2019 (MAFOODS/MFCT)."
+        if local else
+        f"{english}. Source: Malawian Food Composition Table 2019 (MAFOODS/MFCT)."
+    )
+    return text, english, local or None, description
+
 records=[]
 with CSV.open(encoding="utf-8-sig",newline="") as f:
     for row in csv.DictReader(f):
@@ -47,9 +63,14 @@ with CSV.open(encoding="utf-8-sig",newline="") as f:
         origins={k:("borrowed" if v=="borrowed" else "malawi_analytical") for k,v in json.loads(row["nutrient_origins"]).items()}
         if "available_carbohydrate_g" in origins: origins["carb_g"]=origins["available_carbohydrate_g"]
         group_code=row["food_group"]
+        published_name, english_name, local_names, description = split_mfct_name(row["name"])
+        csv_english=(row.get("english_name") or "").strip() or None
+        csv_local=(row.get("local_names") or "").strip() or None
         records.append({
-            "id":str(uuid.uuid4()),"name":row["name"],"english_name":None,"food_code":row["food_code"],
-            "local_names":None,"food_group":GROUPS[group_code],"preparation_state":"not_stated",
+            "id":str(uuid.uuid4()),"name":published_name,
+            "english_name":csv_english or english_name,"food_code":row["food_code"],
+            "local_names":csv_local or local_names,"description":description,
+            "food_group":GROUPS[group_code],"preparation_state":"not_stated",
             "provenance":"mafoods_2019","data_quality":"mafoods_published",
             "dataset_edition":"MAFOODS 1st edition, 2019","dataset_version":"July 2019 publication",
             "source":"Malawian Food Composition Table 2019 (MAFOODS)",

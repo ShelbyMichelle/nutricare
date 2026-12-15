@@ -47,6 +47,7 @@ const EMPTY = {
   outcome: "partially_met",
   summary: "",
   barriers: "",
+  intervention_changes: "",
   next_steps: "",
   next_review_date: "",
 };
@@ -237,6 +238,7 @@ export default function EvaluationPanel({
         })),
         summary: form.summary,
         barriers: form.barriers,
+        intervention_changes: form.intervention_changes,
         next_steps: form.next_steps,
         next_review_date: form.next_review_date || undefined,
       };
@@ -548,6 +550,14 @@ export default function EvaluationPanel({
                 placeholder="e.g. household food shortage in January; nausea in the morning"
               />
             </Field>
+            <Field label="Intervention changes">
+              <Textarea
+                className="min-h-[70px]"
+                value={form.intervention_changes}
+                onChange={set("intervention_changes")}
+                placeholder="What changed in the plan since the last visit"
+              />
+            </Field>
             <Field label="Next steps">
               <Textarea
                 className="min-h-[70px]"
@@ -641,9 +651,33 @@ export default function EvaluationPanel({
                   ) : null}
                 </div>
                 <p className="mt-2 text-[12.5px] leading-relaxed">{e.summary}</p>
+                {(e.goal_outcomes ?? []).length ? (
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {(e.goal_outcomes ?? []).map((goal) => {
+                      const meta = OUTCOMES.find((o) => o.value === goal.status);
+                      return (
+                        <span
+                          key={`${e.id}-${goal.goal_id}`}
+                          className={cn(
+                            "rounded-full px-2 py-0.5 text-[10.5px] font-semibold ring-1",
+                            TONE_CLASSES[meta?.tone ?? "gray"],
+                          )}
+                        >
+                          {meta?.label ?? goal.status}
+                          {goal.note ? `: ${goal.note}` : ""}
+                        </span>
+                      );
+                    })}
+                  </div>
+                ) : null}
                 {e.barriers ? (
                   <p className="mt-1 text-[11.5px] text-muted-foreground">
                     Barriers: {e.barriers}
+                  </p>
+                ) : null}
+                {e.intervention_changes ? (
+                  <p className="mt-1 text-[11.5px] text-muted-foreground">
+                    Changes: {e.intervention_changes}
                   </p>
                 ) : null}
                 {e.next_steps ? (

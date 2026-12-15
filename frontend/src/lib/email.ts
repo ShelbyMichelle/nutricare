@@ -1,8 +1,16 @@
+export type SendEmailAttachment = {
+  filename: string;
+  /** Base64-encoded file contents (Resend API). */
+  content: string;
+  contentType?: string;
+};
+
 export type SendEmailInput = {
   to: string;
   subject: string;
   text: string;
   html: string;
+  attachments?: SendEmailAttachment[];
 };
 
 export type SendEmailResult =
@@ -42,6 +50,15 @@ export async function sendEmail(input: SendEmailInput): Promise<SendEmailResult>
         subject: input.subject,
         text: input.text,
         html: input.html,
+        ...(input.attachments?.length
+          ? {
+              attachments: input.attachments.map((file) => ({
+                filename: file.filename,
+                content: file.content,
+                content_type: file.contentType,
+              })),
+            }
+          : {}),
       }),
     });
 

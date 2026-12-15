@@ -28,6 +28,10 @@ const UpdateSchema = z.object({
   previous_weight_kg: z.number().nullable().optional(),
   percent_weight_change: z.number().nullable().optional(),
   weight_history: z.string().nullable().optional(),
+  reason_for_visit: z.string().nullable().optional(),
+  medical_history: z.string().nullable().optional(),
+  medical_diagnosis: z.string().nullable().optional(),
+  symptoms: z.string().nullable().optional(),
   clinical_findings: z.string().nullable().optional(),
   medications: z.string().nullable().optional(),
   labs: z.array(z.record(z.string(), z.unknown())).optional(),
@@ -36,10 +40,16 @@ const UpdateSchema = z.object({
   preferences: z.string().nullable().optional(),
   food_availability: z.string().nullable().optional(),
   dietary_recall: z.string().nullable().optional(),
+  usual_intake: z.string().nullable().optional(),
   food_frequency: z.string().nullable().optional(),
+  dietary_restrictions: z.string().nullable().optional(),
+  feeding_difficulties: z.string().nullable().optional(),
+  nfpe_findings: z.string().nullable().optional(),
+  social_context: z.string().nullable().optional(),
   supplements: z.string().nullable().optional(),
   athlete_session: AthleteSessionSchema.optional(),
   notes: z.string().nullable().optional(),
+  status: z.string().optional(),
 });
 
 type Params = { params: Promise<{ id: string }> };
@@ -109,6 +119,18 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(payload.weight_history !== undefined
           ? { weightHistory: payload.weight_history }
           : {}),
+        ...(payload.reason_for_visit !== undefined
+          ? { reasonForVisit: payload.reason_for_visit }
+          : {}),
+        ...(payload.medical_history !== undefined
+          ? { medicalHistory: payload.medical_history }
+          : {}),
+        ...(payload.medical_diagnosis !== undefined
+          ? { medicalDiagnosis: payload.medical_diagnosis }
+          : {}),
+        ...(payload.symptoms !== undefined
+          ? { symptoms: payload.symptoms }
+          : {}),
         ...(payload.clinical_findings !== undefined
           ? { clinicalFindings: payload.clinical_findings }
           : {}),
@@ -131,8 +153,23 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         ...(payload.dietary_recall !== undefined
           ? { dietaryRecall: payload.dietary_recall }
           : {}),
+        ...(payload.usual_intake !== undefined
+          ? { usualIntake: payload.usual_intake }
+          : {}),
         ...(payload.food_frequency !== undefined
           ? { foodFrequency: payload.food_frequency }
+          : {}),
+        ...(payload.dietary_restrictions !== undefined
+          ? { dietaryRestrictions: payload.dietary_restrictions }
+          : {}),
+        ...(payload.feeding_difficulties !== undefined
+          ? { feedingDifficulties: payload.feeding_difficulties }
+          : {}),
+        ...(payload.nfpe_findings !== undefined
+          ? { nfpeFindings: payload.nfpe_findings }
+          : {}),
+        ...(payload.social_context !== undefined
+          ? { socialContext: payload.social_context }
           : {}),
         ...(payload.supplements !== undefined
           ? { supplements: payload.supplements }
@@ -141,6 +178,7 @@ export async function PATCH(request: NextRequest, { params }: Params) {
           ? { athleteSession: payload.athlete_session }
           : {}),
         ...(payload.notes !== undefined ? { notes: payload.notes } : {}),
+        ...(payload.status !== undefined ? { status: payload.status } : {}),
         updatedAt: new Date(),
       })
       .where(eq(assessments.id, id))

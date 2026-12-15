@@ -172,10 +172,16 @@ export type DietaryEntryInput = {
   food_id: string;
   food_name?: string;
   meal?: string;
+  /** Clock time eaten/drunk, HH:MM */
+  eaten_at?: string | null;
+  /** Preparation as consumed (boiled, fried, …) — not the food-library state alone */
+  preparation_method?: string | null;
   amount?: number | string;
   unit?: string;
   grams?: number | null;
   method?: string;
+  /** Beverage / fluid source for fluid intake (not food moisture). */
+  counts_as_fluid?: boolean | null;
   food?: FoodRecord | null;
 };
 
@@ -193,9 +199,31 @@ export type AdequacyRow = {
   unit: string;
   actual: number | null;
   reference: number | null;
+  /** actual − reference (same unit); null when either side missing */
+  difference: number | null;
   percent: number | null;
   status: AdequacyStatus;
 };
+
+export const PREPARATION_METHODS = [
+  { value: "as_eaten", label: "As eaten / not stated" },
+  { value: "raw", label: "Raw" },
+  { value: "boiled", label: "Boiled" },
+  { value: "steamed", label: "Steamed" },
+  { value: "fried", label: "Fried" },
+  { value: "roasted", label: "Roasted / baked" },
+  { value: "grilled", label: "Grilled" },
+  { value: "mashed", label: "Mashed" },
+  { value: "other", label: "Other" },
+] as const;
+
+export const FLUID_TARGET_METHODS = [
+  { value: "manual", label: "Manual clinical target" },
+  { value: "intervention", label: "From active intervention prescription" },
+  { value: "adult_fluid", label: "Adult mL/kg estimate (library)" },
+  { value: "holliday_segar", label: "Holliday–Segar paediatric estimate (library)" },
+  { value: "none", label: "No fluid target" },
+] as const;
 
 export type ScaledPart = {
   label?: string;
@@ -823,7 +851,7 @@ export const ADEQUACY_LABELS: Record<AdequacyStatus, string> = {
   unknown: "Not calculable",
 };
 
-/** Intake compared with a selected reference standard. Never a diagnosis. */
+/** Intake compared with a selected reference / target. Never a diagnosis. */
 export function adequacyRows(
   dayTotals: { values?: NutrientValues } | NutrientValues | null | undefined,
   referenceValues: ReferenceValue[] = [],
@@ -833,24 +861,76 @@ export function adequacyRows(
       ? dayTotals.values
       : ((dayTotals as NutrientValues | null | undefined) ?? {});
 
+  const values = source as Record<string, number | null | undefined>;
   return referenceValues
     .filter((row) => numOrNull(row.amount) !== null)
     .map((row) => {
-      const meta = metaOf(row.key);
+      const isFluid = row.key === "fluid_ml";
+      const meta = isFluid
+        ? { label: "Fluid", unit: "ml" }
+        : metaOf(row.key as NutrientKey);
       const reference = numOrNull(row.amount);
-      const actual = numOrNull(source[row.key as NutrientKey]);
+      const actual = numOrNull(values[row.key]);
       const percent =
-        actual === null || !reference ? null : (actual / reference) * 100;
+        actual === null || !reference || reference === 0
+          ? null
+          : (actual / reference) * 100;
+      const difference =
+        actual === null || reference === null ? null : actual - reference;
       return {
         key: row.key,
         label: meta.label,
         unit: row.unit || meta.unit,
         actual,
         reference,
+        difference,
         percent,
         status: adequacyStatus(percent),
       };
     });
+}
+
+/**
+ * Beverage / fluid-source intake in ml. Separate from food moisture_g.
+ * Defaults: food_group "drinks" counts as fluid unless counts_as_fluid is false.
+ */
+export function fluidIntakeMl(
+  entries: DietaryEntryInput[] = [],
+  foodIndex: Record<string, FoodRecord> = {},
+): number | null {
+  let total = 0;
+  let any = false;
+  for (const row of entries) {
+    const food = row.food ?? foodIndex[row.food_id];
+    const counts = row.counts_as_fluid ?? food?.food_group === "drinks";
+    if (!counts) continue;
+    const amount = numOrNull(row.amount);
+    const unit = String(row.unit ?? "g");
+    if (unit === "ml" && amount != null) {
+      total += amount;
+      any = true;
+      continue;
+    }
+    const grams = numOrNull(row.grams);
+    if (grams == null || grams <= 0) continue;
+    const density = numOrNull(food?.density_g_per_ml);
+    total += density && density > 0 ? grams / density : grams;
+    any = true;
+  }
+  return any ? total : null;
+}
+
+/** Compact per-meal macros for the recall summary. */
+export function mealMacroSummary(slotTotals: {
+  values?: NutrientValues | null;
+}) {
+  const v = slotTotals.values ?? {};
+  return {
+    energy_kcal: numOrNull(v.energy_kcal),
+    protein_g: numOrNull(v.protein_g),
+    carb_g: numOrNull(v.carb_g) ?? numOrNull(v.available_carbohydrate_g),
+    fat_g: numOrNull(v.fat_g),
+  };
 }
 
 /** Convert an entered amount to grams using only recorded weights. */

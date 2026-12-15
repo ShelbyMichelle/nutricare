@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/select";
 import { asArray } from "@/hooks/usePatientRecords";
 import { useWorkspace } from "@/hooks/useWorkspace";
+import { CLINICAL_MODULES } from "@/lib/clinical-modules";
 import { api } from "@/lib/entities";
 import { fmtDate } from "@/lib/format";
 
@@ -43,7 +44,9 @@ export default function EducationPage() {
   const { role, isAdmin } = useWorkspace();
   const searchParams = useSearchParams();
   const deepLinkId = searchParams.get("id");
+  const conditionParam = searchParams.get("condition") ?? "all";
   const [search, setSearch] = useState("");
+  const [conditionFilter, setConditionFilter] = useState(conditionParam);
   const [audienceOverride, setAudienceOverride] = useState<string | null>(
     null,
   );
@@ -52,9 +55,14 @@ export default function EducationPage() {
     undefined,
   );
   const [seenDeepLink, setSeenDeepLink] = useState(deepLinkId);
+  const [seenCondition, setSeenCondition] = useState(conditionParam);
   if (deepLinkId !== seenDeepLink) {
     setSeenDeepLink(deepLinkId);
     setPickedId(undefined);
+  }
+  if (conditionParam !== seenCondition) {
+    setSeenCondition(conditionParam);
+    setConditionFilter(conditionParam || "all");
   }
   const audience =
     audienceOverride ?? (role === "patient" ? "patient" : "all");
@@ -69,8 +77,14 @@ export default function EducationPage() {
 
   const items = useMemo(() => {
     const term = search.trim().toLowerCase();
+    const conditionKey = conditionFilter === "all" ? "" : conditionFilter;
+    const moduleName =
+      CLINICAL_MODULES.find((m) => m.key === conditionKey)?.name?.toLowerCase() ??
+      "";
     return (contentQuery.data ?? []).filter((c) => {
       if (!isAdmin && c.status !== "published") return false;
+      const haystack =
+        `${c.title ?? ""} ${c.summary ?? ""} ${c.condition ?? ""} ${c.category ?? ""}`.toLowerCase();
       const matchTerm =
         !term ||
         c.title?.toLowerCase().includes(term) ||
@@ -80,9 +94,15 @@ export default function EducationPage() {
         audience === "all" ||
         c.audience === audience ||
         c.audience === "all";
-      return matchTerm && matchAudience;
+      const matchCondition =
+        !conditionKey ||
+        haystack.includes(conditionKey) ||
+        (moduleName
+          ? haystack.includes(moduleName.split(" ")[0]!)
+          : false);
+      return matchTerm && matchAudience && matchCondition;
     });
-  }, [contentQuery.data, search, audience, isAdmin]);
+  }, [contentQuery.data, search, audience, isAdmin, conditionFilter]);
 
   const activeId = pickedId === undefined ? deepLinkId : pickedId;
   const active = useMemo(() => {
@@ -121,6 +141,22 @@ export default function EducationPage() {
             aria-label="Search education"
           />
         </div>
+        <Select
+          value={conditionFilter}
+          onValueChange={(v) => setConditionFilter(v ?? "all")}
+        >
+          <SelectTrigger className="h-10 rounded-xl sm:w-[200px]">
+            <SelectValue placeholder="Condition" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All conditions</SelectItem>
+            {CLINICAL_MODULES.map((module) => (
+              <SelectItem key={module.key} value={module.key}>
+                {module.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Select
           value={audience}
           onValueChange={(v) => setAudienceOverride(v ?? "all")}

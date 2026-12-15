@@ -182,6 +182,13 @@ CREATE TABLE IF NOT EXISTS dietary_assessments (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
+ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS original_entries JSONB NOT NULL DEFAULT '[]'::jsonb;
+ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS corrected BOOLEAN NOT NULL DEFAULT false;
+ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS energy_target_kcal DOUBLE PRECISION;
+ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS protein_target_g DOUBLE PRECISION;
+ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS fluid_target_ml DOUBLE PRECISION;
+ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS fluid_target_method TEXT DEFAULT 'none';
+
 CREATE INDEX IF NOT EXISTS dietary_assessments_patient_id_idx
   ON dietary_assessments (patient_id);
 CREATE INDEX IF NOT EXISTS dietary_assessments_recall_date_idx
@@ -504,6 +511,24 @@ CREATE TABLE IF NOT EXISTS assessments (
 );
 
 ALTER TABLE assessments ADD COLUMN IF NOT EXISTS athlete_session JSONB NOT NULL DEFAULT '{}'::jsonb;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS reason_for_visit TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS medical_history TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS medical_diagnosis TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS symptoms TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS usual_intake TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS dietary_restrictions TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS feeding_difficulties TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS nfpe_findings TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS social_context TEXT;
+ALTER TABLE assessments ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'completed';
+
+ALTER TABLE interventions ADD COLUMN IF NOT EXISTS responsible TEXT;
+ALTER TABLE interventions ADD COLUMN IF NOT EXISTS feeding_plan TEXT;
+ALTER TABLE interventions ADD COLUMN IF NOT EXISTS referral TEXT;
+
+ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS intervention_changes TEXT;
+
+ALTER TABLE monitoring_records ADD COLUMN IF NOT EXISTS intervention_id TEXT;
 
 CREATE INDEX IF NOT EXISTS assessments_patient_id_idx ON assessments (patient_id);
 CREATE INDEX IF NOT EXISTS assessments_assessment_date_idx ON assessments (assessment_date);
@@ -862,3 +887,98 @@ CREATE TABLE IF NOT EXISTS sync_ops (
   response_body JSONB,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS programmes (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT,
+  organization_name TEXT,
+  clinic_id TEXT,
+  district TEXT,
+  start_date TEXT,
+  end_date TEXT,
+  status TEXT NOT NULL DEFAULT 'active',
+  challenges TEXT,
+  recommendations TEXT,
+  created_by_email TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS programmes_clinic_id_idx ON programmes (clinic_id);
+CREATE INDEX IF NOT EXISTS programmes_district_idx ON programmes (district);
+CREATE INDEX IF NOT EXISTS programmes_status_idx ON programmes (status);
+
+CREATE TABLE IF NOT EXISTS programme_targets (
+  id TEXT PRIMARY KEY,
+  programme_id TEXT NOT NULL,
+  metric_key TEXT NOT NULL,
+  label TEXT NOT NULL,
+  target_value DOUBLE PRECISION NOT NULL,
+  unit TEXT DEFAULT 'count',
+  period_start TEXT,
+  period_end TEXT,
+  notes TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS programme_targets_programme_id_idx
+  ON programme_targets (programme_id);
+CREATE INDEX IF NOT EXISTS programme_targets_metric_key_idx
+  ON programme_targets (metric_key);
+
+CREATE TABLE IF NOT EXISTS scheduled_programme_reports (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  programme_id TEXT,
+  clinic_id TEXT,
+  district TEXT,
+  report_type TEXT NOT NULL DEFAULT 'donor_pack',
+  frequency TEXT NOT NULL DEFAULT 'monthly',
+  period_mode TEXT NOT NULL DEFAULT 'previous_month',
+  format TEXT NOT NULL DEFAULT 'excel',
+  recipients JSONB NOT NULL DEFAULT '[]'::jsonb,
+  active BOOLEAN NOT NULL DEFAULT TRUE,
+  next_run_at TIMESTAMPTZ,
+  last_run_at TIMESTAMPTZ,
+  last_status TEXT,
+  last_error TEXT,
+  last_snapshot JSONB,
+  created_by_email TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS scheduled_programme_reports_active_idx
+  ON scheduled_programme_reports (active);
+CREATE INDEX IF NOT EXISTS scheduled_programme_reports_next_run_at_idx
+  ON scheduled_programme_reports (next_run_at);
+
+CREATE TABLE IF NOT EXISTS formula_calculations (
+  id TEXT PRIMARY KEY,
+  user_email TEXT NOT NULL,
+  patient_id TEXT,
+  formula_id TEXT NOT NULL,
+  equation_name TEXT NOT NULL,
+  reference_text TEXT,
+  reference_year TEXT,
+  source_label TEXT,
+  age_band TEXT,
+  sex TEXT,
+  weight_kg DOUBLE PRECISION,
+  height_cm DOUBLE PRECISION,
+  factor TEXT,
+  units TEXT,
+  calculated_value DOUBLE PRECISION NOT NULL,
+  final_value DOUBLE PRECISION NOT NULL,
+  overridden BOOLEAN NOT NULL DEFAULT FALSE,
+  override_reason TEXT,
+  inputs JSONB NOT NULL DEFAULT '{}'::jsonb,
+  detail JSONB,
+  calculated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS formula_calculations_user_email_idx
+  ON formula_calculations (user_email);
+CREATE INDEX IF NOT EXISTS formula_calculations_formula_id_idx
+  ON formula_calculations (formula_id);
+CREATE INDEX IF NOT EXISTS formula_calculations_calculated_at_idx
+  ON formula_calculations (calculated_at DESC);

@@ -75,6 +75,18 @@ export const api = {
     AuditLog: entityApi<Record<string, unknown> & { id: string }>(
       "/api/audit-logs",
     ),
+    FormulaCalculation: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/formula-calculations",
+    ),
+    Programme: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/programmes",
+    ),
+    ProgrammeTarget: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/programme-targets",
+    ),
+    ScheduledProgrammeReport: entityApi<Record<string, unknown> & { id: string }>(
+      "/api/scheduled-programme-reports",
+    ),
     DataRequest: entityApi<Record<string, unknown> & { id: string }>(
       "/api/data-requests",
     ),

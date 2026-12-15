@@ -44,6 +44,10 @@ export type Assessment = {
   previous_weight_kg?: number | null;
   percent_weight_change?: number | null;
   weight_history?: string | null;
+  reason_for_visit?: string | null;
+  medical_history?: string | null;
+  medical_diagnosis?: string | null;
+  symptoms?: string | null;
   clinical_findings?: string | null;
   medications?: string | null;
   labs?: LabValue[] | null;
@@ -52,10 +56,17 @@ export type Assessment = {
   preferences?: string | null;
   food_availability?: string | null;
   dietary_recall?: string | null;
+  usual_intake?: string | null;
   food_frequency?: string | null;
+  dietary_restrictions?: string | null;
+  feeding_difficulties?: string | null;
+  nfpe_findings?: string | null;
+  social_context?: string | null;
   supplements?: string | null;
   athlete_session?: AthleteSession | null;
   notes?: string | null;
+  /** draft | completed */
+  status?: string | null;
 };
 
 export type NutritionDiagnosis = {
@@ -89,6 +100,9 @@ export type Intervention = {
   meal_plan?: string | null;
   exchanges?: string | null;
   education_topics?: string | null;
+  feeding_plan?: string | null;
+  referral?: string | null;
+  responsible?: string | null;
   follow_up_plan?: string | null;
   review_date?: string | null;
   status?: string | null;
@@ -97,6 +111,7 @@ export type Intervention = {
 export type MonitoringRecord = {
   id: string;
   patient_id: string;
+  intervention_id?: string | null;
   observation_date: string;
   weight_kg?: number | null;
   height_cm?: number | null;
@@ -119,6 +134,7 @@ export type Evaluation = {
   goal_outcomes?: GoalOutcome[] | null;
   summary?: string | null;
   barriers?: string | null;
+  intervention_changes?: string | null;
   next_steps?: string | null;
   next_review_date?: string | null;
 };

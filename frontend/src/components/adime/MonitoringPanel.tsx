@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { PencilLine, Plus, Trash2, X } from "lucide-react";
+import { PencilLine, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import ModuleGuidanceBanner from "@/components/adime/ModuleGuidanceBanner";
 import GrowthChart from "@/components/charts/GrowthChart";
@@ -296,6 +296,7 @@ export default function MonitoringPanel({
     try {
       const payload = {
         patient_id: patientId,
+        intervention_id: target?.id,
         observation_date: form.observation_date,
         weight_kg: form.weight_kg ? Number(form.weight_kg) : undefined,
         height_cm: form.height_cm ? Number(form.height_cm) : undefined,
@@ -342,20 +343,6 @@ export default function MonitoringPanel({
       );
     } finally {
       setBusy(false);
-    }
-  }
-
-  async function remove(record: MonitoringRecord) {
-    try {
-      await api.entities.MonitoringRecord.delete(record.id);
-      await queryClient.invalidateQueries({
-        queryKey: ["patient-records", patientId],
-      });
-      toast.success("Observation removed");
-    } catch (err) {
-      toast.error(
-        err instanceof Error ? err.message : "Could not remove the observation",
-      );
     }
   }
 
@@ -812,26 +799,15 @@ export default function MonitoringPanel({
                       : ""}
                   </td>
                   <td className="py-2 text-right">
-                    <div className="flex items-center justify-end gap-1">
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => startEdit(r)}
-                        aria-label="Edit observation"
-                      >
-                        <PencilLine className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => remove(r)}
-                        aria-label="Delete observation"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => startEdit(r)}
+                      aria-label="Edit observation"
+                    >
+                      <PencilLine className="h-3.5 w-3.5" />
+                    </Button>
                   </td>
                 </tr>
               ))}

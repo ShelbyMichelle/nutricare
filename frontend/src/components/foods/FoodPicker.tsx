@@ -3,12 +3,14 @@
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 import {
   FOOD_GROUPS,
   foodCompleteness,
   labelOf,
   type FoodRecord,
 } from "@/lib/nutrients";
+import { foodMatchesAvoidText } from "@/lib/meal-plan-recommendations";
 import { cn } from "@/lib/utils";
 
 type FoodPickerProps = {
@@ -16,6 +18,13 @@ type FoodPickerProps = {
   onSelect: (food: FoodRecord) => void;
   placeholder?: string;
   excludeIds?: string[];
+  /** Comma-separated allergy / restriction / dislike text to hide from results. */
+  avoidText?: string | null;
+  /** Soft preference: MFCT foods first; when true, hide non-MFCT unless none match. */
+  preferMafoods?: boolean;
+  /** Called when search has no matches — e.g. request MFCT addition. */
+  onNoMatch?: (query: string) => void;
+  noMatchLabel?: string;
 };
 
 function foodSearchScore(food: FoodRecord) {
@@ -33,6 +42,10 @@ export default function FoodPicker({
   onSelect,
   placeholder = "Search foods by name, local name or code",
   excludeIds = [],
+  avoidText,
+  preferMafoods = true,
+  onNoMatch,
+  noMatchLabel = "Request MFCT addition",
 }: FoodPickerProps) {
   const [term, setTerm] = useState("");
   const excluded = useMemo(() => new Set(excludeIds), [excludeIds]);
@@ -40,8 +53,9 @@ export default function FoodPicker({
   const results = useMemo(() => {
     const query = term.trim().toLowerCase();
     if (!query) return [];
-    return foods
+    const matched = foods
       .filter((food) => !excluded.has(food.id))
+      .filter((food) => !foodMatchesAvoidText(food, avoidText))
       .filter((food) =>
         [
           food.name,
@@ -53,9 +67,14 @@ export default function FoodPicker({
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query)),
       )
-      .sort((a, b) => foodSearchScore(b) - foodSearchScore(a))
-      .slice(0, 8);
-  }, [term, foods, excluded]);
+      .sort((a, b) => foodSearchScore(b) - foodSearchScore(a));
+
+    if (!preferMafoods) return matched.slice(0, 8);
+    const mafoods = matched.filter((food) => food.provenance === "mafoods_2019");
+    return (mafoods.length ? mafoods : matched).slice(0, 8);
+  }, [term, foods, excluded, avoidText, preferMafoods]);
+
+  const query = term.trim();
 
   return (
     <div>
@@ -106,7 +125,11 @@ export default function FoodPicker({
                       <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary">
                         MAFOODS
                       </span>
-                    ) : null}
+                    ) : (
+                      <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                        non-MFCT
+                      </span>
+                    )}
                     <span
                       className={cn(
                         "rounded-full px-2 py-0.5 text-[10px] font-semibold",
@@ -126,11 +149,28 @@ export default function FoodPicker({
           })}
         </ul>
       ) : null}
-      {term.trim() && !results.length ? (
-        <p className="mt-2 rounded-xl border border-dashed border-border px-3 py-2 text-[11.5px] text-muted-foreground">
-          No food matches “{term}”. Try a MAFOODS code (e.g. MW01_0001) or ask
-          an administrator to add a local food.
-        </p>
+      {query && !results.length ? (
+        <div className="mt-2 space-y-2 rounded-xl border border-dashed border-border px-3 py-2">
+          <p className="text-[11.5px] text-muted-foreground">
+            No MFCT/library match for “{query}”. Do not invent a foreign food
+            entry — request an authorised database addition or use a clearly
+            labelled alternative.
+          </p>
+          {onNoMatch ? (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7 text-[11px]"
+              onClick={() => {
+                onNoMatch(query);
+                setTerm("");
+              }}
+            >
+              {noMatchLabel}
+            </Button>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

@@ -4,6 +4,7 @@
 // never estimates a value. No formula here prescribes treatment.
 
 import type { Tone } from "@/lib/format";
+import { PAEDIATRIC_FORMULAS } from "@/lib/paediatric-formulas";
 import {
   WHO_LMS_SOURCE,
   whoGrowthZScore,
@@ -66,11 +67,39 @@ export type FormulaDefinition = {
     result: string;
   };
   reference: string;
+  /** Short source chip shown in the Formulas tab / dialog. */
+  sourceLabel?: string;
+  /** Citation year or edition label for auditability. */
+  referenceYear?: number | string;
+  /** When true, the dialog offers override + reason and calculation logging. */
+  allowsOverride?: boolean;
   applicability: string;
   limitations: string;
   warnings: string[];
   plannedNote?: string;
   tests?: Array<{ inputs: FormulaInputs; expected: number }>;
+};
+
+/** Structured payload stored with each saved formula calculation. */
+export type FormulaAuditPayload = {
+  equation_name: string;
+  formula_id: string;
+  reference: string;
+  reference_year: string | null;
+  source_label: string | null;
+  age_band: string | null;
+  sex: string | null;
+  weight_kg: number | null;
+  height_cm: number | null;
+  factor: string | null;
+  units: string;
+  calculated_value: number;
+  final_value: number;
+  overridden: boolean;
+  override_reason: string | null;
+  inputs: FormulaInputs;
+  detail: FormulaDetail[] | null;
+  calculated_at: string;
 };
 
 export type FormulaResult =
@@ -398,7 +427,7 @@ export const FORMULAS: FormulaDefinition[] = [
       "FAO/WHO/UNU. Human energy requirements: report of a joint FAO/WHO/UNU expert consultation. Rome: FAO; 2004.",
     applicability: "Adults 18 years and older.",
     limitations:
-      "The 2004 report uses the Schofield equations for adults, so results match the Schofield entry here. Child and adolescent equations from the same report are planned.",
+      "The 2004 report uses the Schofield equations for adults, so results match the Schofield entry here. Child and adolescent Schofield/WHO REE calculators are available as separate Formulas tab entries.",
     warnings: [
       "Predictive equations are a fallback when measured energy expenditure is unavailable.",
     ],
@@ -1161,11 +1190,78 @@ export const FORMULAS: FormulaDefinition[] = [
       { inputs: { group: "adult", muac: 22.5 }, expected: 22.5 },
     ],
   },
+  ...PAEDIATRIC_FORMULAS,
 ];
 
 export const FORMULA_MAP = Object.fromEntries(
   FORMULAS.map((formula) => [formula.id, formula]),
 ) as Record<string, FormulaDefinition>;
+
+function detailValue(
+  detail: FormulaDetail[] | null | undefined,
+  label: string,
+) {
+  return detail?.find((row) => row.label === label)?.value ?? null;
+}
+
+/** Build the audit payload for a calculated (and optionally overridden) result. */
+export function buildFormulaAuditPayload(args: {
+  formula: FormulaDefinition;
+  inputs: FormulaInputs;
+  calculatedValue: number;
+  finalValue: number;
+  overridden: boolean;
+  overrideReason?: string | null;
+  detail?: FormulaDetail[] | null;
+}): FormulaAuditPayload {
+  const detail = args.detail ?? null;
+  const weightRaw = args.inputs.weight ?? args.inputs.weight_kg;
+  const heightRaw = args.inputs.height ?? args.inputs.height_cm;
+  const factor =
+    detailValue(detail, "Factor value") ??
+    detailValue(detail, "Dose used") ??
+    detailValue(detail, "Rate used") ??
+    (args.inputs.stress != null
+      ? String(args.inputs.stress)
+      : args.inputs.activity != null
+        ? String(args.inputs.activity)
+        : args.inputs.dose != null
+          ? String(args.inputs.dose)
+          : null);
+  return {
+    equation_name: args.formula.name,
+    formula_id: args.formula.id,
+    reference: args.formula.reference,
+    reference_year:
+      args.formula.referenceYear != null
+        ? String(args.formula.referenceYear)
+        : detailValue(detail, "Reference year"),
+    source_label: args.formula.sourceLabel ?? null,
+    age_band:
+      detailValue(detail, "Age band") ??
+      (args.inputs.age_band != null ? String(args.inputs.age_band) : null),
+    sex: args.inputs.sex != null ? String(args.inputs.sex) : null,
+    weight_kg:
+      weightRaw != null && weightRaw !== "" && Number.isFinite(num(weightRaw))
+        ? num(weightRaw)
+        : null,
+    height_cm:
+      heightRaw != null && heightRaw !== "" && Number.isFinite(num(heightRaw))
+        ? num(heightRaw)
+        : null,
+    factor,
+    units: args.formula.units,
+    calculated_value: args.calculatedValue,
+    final_value: args.finalValue,
+    overridden: args.overridden,
+    override_reason: args.overridden
+      ? String(args.overrideReason ?? "").trim() || null
+      : null,
+    inputs: args.inputs,
+    detail,
+    calculated_at: new Date().toISOString(),
+  };
+}
 
 export function getFormula(id?: string | null) {
   if (!id) return null;
@@ -1199,7 +1295,9 @@ export function calculate(
   for (const field of formula.inputs) {
     const raw = inputs[field.key];
     if (field.type === "select") {
-      if (!raw) return { error: `Choose a value for ${field.label}.` };
+      if (!raw || raw === "__choose__") {
+        return { error: `Choose a value for ${field.label}.` };
+      }
       continue;
     }
     // Conditional fields: age only required for WFA/LFA; length for WFL

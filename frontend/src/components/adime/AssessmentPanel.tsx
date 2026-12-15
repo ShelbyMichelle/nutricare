@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { PencilLine, Plus, Save, Trash2, X } from "lucide-react";
+import { Eye, PencilLine, Plus, Save, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import AssessmentHistory from "@/components/adime/AssessmentHistory";
 import ModuleGuidanceBanner from "@/components/adime/ModuleGuidanceBanner";
@@ -88,6 +88,10 @@ const CLINICAL_FINDINGS = [
 
 const EMPTY = {
   assessment_date: todayISO(),
+  reason_for_visit: "",
+  medical_history: "",
+  medical_diagnosis: "",
+  symptoms: "",
   weight_kg: "",
   height_cm: "",
   length_cm: "",
@@ -107,9 +111,15 @@ const EMPTY = {
   preferences: "",
   food_availability: "",
   dietary_recall: "",
+  usual_intake: "",
   food_frequency: "",
+  dietary_restrictions: "",
+  feeding_difficulties: "",
+  nfpe_findings: "",
+  social_context: "",
   supplements: "",
   notes: "",
+  status: "completed",
 };
 
 type FormState = typeof EMPTY;
@@ -132,7 +142,9 @@ export default function AssessmentPanel({
   const formRef = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [viewingId, setViewingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const readOnly = !!viewingId && !editingId;
   const [labs, setLabs] = useState<LabValue[]>([emptyLab()]);
   const [findingChecks, setFindingChecks] = useState<Record<string, boolean>>(
     {},
@@ -336,15 +348,14 @@ export default function AssessmentPanel({
     });
   }
 
-  function startEdit(record: Assessment) {
-    setEditingId(record.id);
-    setErrors({});
+  function loadRecordIntoForm(record: Assessment) {
     const next = { ...EMPTY } as FormState;
     (Object.keys(EMPTY) as Array<keyof FormState>).forEach((key) => {
       next[key] = toText(record[key as keyof Assessment]);
     });
     next.assessment_date = toText(record.assessment_date) || todayISO();
     next.appetite = record.appetite ?? "good";
+    next.status = record.status === "draft" ? "draft" : "completed";
     setForm(next);
     setLabs(
       record.labs?.length
@@ -371,11 +382,27 @@ export default function AssessmentPanel({
       ...emptyAthleteSession(),
       ...(record.athlete_session ?? {}),
     });
+  }
+
+  function startEdit(record: Assessment) {
+    setViewingId(null);
+    setEditingId(record.id);
+    setErrors({});
+    loadRecordIntoForm(record);
+    formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function startView(record: Assessment) {
+    setEditingId(null);
+    setViewingId(record.id);
+    setErrors({});
+    loadRecordIntoForm(record);
     formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   function cancelEdit() {
     setEditingId(null);
+    setViewingId(null);
     setErrors({});
     setLabs([emptyLab()]);
     setFindingChecks({});
@@ -389,13 +416,16 @@ export default function AssessmentPanel({
     });
   }
 
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveWithStatus(status: "draft" | "completed") {
     const found = validateAssessment(form);
     setErrors(found);
-    if (hasErrors(found)) {
+    if (status === "completed" && hasErrors(found)) {
       toast.error("Check the highlighted fields before saving.");
       formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+    if (status === "draft" && !form.assessment_date) {
+      toast.error("Add a consultation date before saving a draft.");
       return;
     }
     setBusy(true);
@@ -403,6 +433,10 @@ export default function AssessmentPanel({
       const payload = {
         patient_id: patientId,
         assessment_date: form.assessment_date,
+        reason_for_visit: form.reason_for_visit,
+        medical_history: form.medical_history,
+        medical_diagnosis: form.medical_diagnosis,
+        symptoms: form.symptoms,
         weight_kg: num(form.weight_kg),
         height_cm: num(form.height_cm),
         length_cm: num(form.length_cm),
@@ -431,10 +465,16 @@ export default function AssessmentPanel({
         preferences: form.preferences,
         food_availability: form.food_availability,
         dietary_recall: form.dietary_recall,
+        usual_intake: form.usual_intake,
         food_frequency: form.food_frequency,
+        dietary_restrictions: form.dietary_restrictions,
+        feeding_difficulties: form.feeding_difficulties,
+        nfpe_findings: form.nfpe_findings,
+        social_context: form.social_context,
         supplements: form.supplements,
         athlete_session: isSportsPatient ? athleteSession : {},
         notes: form.notes,
+        status,
       };
 
       if (editingId) await api.entities.Assessment.update(editingId, payload);
@@ -444,11 +484,16 @@ export default function AssessmentPanel({
         queryKey: ["patient-records", patientId],
       });
       toast.success(
-        editingId
-          ? "Assessment updated"
-          : "Assessment saved to the record",
+        status === "draft"
+          ? editingId
+            ? "Draft assessment updated"
+            : "Draft assessment saved"
+          : editingId
+            ? "Assessment updated"
+            : "Assessment saved to the record",
       );
       setEditingId(null);
+      setViewingId(null);
       setErrors({});
       setLabs([emptyLab()]);
       setFindingChecks({});
@@ -468,6 +513,12 @@ export default function AssessmentPanel({
     }
   }
 
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (readOnly) return;
+    await saveWithStatus("completed");
+  }
+
   const moduleLabs = getSuggestedLabsForConditions(patient?.conditions);
   const moduleLabNames = new Set(
     moduleLabs.map((l) => l.name.trim().toLowerCase()),
@@ -483,13 +534,19 @@ export default function AssessmentPanel({
         <div className="surface flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="flex items-start gap-3">
             <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-primary">
-              <PencilLine className="h-4 w-4" />
+              {readOnly ? (
+                <Eye className="h-4 w-4" />
+              ) : (
+                <PencilLine className="h-4 w-4" />
+              )}
             </span>
             <div>
               <h2 className="text-[15px] font-semibold">
-                {editingId
-                  ? `Editing assessment · ${fmtDate(form.assessment_date)}`
-                  : "New assessment visit"}
+                {readOnly
+                  ? `Viewing assessment · ${fmtDate(form.assessment_date)}`
+                  : editingId
+                    ? `Editing assessment · ${fmtDate(form.assessment_date)}`
+                    : "New assessment visit"}
               </h2>
               <p className="text-[11.5px] text-muted-foreground">
                 {latest
@@ -497,12 +554,12 @@ export default function AssessmentPanel({
                       latest.weight_kg
                         ? `${fmtNumber(latest.weight_kg)} kg`
                         : "no weight"
-                    } · saved assessments stay in the record.`
+                    } · new follow-ups are added; earlier visits stay in the record.`
                   : "First visit for this patient. Saved assessments become the evidence for the nutrition diagnosis."}
               </p>
             </div>
           </div>
-          {editingId ? (
+          {editingId || viewingId ? (
             <Button
               type="button"
               variant="outline"
@@ -510,10 +567,79 @@ export default function AssessmentPanel({
               onClick={cancelEdit}
               className="gap-1.5 rounded-lg bg-white"
             >
-              <X className="h-3.5 w-3.5" /> Cancel edit
+              <X className="h-3.5 w-3.5" />{" "}
+              {readOnly ? "Close view" : "Cancel edit"}
             </Button>
           ) : null}
         </div>
+
+        <fieldset disabled={readOnly} className="space-y-4 disabled:opacity-95">
+
+        <section className="surface p-5">
+          <h2 className="text-[16px] font-semibold">Consultation & clinical history</h2>
+          <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+            <Field label="Consultation / assessment date" unit="date" error={errors.assessment_date}>
+              <Input
+                type="date"
+                className="soft-input"
+                value={form.assessment_date}
+                onChange={set("assessment_date")}
+              />
+            </Field>
+            <Field label="Reason for visit">
+              <Input
+                className="soft-input"
+                value={form.reason_for_visit}
+                onChange={set("reason_for_visit")}
+                placeholder="e.g. weight loss, diabetes review"
+              />
+            </Field>
+            <Field label="Medical diagnosis (clinical)">
+              <Input
+                className="soft-input"
+                value={form.medical_diagnosis}
+                onChange={set("medical_diagnosis")}
+                placeholder="As documented by the treating team"
+              />
+            </Field>
+            <Field label="Medications and supplements">
+              <Textarea
+                className="min-h-[70px]"
+                value={form.medications}
+                onChange={set("medications")}
+              />
+            </Field>
+            <Field label="Medical history">
+              <Textarea
+                className="min-h-[70px]"
+                value={form.medical_history}
+                onChange={set("medical_history")}
+              />
+            </Field>
+            <Field label="Relevant symptoms">
+              <Textarea
+                className="min-h-[70px]"
+                value={form.symptoms}
+                onChange={set("symptoms")}
+              />
+            </Field>
+            <Field label="Allergies / intolerances">
+              <Textarea
+                className="min-h-[70px]"
+                value={form.allergies}
+                onChange={set("allergies")}
+              />
+            </Field>
+            <Field label="Social / household context">
+              <Textarea
+                className="min-h-[70px]"
+                value={form.social_context}
+                onChange={set("social_context")}
+                placeholder="Who cooks, food budget, support at home"
+              />
+            </Field>
+          </div>
+        </section>
 
         {isSportsPatient ? (
           <section className="surface p-5">
@@ -613,18 +739,10 @@ export default function AssessmentPanel({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-[16px] font-semibold">Anthropometry</h2>
             <span className="text-[11px] text-muted-foreground">
-              Measured values only — no estimates
+              Measured values · units shown on each field · dated by consultation date
             </span>
           </div>
           <div className="mt-4 grid gap-3.5 sm:grid-cols-3">
-            <Field label="Assessment date" unit="date" error={errors.assessment_date}>
-              <Input
-                type="date"
-                className="soft-input"
-                value={form.assessment_date}
-                onChange={set("assessment_date")}
-              />
-            </Field>
             <Field label="Weight" unit="kg" error={errors.weight_kg}>
               <Input
                 type="number"
@@ -1086,7 +1204,7 @@ export default function AssessmentPanel({
               ))}
             </div>
           </div>
-          <div className="mt-4 field-grid">
+          <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
             <Field
               label="Clinical findings"
               hint="Editable free text — checklist phrases appear here"
@@ -1097,15 +1215,6 @@ export default function AssessmentPanel({
                 onChange={set("clinical_findings")}
               />
             </Field>
-            <Field label="Medications and supplements">
-              <Textarea
-                className="min-h-[80px]"
-                value={form.medications}
-                onChange={set("medications")}
-              />
-            </Field>
-          </div>
-          <div className="mt-3.5 grid gap-3.5 sm:grid-cols-2">
             <Field label="Appetite">
               <Select
                 value={form.appetite}
@@ -1121,13 +1230,6 @@ export default function AssessmentPanel({
                   <SelectItem value="nil_by_mouth">Nil by mouth</SelectItem>
                 </SelectContent>
               </Select>
-            </Field>
-            <Field label="Allergies / intolerances">
-              <Input
-                className="soft-input"
-                value={form.allergies}
-                onChange={set("allergies")}
-              />
             </Field>
           </div>
         </section>
@@ -1152,6 +1254,16 @@ export default function AssessmentPanel({
                 value={form.dietary_recall}
                 onChange={set("dietary_recall")}
                 placeholder="Breakfast (07:00): 1 cup thick porridge…"
+              />
+            </Field>
+            <Field
+              label="Usual intake"
+              hint="Typical day or week when the patient is not ill"
+            >
+              <Textarea
+                className="min-h-[70px]"
+                value={form.usual_intake}
+                onChange={set("usual_intake")}
               />
             </Field>
             <Field
@@ -1182,7 +1294,31 @@ export default function AssessmentPanel({
                   onChange={set("food_availability")}
                 />
               </Field>
+              <Field label="Dietary restrictions">
+                <Textarea
+                  className="min-h-[70px]"
+                  value={form.dietary_restrictions}
+                  onChange={set("dietary_restrictions")}
+                  placeholder="Religious, cultural, allergy or medical limits"
+                />
+              </Field>
+              <Field label="Feeding difficulties">
+                <Textarea
+                  className="min-h-[70px]"
+                  value={form.feeding_difficulties}
+                  onChange={set("feeding_difficulties")}
+                  placeholder="Chewing, swallowing, appetite, child feeding issues"
+                />
+              </Field>
             </div>
+            <Field label="Nutrition-focused physical findings (NFPE)">
+              <Textarea
+                className="min-h-[70px]"
+                value={form.nfpe_findings}
+                onChange={set("nfpe_findings")}
+                placeholder="Muscle / fat loss, oedema, oral cavity, skin, hair"
+              />
+            </Field>
             <Field label="Supplements and traditional remedies">
               <Textarea
                 className="min-h-[60px]"
@@ -1199,33 +1335,62 @@ export default function AssessmentPanel({
             </Field>
           </div>
         </section>
+        </fieldset>
 
         <div className="flex flex-wrap justify-end gap-2">
-          {editingId ? (
+          {editingId || viewingId ? (
             <Button
               type="button"
               variant="ghost"
               onClick={cancelEdit}
               disabled={busy}
             >
-              Cancel
+              {readOnly ? "Close" : "Cancel"}
             </Button>
           ) : null}
-          <Button type="submit" disabled={busy} className="gap-2 rounded-xl">
-            <Save className="h-4 w-4" />{" "}
-            {busy
-              ? "Saving…"
-              : editingId
-                ? "Update assessment"
-                : "Save assessment"}
-          </Button>
+          {readOnly ? (
+            <Button
+              type="button"
+              variant="outline"
+              className="gap-2 rounded-xl"
+              onClick={() => {
+                const record = records.assessments.find((a) => a.id === viewingId);
+                if (record) startEdit(record);
+              }}
+            >
+              <PencilLine className="h-4 w-4" /> Edit this visit
+            </Button>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                className="gap-2 rounded-xl bg-white"
+                onClick={() => saveWithStatus("draft")}
+              >
+                <Save className="h-4 w-4" />{" "}
+                {busy ? "Saving…" : editingId ? "Update draft" : "Save draft"}
+              </Button>
+              <Button type="submit" disabled={busy} className="gap-2 rounded-xl">
+                <Save className="h-4 w-4" />{" "}
+                {busy
+                  ? "Saving…"
+                  : editingId
+                    ? "Save completed assessment"
+                    : "Save completed assessment"}
+              </Button>
+            </>
+          )}
         </div>
       </form>
 
       <AssessmentHistory
         records={records.assessments}
         editingId={editingId}
+        viewingId={viewingId}
         onEdit={startEdit}
+        onView={startView}
         onCancel={cancelEdit}
       />
     </div>

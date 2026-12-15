@@ -4,6 +4,7 @@ import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
+import { CLINICAL_EDUCATION_SEEDS } from "@/lib/clinical-education-seeds";
 import { educationalContent } from "@/lib/schema";
 import { SPORTS_EDUCATION_SEEDS } from "@/lib/sports-education-seeds";
 
@@ -37,14 +38,15 @@ function serialize(row: typeof educationalContent.$inferSelect) {
   };
 }
 
-async function ensureSportsEducationSeeds() {
-  const ids = SPORTS_EDUCATION_SEEDS.map((seed) => seed.id);
+async function ensureEducationSeeds() {
+  const seeds = [...SPORTS_EDUCATION_SEEDS, ...CLINICAL_EDUCATION_SEEDS];
+  const ids = seeds.map((seed) => seed.id);
   const existing = await db
     .select({ id: educationalContent.id })
     .from(educationalContent)
     .where(inArray(educationalContent.id, ids));
   const have = new Set(existing.map((row) => row.id));
-  const missing = SPORTS_EDUCATION_SEEDS.filter((seed) => !have.has(seed.id));
+  const missing = seeds.filter((seed) => !have.has(seed.id));
   if (!missing.length) return;
   await db.insert(educationalContent).values(
     missing.map((seed) => ({
@@ -66,7 +68,7 @@ async function ensureSportsEducationSeeds() {
 export async function GET(request: NextRequest) {
   const auth = await requireUserRoute(request);
   if (isUnauthorizedResponse(auth)) return auth;
-  await ensureSportsEducationSeeds();
+  await ensureEducationSeeds();
   const limitRaw = request.nextUrl.searchParams.get("limit");
   const limit = limitRaw ? Math.min(Number(limitRaw) || 100, 500) : 200;
   const rows = await db
