@@ -36,7 +36,7 @@ export const SPORTS_EDUCATION_SEEDS: SportsEducationSeed[] = [
     references:
       "Academy of Nutrition and Dietetics / ACSM nutrition and athletic performance position (2016). Local counselling adapted for staple-based meals.",
     status: "published",
-    reviewed_by: "NutriCare clinical content",
+    reviewed_by: "OfficialCare clinical content",
     review_date: "2026-05-01",
   },
   {
@@ -64,7 +64,7 @@ Follow the targets and meal plan your dietitian gives you.`,
     references:
       "ISSN and ACSM guidance on post-exercise carbohydrate and protein timing (general education range).",
     status: "published",
-    reviewed_by: "NutriCare clinical content",
+    reviewed_by: "OfficialCare clinical content",
     review_date: "2026-05-01",
   },
   {
@@ -90,7 +90,7 @@ This is general education — your clinician sets personal fluid targets.`,
     references:
       "ACSM exercise and fluid replacement position summaries; clinical judgment required for individual plans.",
     status: "published",
-    reviewed_by: "NutriCare clinical content",
+    reviewed_by: "OfficialCare clinical content",
     review_date: "2026-05-01",
   },
   {
@@ -113,11 +113,11 @@ This is general education — your clinician sets personal fluid targets.`,
 - Pressure to cut weight quickly for a match
 - Missing periods, persistent fatigue or repeated injuries — seek clinical review
 
-NutriCare never sells or prescribes supplements. Decisions belong with your care team.`,
+OfficialCare never sells or prescribes supplements. Decisions belong with your care team.`,
     references:
       "ISSN and sports nutrition position statements emphasise food-first approaches and caution with unregulated products.",
     status: "published",
-    reviewed_by: "NutriCare clinical content",
+    reviewed_by: "OfficialCare clinical content",
     review_date: "2026-05-01",
   },
 ];

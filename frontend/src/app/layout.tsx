@@ -1,33 +1,30 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProviders } from "@/components/providers/AppProviders";
+import { Splash } from "@/components/splash";
+import { fraunces, inter } from "@/app/fonts";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
-
 export const metadata: Metadata = {
-  title: "NutriCare · Nutrition care platform",
-  description: "NutriCare — nutrition care platform",
+  title: "OfficialCare · Clinical nutrition care",
+  description:
+    "OfficialCare: assessments, growth monitoring, Malawian foods and meal plans for health professionals. No patient records are kept.",
   manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/brand/officialcare-icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/officialcare-icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/brand/officialcare-icon-180.png",
+  },
   appleWebApp: {
     capable: true,
-    title: "NutriCare",
+    title: "OfficialCare",
     statusBarStyle: "default",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1f5c45",
+  themeColor: "#1f5a40",
 };
 
 export default function RootLayout({
@@ -38,9 +35,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${fraunces.variable} h-full antialiased`}
+      className={`${inter.variable} ${fraunces.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <Splash />
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

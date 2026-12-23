@@ -1,5 +1,5 @@
 /**
- * Server-side error recording for NutriCare.
+ * Server-side error recording for OfficialCare.
  *
  * Replaces Base44's managed Cloudflare/feed reporter. Keeps useful pieces:
  * message/stack truncation, env-secret scrubbing, and safe no-throw recording.

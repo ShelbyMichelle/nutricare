@@ -1,0 +1,1829 @@
+{
+ "meta": {
+  "source": "OfficialCare adult engine (calculation manual transcription, clinical content review references, ESPEN guideline rows)",
+  "importedFrom": "original OfficialCare build",
+  "licence": "Transcribed facts and equations with citations; ESPEN values cited by recommendation number and page."
+ },
+ "manual": "Adult Clinical Nutrition Calculation & Reference Manual v1.0",
+ "engineVersion": "2026-12-10.2",
+ "oedemaKg": {
+  "none": 0,
+  "mild": 1,
+  "moderate": 5,
+  "severe": 10
+ },
+ "ascitesKg": {
+  "none": 0,
+  "minimal": 2.2,
+  "moderate": 6,
+  "severe": 14
+ },
+ "fluidRestrictionNote": "The 30-35 mL/kg estimate must not override fluid restriction in renal failure, heart failure, cirrhosis/ascites, oedema, shock, critical illness, pregnancy or major ongoing losses (manual 5.2).",
+ "kneeHeightStature": {
+  "F-black->60": [
+   58.72,
+   1.96,
+   0,
+   8.26
+  ],
+  "F-black-19-60": [
+   68.1,
+   1.86,
+   -0.06,
+   7.6
+  ],
+  "F-black-6-18": [
+   46.59,
+   2.02,
+   0,
+   8.78
+  ],
+  "F-white->60": [
+   75,
+   1.91,
+   -0.17,
+   8.82
+  ],
+  "F-white-19-60": [
+   70.25,
+   1.87,
+   -0.06,
+   7.2
+  ],
+  "F-white-6-18": [
+   43.21,
+   2.14,
+   0,
+   7.8
+  ],
+  "M-black->60": [
+   95.79,
+   1.37,
+   0,
+   8.44
+  ],
+  "M-black-19-60": [
+   73.42,
+   1.79,
+   0,
+   7.2
+  ],
+  "M-black-6-18": [
+   39.6,
+   2.18,
+   0,
+   9.16
+  ],
+  "M-white->60": [
+   59.01,
+   2.08,
+   0,
+   7.84
+  ],
+  "M-white-19-60": [
+   71.85,
+   1.88,
+   0,
+   7.94
+  ],
+  "M-white-6-18": [
+   40.54,
+   2.22,
+   0,
+   8.42
+  ]
+ },
+ "kneeHeightMacWeight": {
+  "F-black-6-18": [
+   0.71,
+   2.59,
+   -50.43,
+   7.65
+  ],
+  "F-white-6-18": [
+   0.77,
+   2.47,
+   -50.16,
+   7.2
+  ],
+  "F-black-19-59": [
+   1.24,
+   2.97,
+   -82.48,
+   11.98
+  ],
+  "F-white-19-59": [
+   1.01,
+   2.81,
+   -66.04,
+   10.6
+  ],
+  "F-black-60-80": [
+   1.5,
+   2.58,
+   -84.22,
+   14.52
+  ],
+  "F-white-60-80": [
+   1.09,
+   2.68,
+   -65.51,
+   11.42
+  ],
+  "M-black-6-18": [
+   0.59,
+   2.73,
+   -48.32,
+   7.5
+  ],
+  "M-white-6-18": [
+   0.68,
+   2.64,
+   -50.08,
+   7.82
+  ],
+  "M-black-19-59": [
+   1.09,
+   3.14,
+   -83.72,
+   11.3
+  ],
+  "M-white-19-59": [
+   1.19,
+   3.21,
+   -86.82,
+   11.42
+  ],
+  "M-black-60-80": [
+   0.44,
+   2.86,
+   -39.21,
+   7.04
+  ],
+  "M-white-60-80": [
+   1.1,
+   3.07,
+   -75.81,
+   11.46
+  ]
+ },
+ "ulnaRows": {
+  "20": {
+   "Mu65": 1.51,
+   "Mo65": 1.49,
+   "Wu65": 1.51,
+   "Wo65": 1.45
+  },
+  "22": {
+   "Mu65": 1.58,
+   "Mo65": 1.56,
+   "Wu65": 1.56,
+   "Wo65": 1.52
+  },
+  "24": {
+   "Mu65": 1.66,
+   "Mo65": 1.62,
+   "Wu65": 1.62,
+   "Wo65": 1.58
+  },
+  "26": {
+   "Mu65": 1.73,
+   "Mo65": 1.68,
+   "Wu65": 1.68,
+   "Wo65": 1.65
+  },
+  "28": {
+   "Mu65": 1.8,
+   "Mo65": 1.75,
+   "Wu65": 1.73,
+   "Wo65": 1.71
+  },
+  "30": {
+   "Mu65": 1.87,
+   "Mo65": 1.79,
+   "Wu65": 1.79,
+   "Wo65": 1.78
+  },
+  "32": {
+   "Mu65": 1.94,
+   "Mo65": 1.87,
+   "Wu65": 1.84,
+   "Wo65": 1.84
+  },
+  "18.5": {
+   "Mu65": 1.46,
+   "Mo65": 1.45,
+   "Wu65": 1.47,
+   "Wo65": 1.4
+  }
+ },
+ "dri": [
+  {
+   "stage": "Men 19-30",
+   "cho": 130,
+   "fibre": 38,
+   "fatPct": "20-35",
+   "w6": 17,
+   "w3": 1.6,
+   "protein": 56,
+   "vitC": 90,
+   "thiamin": 1.2,
+   "ribo": 1.3,
+   "niacin": 16,
+   "b6": 1.3,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 600,
+   "vitE": 15,
+   "vitK": 120,
+   "ca": 1000,
+   "p": 700,
+   "mg": 400,
+   "fe": 8,
+   "zn": 11,
+   "iodine": 150,
+   "fluoride": 3.8,
+   "se": 55,
+   "na": 1.5,
+   "cl": 2.3,
+   "k": 4.7,
+   "waterL": 3.7
+  },
+  {
+   "stage": "Men 31-50",
+   "cho": 130,
+   "fibre": 38,
+   "fatPct": "20-35",
+   "w6": 17,
+   "w3": 1.6,
+   "protein": 56,
+   "vitC": 90,
+   "thiamin": 1.2,
+   "ribo": 1.3,
+   "niacin": 16,
+   "b6": 1.3,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 600,
+   "vitE": 15,
+   "vitK": 120,
+   "ca": 1000,
+   "p": 700,
+   "mg": 420,
+   "fe": 8,
+   "zn": 11,
+   "iodine": 150,
+   "fluoride": 3.8,
+   "se": 55,
+   "na": 1.5,
+   "cl": 2.3,
+   "k": 4.7,
+   "waterL": 3.7
+  },
+  {
+   "stage": "Men 51-70",
+   "cho": 130,
+   "fibre": 30,
+   "fatPct": "20-35",
+   "w6": 14,
+   "w3": 1.6,
+   "protein": 56,
+   "vitC": 90,
+   "thiamin": 1.2,
+   "ribo": 1.3,
+   "niacin": 16,
+   "b6": 1.7,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 600,
+   "vitE": 15,
+   "vitK": 120,
+   "ca": 1000,
+   "p": 700,
+   "mg": 420,
+   "fe": 8,
+   "zn": 11,
+   "iodine": 150,
+   "fluoride": 3.8,
+   "se": 55,
+   "na": 1.3,
+   "cl": 2,
+   "k": 4.7,
+   "waterL": 3.7
+  },
+  {
+   "stage": "Men >70",
+   "cho": 130,
+   "fibre": 30,
+   "fatPct": "20-35",
+   "w6": 14,
+   "w3": 1.6,
+   "protein": 56,
+   "vitC": 90,
+   "thiamin": 1.2,
+   "ribo": 1.3,
+   "niacin": 16,
+   "b6": 1.7,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 800,
+   "vitE": 15,
+   "vitK": 120,
+   "ca": 1200,
+   "p": 700,
+   "mg": 420,
+   "fe": 8,
+   "zn": 11,
+   "iodine": 150,
+   "fluoride": 3.8,
+   "se": 55,
+   "na": 1.2,
+   "cl": 1.8,
+   "k": 4.7,
+   "waterL": 3.7
+  },
+  {
+   "stage": "Women 19-30",
+   "cho": 130,
+   "fibre": 25,
+   "fatPct": "20-35",
+   "w6": 17,
+   "w3": 1.1,
+   "protein": 46,
+   "vitC": 75,
+   "thiamin": 1.1,
+   "ribo": 1.1,
+   "niacin": 14,
+   "b6": 1.3,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 600,
+   "vitE": 15,
+   "vitK": 90,
+   "ca": 1000,
+   "p": 700,
+   "mg": 310,
+   "fe": 18,
+   "zn": 8,
+   "iodine": 150,
+   "fluoride": 3.1,
+   "se": 55,
+   "na": 1.5,
+   "cl": 2.3,
+   "k": 4.7,
+   "waterL": 2.7
+  },
+  {
+   "stage": "Women 31-50",
+   "cho": 130,
+   "fibre": 25,
+   "fatPct": "20-35",
+   "w6": 17,
+   "w3": 1.1,
+   "protein": 46,
+   "vitC": 75,
+   "thiamin": 1.1,
+   "ribo": 1.1,
+   "niacin": 14,
+   "b6": 1.3,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 600,
+   "vitE": 15,
+   "vitK": 90,
+   "ca": 1000,
+   "p": 700,
+   "mg": 320,
+   "fe": 18,
+   "zn": 8,
+   "iodine": 150,
+   "fluoride": 3.1,
+   "se": 55,
+   "na": 1.5,
+   "cl": 2.3,
+   "k": 4.7,
+   "waterL": 2.7
+  },
+  {
+   "stage": "Women 51-70",
+   "cho": 130,
+   "fibre": 21,
+   "fatPct": "20-35",
+   "w6": 14,
+   "w3": 1.1,
+   "protein": 46,
+   "vitC": 75,
+   "thiamin": 1.1,
+   "ribo": 1.1,
+   "niacin": 14,
+   "b6": 1.5,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 600,
+   "vitE": 15,
+   "vitK": 90,
+   "ca": 1200,
+   "p": 700,
+   "mg": 320,
+   "fe": null,
+   "zn": 8,
+   "iodine": 150,
+   "fluoride": 3.1,
+   "se": 55,
+   "na": 1.3,
+   "cl": 2,
+   "k": 4.7,
+   "waterL": 2.7
+  },
+  {
+   "stage": "Women >70",
+   "cho": 130,
+   "fibre": 21,
+   "fatPct": "20-35",
+   "w6": 14,
+   "w3": 1.1,
+   "protein": 46,
+   "vitC": 75,
+   "thiamin": 1.1,
+   "ribo": 1.1,
+   "niacin": 14,
+   "b6": 1.5,
+   "folate": 400,
+   "b12": 2.4,
+   "vitD_IU": 800,
+   "vitE": 15,
+   "vitK": 90,
+   "ca": 1200,
+   "p": 700,
+   "mg": 320,
+   "fe": null,
+   "zn": 8,
+   "iodine": 150,
+   "fluoride": 3.1,
+   "se": 55,
+   "na": 1.2,
+   "cl": 1.8,
+   "k": 4.7,
+   "waterL": 2.7
+  },
+  {
+   "stage": "Pregnancy 19-50",
+   "cho": 175,
+   "fibre": 28,
+   "fatPct": "20-35",
+   "w6": 13,
+   "w3": 1.4,
+   "protein": 71,
+   "vitC": 85,
+   "thiamin": 1.4,
+   "ribo": 1.4,
+   "niacin": 18,
+   "b6": 1.9,
+   "folate": 600,
+   "b12": 2.6,
+   "vitD_IU": 600,
+   "vitE": 15,
+   "vitK": 90,
+   "ca": 1000,
+   "p": 700,
+   "mg": 350,
+   "fe": 27,
+   "zn": 11,
+   "iodine": 220,
+   "fluoride": 3.1,
+   "se": 60,
+   "na": 1.5,
+   "cl": 2.3,
+   "k": 4.7,
+   "waterL": 3
+  },
+  {
+   "stage": "Lactation 19-50",
+   "cho": 210,
+   "fibre": 29,
+   "fatPct": "20-35",
+   "w6": 13,
+   "w3": 1.3,
+   "protein": 71,
+   "vitC": 120,
+   "thiamin": 1.4,
+   "ribo": 1.6,
+   "niacin": 17,
+   "b6": 2,
+   "folate": 500,
+   "b12": 2.8,
+   "vitD_IU": 600,
+   "vitE": 19,
+   "vitK": 90,
+   "ca": 1000,
+   "p": 700,
+   "mg": 320,
+   "fe": 9,
+   "zn": 12,
+   "iodine": 290,
+   "fluoride": 3.1,
+   "se": 70,
+   "na": 1.5,
+   "cl": 2.3,
+   "k": 5.1,
+   "waterL": 3.8
+  }
+ ],
+ "driWithheld": [
+  "Vitamin A: no reference intake is shown.",
+  "Iron for women 51 and over: no reference intake is shown.",
+  "Saturated fat, trans fat and cholesterol: not shown.",
+  "Energy: depends on body size; use the Energy card, not a DRI value."
+ ],
+ "attribution": {
+  "bmi": [
+   "WHO 2000"
+  ],
+  "ibw": [
+   "Manual 7.1-7.2 (%IBW bands)"
+  ],
+  "ubw": [
+   "Manual 7.2 (%UBW bands)"
+  ],
+  "wtchange": [
+   "Manual 7.3 (weight-change thresholds)"
+  ],
+  "waist": [
+   "Manual 7.5 (waist action levels)"
+  ],
+  "muac": [
+   "Manual 7.6 (adult MUAC bands)"
+  ],
+  "estweight": [
+   "Lee & Nieman"
+  ],
+  "bee": [
+   "Harris & Benedict"
+  ],
+  "protein": [
+   "Manual 3.1 (protein by stress category)"
+  ],
+  "npen": [
+   "Manual 3.2 (NPE:N bands)"
+  ],
+  "urinary_n": [
+   "Manual 3.3-3.4 (urinary nitrogen)"
+  ],
+  "cho": [
+   "Manual 4.1-4.4 (carbohydrate)"
+  ],
+  "fat": [
+   "Manual 4.3-4.5 (fat)"
+  ],
+  "fluid": [
+   "Manual 5.2 (30-35 mL/kg)"
+  ],
+  "electrolytes": [
+   "Manual 5.1"
+  ],
+  "dri": [
+   "Manual 8 (DRI table)"
+  ]
+ },
+ "weightChangeThresholds": {
+  "1w": [
+   1,
+   2
+  ],
+  "1m": [
+   5,
+   5
+  ],
+  "3m": [
+   7.5,
+   7.5
+  ],
+  "6m": [
+   10,
+   10
+  ]
+ },
+ "contextProteinCategory": {
+  "icu": 3,
+  "surgery": 2,
+  "renal": 2,
+  "pancreatitis": 2,
+  "liver": 2,
+  "gi": 2,
+  "tb": 2,
+  "neuro": 2,
+  "cancer": 2,
+  "diabetes": 1,
+  "heart": 1,
+  "general": 1
+ },
+ "contexts": [
+  {
+   "key": "general",
+   "label": "General medical / ward",
+   "energy": [
+    "es_hosp_std",
+    "es_hosp_diet",
+    "es_poly65",
+    "es_poly_uw"
+   ],
+   "stress": [
+    "starvation",
+    "ibd",
+    "sepsis_mild",
+    "copd",
+    "weight_gain",
+    "fracture",
+    "cva",
+    "wound"
+   ],
+   "cautions": []
+  },
+  {
+   "key": "icu",
+   "label": "Critical illness / ICU",
+   "energy": [
+    "icu_aspen",
+    "icu_espen_initial",
+    "icu_espen_recovery",
+    "icu_espen_undernourished",
+    "icu_obese_actual",
+    "icu_obese_ibw",
+    "es_icu"
+   ],
+   "stress": [
+    "icu_septic",
+    "sepsis_severe",
+    "trauma_multiple",
+    "tbi",
+    "tbi_other"
+   ],
+   "cautions": [
+    "critical"
+   ]
+  },
+  {
+   "key": "surgery",
+   "label": "Surgery",
+   "energy": [
+    "surg_ibw",
+    "surg_ibw_stress"
+   ],
+   "stress": [
+    "postop",
+    "surgery_major",
+    "transplant",
+    "peritonitis",
+    "wound"
+   ],
+   "cautions": [
+    "surgical"
+   ]
+  },
+  {
+   "key": "renal",
+   "label": "Renal: AKI / CKD",
+   "energy": [
+    "ckd_lowprot",
+    "ckd_normprot",
+    "arf_aspen",
+    "arf_espen",
+    "es_kid_lpd",
+    "es_poly65",
+    "es_poly_uw",
+    "es_icu"
+   ],
+   "stress": [
+    "sepsis_mild",
+    "sepsis_severe"
+   ],
+   "cautions": [
+    "renal",
+    "fluid_restriction"
+   ]
+  },
+  {
+   "key": "pancreatitis",
+   "label": "Pancreatitis",
+   "energy": [
+    "panc_en",
+    "panc_pn",
+    "panc_pn_risk"
+   ],
+   "stress": [
+    "panc_acute",
+    "panc_chronic",
+    "panc_septic",
+    "panc_severe"
+   ],
+   "cautions": []
+  },
+  {
+   "key": "liver",
+   "label": "Liver disease / cirrhosis",
+   "energy": [
+    "liver_en",
+    "cirrhosis_comp",
+    "esld_malnutrition",
+    "he_1_2",
+    "he_3_4",
+    "es_cirr_mal"
+   ],
+   "stress": [
+    "liver"
+   ],
+   "cautions": [
+    "liver",
+    "fluid_restriction"
+   ]
+  },
+  {
+   "key": "gi",
+   "label": "GI: Crohn / IBD / short bowel / fistula",
+   "energy": [
+    "crohn",
+    "sbs_en",
+    "sbs_pn_post",
+    "fistula_low",
+    "fistula_high",
+    "open_abdomen",
+    "es_ibd"
+   ],
+   "stress": [
+    "ibd"
+   ],
+   "cautions": []
+  },
+  {
+   "key": "tb",
+   "label": "Tuberculosis",
+   "energy": [
+    "tb"
+   ],
+   "stress": [
+    "tb"
+   ],
+   "cautions": []
+  },
+  {
+   "key": "neuro",
+   "label": "Neurological / spinal",
+   "energy": [
+    "gbs",
+    "es_als",
+    "es_als_niv"
+   ],
+   "stress": [
+    "tbi",
+    "tbi_other",
+    "cva",
+    "sci_para",
+    "sci_tetra"
+   ],
+   "cautions": []
+  },
+  {
+   "key": "cancer",
+   "label": "Cancer",
+   "energy": [
+    "es_can",
+    "es_hosp_diet"
+   ],
+   "stress": [
+    "leukaemia",
+    "lymphoma",
+    "solid_tumour"
+   ],
+   "cautions": []
+  },
+  {
+   "key": "diabetes",
+   "label": "Diabetes",
+   "energy": [
+    "es_hosp_std",
+    "es_hosp_diet",
+    "es_poly65",
+    "es_poly_uw"
+   ],
+   "stress": [
+    "starvation",
+    "sepsis_mild"
+   ],
+   "cautions": [
+    "diabetes"
+   ]
+  },
+  {
+   "key": "heart",
+   "label": "Heart failure",
+   "energy": [
+    "es_hosp_std",
+    "es_hosp_diet",
+    "es_poly65",
+    "es_poly_uw"
+   ],
+   "stress": [
+    "starvation"
+   ],
+   "cautions": [
+    "fluid_restriction"
+   ]
+  }
+ ],
+ "energyRows": [
+  {
+   "key": "icu_aspen",
+   "label": "General ICU (ASPEN 2016)",
+   "low": 25,
+   "high": 30,
+   "basis": "selected",
+   "ref": "ASPEN 2016"
+  },
+  {
+   "key": "icu_espen_initial",
+   "label": "General ICU, initial (ESPEN EN 2006)",
+   "low": 20,
+   "high": 25,
+   "basis": "selected",
+   "ref": "ESPEN EN 2006",
+   "note": "Older ESPEN guidance (2006). The current ESPEN ICU guideline (2019) is listed as its own option."
+  },
+  {
+   "key": "icu_espen_recovery",
+   "label": "General ICU, recovery (ESPEN EN 2006)",
+   "low": 25,
+   "high": 30,
+   "basis": "selected",
+   "ref": "ESPEN EN 2006",
+   "note": "Older ESPEN guidance (2006). The current ESPEN ICU guideline (2019) is listed as its own option."
+  },
+  {
+   "key": "icu_espen_undernourished",
+   "label": "ICU, undernourished (ESPEN EN 2006)",
+   "low": 25,
+   "high": 30,
+   "basis": "selected",
+   "ref": "ESPEN EN 2006",
+   "note": "Older ESPEN guidance (2006). The current ESPEN ICU guideline (2019) is listed as its own option."
+  },
+  {
+   "key": "icu_obese_actual",
+   "label": "Obese ICU, actual weight (ASPEN 2016)",
+   "low": 11,
+   "high": 14,
+   "basis": "actual",
+   "ref": "ASPEN 2016"
+  },
+  {
+   "key": "icu_obese_ibw",
+   "label": "Obese ICU, ideal weight (ASPEN 2016)",
+   "low": 22,
+   "high": 25,
+   "basis": "ibw",
+   "ref": "ASPEN 2016"
+  },
+  {
+   "key": "arf_aspen",
+   "label": "Acute renal failure in ICU (ASPEN 2016)",
+   "low": 25,
+   "high": 30,
+   "basis": "usual",
+   "ref": "ASPEN 2016",
+   "note": "Manual: use IBW if obese or critically ill."
+  },
+  {
+   "key": "arf_espen",
+   "label": "Acute renal failure in ICU (ESPEN 2006), non-protein energy",
+   "low": 20,
+   "high": 30,
+   "basis": "selected",
+   "npe": true,
+   "ref": "ESPEN 2006",
+   "note": "Older ESPEN guidance (2006). The current ESPEN ICU guideline (2019) is listed as its own option."
+  },
+  {
+   "key": "ckd_lowprot",
+   "label": "AKI/CKD ward, on a low-protein diet (ESPEN 2018)",
+   "low": 25,
+   "high": 30,
+   "basis": "selected",
+   "ref": "ESPEN 2018"
+  },
+  {
+   "key": "ckd_normprot",
+   "label": "AKI/CKD ward, not on a low-protein diet (ESPEN 2018)",
+   "low": 30,
+   "high": 35,
+   "basis": "selected",
+   "ref": "ESPEN 2018"
+  },
+  {
+   "key": "panc_en",
+   "label": "Acute pancreatitis, enteral (ESPEN 2002)",
+   "low": 25,
+   "high": 35,
+   "basis": "selected",
+   "ref": "ESPEN EN 2002"
+  },
+  {
+   "key": "panc_pn",
+   "label": "Acute pancreatitis, parenteral (ESPEN 2009), non-protein energy",
+   "low": 25,
+   "high": 30,
+   "basis": "selected",
+   "npe": true,
+   "ref": "ESPEN PN 2009"
+  },
+  {
+   "key": "panc_pn_risk",
+   "label": "Pancreatitis PN with refeeding risk or SIRS/MODS (ESPEN 2009), non-protein energy",
+   "low": 15,
+   "high": 20,
+   "basis": "selected",
+   "npe": true,
+   "ref": "ESPEN PN 2009"
+  },
+  {
+   "key": "crohn",
+   "label": "Crohn's disease (ESPEN EN 2006 / PN 2009)",
+   "low": 25,
+   "high": 30,
+   "basis": "selected",
+   "ref": "ESPEN 2006/2009"
+  },
+  {
+   "key": "sbs_en",
+   "label": "Short bowel syndrome, enteral (ESPEN 2006): up to 60",
+   "low": 0,
+   "high": 60,
+   "basis": "selected",
+   "ref": "ESPEN EN 2006",
+   "note": "Source gives only an upper limit (\"up to 60\"); the lower value is not defined."
+  },
+  {
+   "key": "sbs_pn_post",
+   "label": "Short bowel syndrome, post-operative PN (ESPEN 2009)",
+   "low": 25,
+   "high": 33,
+   "basis": "selected",
+   "ref": "ESPEN PN 2009"
+  },
+  {
+   "key": "surg_ibw",
+   "label": "General surgery (ESPEN PN 2009), ideal weight",
+   "low": 25,
+   "high": 25,
+   "basis": "ibw",
+   "ref": "ESPEN PN 2009"
+  },
+  {
+   "key": "surg_ibw_stress",
+   "label": "General surgery with severe stress (ESPEN PN 2009), ideal weight",
+   "low": 30,
+   "high": 30,
+   "basis": "ibw",
+   "ref": "ESPEN PN 2009"
+  },
+  {
+   "key": "liver_en",
+   "label": "Liver disease, enteral (ESPEN EN 2006)",
+   "low": 35,
+   "high": 40,
+   "basis": "selected",
+   "ref": "ESPEN EN 2006"
+  },
+  {
+   "key": "cirrhosis_comp",
+   "label": "Compensated cirrhosis, non-protein energy",
+   "low": 25,
+   "high": 35,
+   "basis": "selected",
+   "npe": true,
+   "ref": "Manual 2.1"
+  },
+  {
+   "key": "esld_malnutrition",
+   "label": "End-stage liver disease with malnutrition, non-protein energy",
+   "low": 35,
+   "high": 40,
+   "basis": "selected",
+   "npe": true,
+   "ref": "Manual 2.1"
+  },
+  {
+   "key": "he_1_2",
+   "label": "Hepatic encephalopathy I-II, non-protein energy",
+   "low": 25,
+   "high": 35,
+   "basis": "selected",
+   "npe": true,
+   "ref": "Manual 2.1"
+  },
+  {
+   "key": "he_3_4",
+   "label": "Hepatic encephalopathy III-IV, non-protein energy",
+   "low": 25,
+   "high": 35,
+   "basis": "selected",
+   "npe": true,
+   "ref": "Manual 2.1"
+  },
+  {
+   "key": "tb",
+   "label": "Active tuberculosis (WHO 2003), ideal weight",
+   "low": 35,
+   "high": 40,
+   "basis": "ibw",
+   "ref": "WHO 2003"
+  },
+  {
+   "key": "gbs",
+   "label": "Guillain-Barre (Roubenoff 1992), non-protein energy",
+   "low": 40,
+   "high": 45,
+   "basis": "selected",
+   "npe": true,
+   "ref": "Roubenoff et al. 1992"
+  },
+  {
+   "key": "open_abdomen",
+   "label": "Open abdomen (Friese 2012), non-protein energy",
+   "low": 25,
+   "high": 35,
+   "basis": "selected",
+   "npe": true,
+   "ref": "Friese 2012"
+  },
+  {
+   "key": "fistula_low",
+   "label": "Low-output fistula (Tong 2012), total energy",
+   "low": 25,
+   "high": 25,
+   "basis": "selected",
+   "ref": "Tong 2012"
+  },
+  {
+   "key": "fistula_high",
+   "label": "High-output fistula (Tong 2012 / ASPEN 2016): at least 30, total energy",
+   "low": 30,
+   "high": 30,
+   "basis": "selected",
+   "ref": "Tong 2012; ASPEN 2016",
+   "note": "Source says \"at least 30\": this is a minimum, not a fixed target."
+  },
+  {
+   "key": "es_hosp_std",
+   "label": "Hospital ward, standard diet, not at nutritional risk (ESPEN 2021)",
+   "low": 25,
+   "high": 25,
+   "basis": "actual",
+   "ref": "Thibault R et al. ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684-5709. Recommendation 15 (GPP), p. 5691: the standard diet should cover the minimal energy needs, 25 kcal/kg actual body weight a day.",
+   "es": true
+  },
+  {
+   "key": "es_hosp_diet",
+   "label": "Hospital ward, at nutritional risk or malnourished: hospital diet (ESPEN 2021)",
+   "low": 30,
+   "high": 30,
+   "basis": "actual",
+   "ref": "Thibault R et al. ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684-5709. Recommendation 15 (GPP), p. 5691: the hospital diet should cover 30 kcal/kg actual body weight a day.",
+   "es": true
+  },
+  {
+   "key": "es_poly65",
+   "label": "Polymorbid medical inpatient aged 65 or over (ESPEN 2023): about 27",
+   "low": 27,
+   "high": 27,
+   "basis": "actual",
+   "ref": "Gomes F et al. ESPEN guideline on nutritional support for polymorbid medical inpatients. Clin Nutr 2023;42:1545-1568. Recommendation 9 (grade 0), p. 1553: if indirect calorimetry is not available, about 27 kcal/kg actual body weight a day.",
+   "es": true
+  },
+  {
+   "key": "es_poly_uw",
+   "label": "Polymorbid inpatient, severely underweight (ESPEN 2023)",
+   "low": 30,
+   "high": 30,
+   "basis": "actual",
+   "ref": "Gomes F et al. ESPEN guideline on nutritional support for polymorbid medical inpatients. Clin Nutr 2023;42:1545-1568. Recommendations 10 (grade 0) and 11 (GPP), p. 1553: 30 kcal/kg actual body weight, reached cautiously and slowly (refeeding risk).",
+   "note": "ESPEN Recommendation 11: reach this target cautiously and slowly. Severely underweight patients are at high risk of refeeding syndrome.",
+   "es": true
+  },
+  {
+   "key": "es_icu",
+   "label": "ICU, when energy cannot be measured: simple weight-based estimate (ESPEN 2019)",
+   "low": 20,
+   "high": 25,
+   "basis": "selected",
+   "ref": "Singer P et al. ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48-79. Recommendation 15 (grade B) and its commentary, p. 58: measure energy expenditure by indirect calorimetry; without it, simple weight-based equations such as 20-25 kcal/kg/day. Recommendation 19 (grade B), p. 60: below 70% of estimated needs in the first ICU week.",
+   "es": true
+  },
+  {
+   "key": "es_kid_lpd",
+   "label": "CKD with kidney failure, no dialysis, staying on a low-protein diet, no stress (ESPEN 2021)",
+   "low": 30,
+   "high": 35,
+   "basis": "actual",
+   "ref": "Fiaccadori E et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644-1668. Recommendation 10 (grade B), p. 1656: indirect calorimetry first; in this group 30-35 kcal/kg/day is confirmed. Other non-critically ill kidney patients: use the polymorbid inpatient options.",
+   "es": true
+  },
+  {
+   "key": "es_cirr_mal",
+   "label": "Cirrhosis with malnutrition or muscle depletion (ESPEN 2019)",
+   "low": 30,
+   "high": 35,
+   "basis": "actual",
+   "ref": "Plauth M et al. ESPEN guideline on clinical nutrition in liver disease. Clin Nutr 2019;38:485-521. Recommendation 57 (grade B), p. 504: 30-35 kcal/kg/day and 1.5 g protein/kg/day.",
+   "note": "Ascites or oedema raise the weight: the ESPEN 2019 text (p. 489) says to use the ideal weight for height when ascites is present, and actual weight when it is not.",
+   "es": true
+  },
+  {
+   "key": "es_can",
+   "label": "Cancer, energy not measured (ESPEN 2017)",
+   "low": 25,
+   "high": 30,
+   "basis": "actual",
+   "ref": "Arends J et al. ESPEN guidelines on nutrition in cancer patients. Clin Nutr 2017;36:11-48. Recommendation B2-1 (strong), p. 20: if total energy expenditure is not measured, assume 25-30 kcal/kg/day.",
+   "es": true
+  },
+  {
+   "key": "es_ibd",
+   "label": "Inflammatory bowel disease (ESPEN 2023)",
+   "low": 30,
+   "high": 35,
+   "basis": "actual",
+   "ref": "Bischoff SC et al. ESPEN guideline on clinical nutrition in inflammatory bowel disease. Clin Nutr 2023;42:352-379. Recommendation 6 (GPP), p. 355: in general 30-35 kcal/kg/day; use indirect calorimetry if needs seem different.",
+   "es": true
+  },
+  {
+   "key": "es_als",
+   "label": "ALS, not ventilated (ESPEN 2018): about 30",
+   "low": 30,
+   "high": 30,
+   "basis": "actual",
+   "ref": "Burgos R et al. ESPEN guideline clinical nutrition in neurology. Clin Nutr 2018;37:354-396. Recommendation 3 (GPP), p. 357: about 30 kcal/kg, adapted to activity and weight change.",
+   "es": true
+  },
+  {
+   "key": "es_als_niv",
+   "label": "ALS on non-invasive ventilation (ESPEN 2018)",
+   "low": 25,
+   "high": 30,
+   "basis": "actual",
+   "ref": "Burgos R et al. ESPEN guideline clinical nutrition in neurology. Clin Nutr 2018;37:354-396. Recommendation 4 (grade 0), p. 358.",
+   "es": true
+  }
+ ],
+ "stressRows": [
+  {
+   "key": "starvation",
+   "label": "Starvation / refeeding risk",
+   "low": 0.75,
+   "high": 1,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "postop",
+   "label": "Post-operative, no complication",
+   "low": 1.05,
+   "high": 1.15,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "surgery_major",
+   "label": "General surgery, major or with complications",
+   "low": 1.2,
+   "high": 1.4,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "transplant",
+   "label": "Organ transplantation",
+   "low": 1.2,
+   "high": 1.2,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "ibd",
+   "label": "Active IBD",
+   "low": 1.1,
+   "high": 1.1,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "weight_gain",
+   "label": "Weight gain",
+   "low": 1.2,
+   "high": 1.25,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "fracture",
+   "label": "Fracture",
+   "low": 1.25,
+   "high": 1.3,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "sepsis_mild",
+   "label": "Mild sepsis / infection (local, stable)",
+   "low": 1.15,
+   "high": 1.3,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "sepsis_severe",
+   "label": "Severe sepsis (systemic)",
+   "low": 1.3,
+   "high": 1.45,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "peritonitis",
+   "label": "Peritonitis, depending on extent",
+   "low": 1.05,
+   "high": 1.4,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "trauma_multiple",
+   "label": "Multiple trauma / with severe infection",
+   "low": 1.3,
+   "high": 1.55,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "copd",
+   "label": "Respiratory failure / COPD, non-ventilated",
+   "low": 1,
+   "high": 1.25,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "tb",
+   "label": "Active TB (WHO 2003): at least 1.3, up to 1.7",
+   "low": 1.3,
+   "high": 1.7,
+   "ref": "WHO 2003"
+  },
+  {
+   "key": "panc_acute",
+   "label": "Acute pancreatitis",
+   "low": 1.1,
+   "high": 1.4,
+   "ref": "Dickerson 1991; Bouffard 1989"
+  },
+  {
+   "key": "panc_chronic",
+   "label": "Chronic pancreatitis",
+   "low": 1.03,
+   "high": 1.03,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "panc_septic",
+   "label": "Septic pancreatitis",
+   "low": 1.2,
+   "high": 1.2,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "panc_severe",
+   "label": "Severe / septic acute pancreatitis",
+   "low": 1.8,
+   "high": 2,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "tbi",
+   "label": "Traumatic brain injury / closed head injury",
+   "low": 1.4,
+   "high": 1.4,
+   "ref": "Cook et al. 2008"
+  },
+  {
+   "key": "tbi_other",
+   "label": "TBI/CHI with other injuries or fractures",
+   "low": 1.6,
+   "high": 1.6,
+   "ref": "Cook et al. 2008"
+  },
+  {
+   "key": "sci_para",
+   "label": "Acute spinal cord injury: paraplegia",
+   "low": 0.65,
+   "high": 0.85,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "sci_tetra",
+   "label": "Acute spinal cord injury: tetraplegia",
+   "low": 0.5,
+   "high": 0.5,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "icu_septic",
+   "label": "ICU: septic",
+   "low": 1.2,
+   "high": 1.6,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "cva",
+   "label": "CVA",
+   "low": 1.05,
+   "high": 1.05,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "leukaemia",
+   "label": "Leukaemia",
+   "low": 1.3,
+   "high": 1.3,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "lymphoma",
+   "label": "Lymphoma",
+   "low": 1.3,
+   "high": 1.3,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "solid_tumour",
+   "label": "Solid tumours",
+   "low": 1.2,
+   "high": 1.2,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "liver",
+   "label": "Liver disease",
+   "low": 1.3,
+   "high": 1.4,
+   "ref": "Manual 2.3"
+  },
+  {
+   "key": "wound",
+   "label": "Wound healing",
+   "low": 1.5,
+   "high": 1.5,
+   "ref": "Manual 2.3"
+  }
+ ],
+ "proteinCategories": [
+  {
+   "cat": 0,
+   "label": "0 - Normal",
+   "low": 0.8,
+   "high": 0.8
+  },
+  {
+   "cat": 1,
+   "label": "1 - Mild stress",
+   "low": 0.8,
+   "high": 1
+  },
+  {
+   "cat": 2,
+   "label": "2 - Moderate stress",
+   "low": 1.2,
+   "high": 1.5
+  },
+  {
+   "cat": 3,
+   "label": "3 - Severe stress",
+   "low": 1.6,
+   "high": 2.5
+  }
+ ],
+ "sourceIssues": [
+  {
+   "id": "hb_version",
+   "area": "Energy",
+   "issue": "Harris-Benedict: confirm which version of the equation your facility uses.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "ibw",
+   "area": "Weight",
+   "issue": "Reference (ideal) and adjusted body weight: Knowledge hub calculator. In this card, enter the IBW yourself.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "amputation",
+   "area": "Weight",
+   "issue": "Weight adjustment for amputation is not calculated.",
+   "action": "",
+   "blocking": true
+  },
+  {
+   "id": "ulna",
+   "area": "Height",
+   "issue": "Ulna length: only 18.5, 20, 22, 24, 26, 28, 30 and 32 cm are converted to height; other values are not estimated.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "protein_severe",
+   "area": "Protein",
+   "issue": "Severe stress: 1.6-2.5 g/kg is used for requirements (another table gives 1.9-2.5 g/kg). Review in context.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "nitrogen_balance",
+   "area": "Nitrogen",
+   "issue": "Nitrogen balance is shown as intake minus output (standard calculation).",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "cho_units",
+   "area": "Carbohydrate",
+   "issue": "ICU glucose and carbohydrate upper limit (5 mg/kg/min): Knowledge hub calculator. Other carbohydrate limits are not calculated.",
+   "action": "",
+   "blocking": true
+  },
+  {
+   "id": "phosphate",
+   "area": "Electrolytes",
+   "issue": "Phosphate replacement is not calculated: use your hospital protocol.",
+   "action": "",
+   "blocking": true
+  },
+  {
+   "id": "k_mg",
+   "area": "Electrolytes",
+   "issue": "Potassium and magnesium figures are teaching estimates only; replacement is not calculated.",
+   "action": "",
+   "blocking": true
+  },
+  {
+   "id": "insulin",
+   "area": "Diabetes",
+   "issue": "Insulin dosing is not part of this assessment. The Knowledge hub has an insulin teaching calculator (1800/1500/100 and 500 rules, ISPAD 2022) for teaching and for checking prescriptions; the prescriber sets the dose.",
+   "action": "",
+   "blocking": true
+  },
+  {
+   "id": "en_pn",
+   "area": "Nutrition support",
+   "issue": "Complete enteral and parenteral regimens are not calculated here.",
+   "action": "",
+   "blocking": true
+  },
+  {
+   "id": "xree",
+   "area": "Energy",
+   "issue": "Chronic liver disease 1.3 × REE: Knowledge hub calculator. Short bowel energy is individual and is not calculated.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "ubw_200",
+   "area": "Weight",
+   "issue": "% usual body weight above 200% is not classified.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "boundaries",
+   "area": "Interpretation",
+   "issue": "Values on a boundary (for example BMI 18.5) belong to the higher band; each card shows its bands.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "extras",
+   "area": "Energy",
+   "issue": "Ventilation, temperature, sedation and activity factors are optional, shown separately and applied only when ticked.",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "condition_protein",
+   "area": "Protein",
+   "issue": "Condition-specific adult energy and protein from current guidelines: Knowledge hub, \"Energy and protein by condition\".",
+   "action": "",
+   "blocking": false
+  },
+  {
+   "id": "equation_groups",
+   "area": "Anthropometry",
+   "issue": "Knee-height equations were derived outside Malawi, are grouped by race and have large errors (7-15 cm or kg): results are estimates.",
+   "action": "",
+   "blocking": false
+  }
+ ],
+ "referenceMap": {
+  "Manual 2.3": {
+   "text": "Stress factor ranges: Barak N, Wall-Alonso E, Sitrin MD. Evaluation of stress factors and body weight adjustments currently used to estimate energy expenditure in hospitalized patients. JPEN 2002;26(4):231-238 (doi 10.1177/0148607102026004231). Individual row values not re-checked against the paper’s tables; confirm locally",
+   "verify": true
+  },
+  "Manual 2.1": {
+   "text": "Liver disease non-protein energy ranges: original publication not identified. Current target: ESPEN guideline on clinical nutrition in liver disease (Plauth M et al. Clin Nutr 2019;38:485-521), see the condition calculator in the Knowledge hub",
+   "verify": true
+  },
+  "Manual 2.4 (adjustment factors)": {
+   "text": "Adjustment factors (ventilation, temperature, sedation, activity): original publication not identified; confirm against your local protocol",
+   "verify": true
+  },
+  "Manual 3.1 (protein by stress category)": {
+   "text": "Protein by stress category: original publication not identified. Current ICU guidance: 1.3 g/kg/day protein equivalents delivered progressively (ESPEN ICU 2019, Singer P et al. Clin Nutr 2019;38:48-79, Recommendation 22, grade 0)",
+   "verify": true
+  },
+  "Manual 3.2 (NPE:N bands)": {
+   "text": "NPE:N bands: original publication not identified; confirm against your local protocol",
+   "verify": true
+  },
+  "Manual 3.3-3.4 (urinary nitrogen)": {
+   "text": "Urinary nitrogen: urea mmol × 0.028 = g nitrogen is a chemical conversion (1 mmol urea contains 28 mg nitrogen); the ×1.2 non-urea and +4 g obligatory-loss factors and the stress bands: original publication not identified; confirm locally",
+   "verify": true
+  },
+  "Manual 4.1-4.4 (carbohydrate)": {
+   "text": "Carbohydrate upper limit in ICU: glucose (PN) or carbohydrate (EN) should not exceed 5 mg/kg/min (ESPEN ICU 2019, Recommendation 23, good practice point, 100% agreement). NPE ratios 70:30, 60:40, 50:50: original publication not identified",
+   "verify": true
+  },
+  "Manual 4.3-4.5 (fat)": {
+   "text": "Intravenous lipid should not exceed 1.5 g/kg/day, adapted to tolerance (ESPEN ICU 2019, Recommendation 25, good practice point); propofol provides 1.1 kcal/mL (ESPEN ICU 2019 commentary). Other fat bands: original publication not identified",
+   "verify": true
+  },
+  "Manual 5.1": {
+   "text": "Electrolytes: not calculated; follow the prescriber and laboratory",
+   "verify": true
+  },
+  "Manual 5.2 (30-35 mL/kg)": {
+   "text": "Fluid 30-35 mL/kg/day: original publication not identified; a simple estimate only, confirm against your local protocol",
+   "verify": true
+  },
+  "Manual 6.3 (ulna-length table)": {
+   "text": "Ulna-length height table: original publication not identified; confirm against your local protocol",
+   "verify": true
+  },
+  "Manual 6.7 (oedema and ascites weights)": {
+   "text": "Oedema and ascites fluid weights: original publication not identified; confirm against your local protocol",
+   "verify": true
+  },
+  "Manual 7.1-7.2 (%IBW bands)": {
+   "text": "%IBW bands as cited in Width M, Reinhard T. The Clinical Dietitian’s Essential Pocket Guide. Lippincott Williams & Wilkins; 2009 (band values not re-checked against the book)",
+   "verify": true
+  },
+  "Manual 7.2 (%UBW bands)": {
+   "text": "%UBW bands as cited in Width M, Reinhard T. The Clinical Dietitian’s Essential Pocket Guide. Lippincott Williams & Wilkins; 2009 (band values not re-checked against the book)",
+   "verify": true
+  },
+  "Manual 7.3 (weight-change thresholds)": {
+   "text": "Weight-change thresholds by time period as cited in Width M, Reinhard T. The Clinical Dietitian’s Essential Pocket Guide. Lippincott Williams & Wilkins; 2009; these period thresholds are generally traced to Blackburn GL, Bistrian BR et al. Nutritional and metabolic assessment of the hospitalized patient. JPEN 1977;1(1):11-22 (not re-checked)",
+   "verify": true
+  },
+  "Manual 7.5 (waist action levels)": {
+   "text": "Lean ME, Han TS, Morrison CE. Waist circumference as a measure for indicating need for weight management. BMJ 1995;311(6998):158-161 (doi 10.1136/bmj.311.6998.158): action level 1 men 94 cm, women 80 cm; action level 2 men 102 cm, women 88 cm",
+   "verify": false
+  },
+  "Manual 7.6 (adult MUAC bands)": {
+   "text": "Malawi National Guidelines on Nutrition Care, Support and Treatment (NCST) for Adolescents and Adults, 2nd ed. Ministry of Health, 2017, Figure 2, printed p14: adults MUAC < 19 cm severe, 19.0-21.9 cm moderate, 22 cm or more normal",
+   "verify": false
+  },
+  "Manual 8 (DRI table)": {
+   "text": "Dietary Reference Intakes, Institute of Medicine (now National Academies of Sciences, Engineering, and Medicine). Table values not re-checked against the current NASEM DRI tables",
+   "verify": true
+  },
+  "Harris & Benedict": {
+   "text": "Harris JA, Benedict FG. A biometric study of human basal metabolism. Proc Natl Acad Sci USA 1918;4(12):370-373 (doi 10.1073/pnas.4.12.370). The original equations, rounded (not the 1984 Roza-Shizgal revision)",
+   "verify": false
+  },
+  "Glynn et al. 1999": {
+   "text": "Glynn CC, Greene GW, Winkler MF, Albina JE. Predictive versus measured energy expenditure using limits-of-agreement analysis in hospitalized, obese patients. JPEN 1999;23(3):147-154 (doi 10.1177/0148607199023003147)",
+   "verify": false
+  },
+  "Barak et al. 2002": {
+   "text": "Barak N, Wall-Alonso E, Sitrin MD. JPEN 2002;26(4):231-238 (doi 10.1177/0148607102026004231)",
+   "verify": false
+  },
+  "WHO 2000": {
+   "text": "World Health Organization. Obesity: preventing and managing the global epidemic. WHO Technical Report Series 894. Geneva: WHO; 2000",
+   "verify": false
+  },
+  "WHO 2003": {
+   "text": "WHO 2003 (as named in the source energy table): the document could not be identified; confirm the TB energy target against current national TB guidance",
+   "verify": true
+  }
+ },
+ "espenProtein": {
+  "hosp_std": {
+   "l": "Hospital ward, standard diet, not at nutritional risk (ESPEN 2021)",
+   "lo": 0.8,
+   "hi": 1,
+   "b": "w",
+   "ref": "Thibault R et al. ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684-5709. Recommendation 15 (GPP), p. 5691: 0.8-1.0 g/kg actual body weight a day."
+  },
+  "hosp_diet": {
+   "l": "Hospital ward, at nutritional risk or malnourished: hospital diet (ESPEN 2021): at least 1.2",
+   "lo": 1.2,
+   "hi": null,
+   "b": "w",
+   "ref": "Thibault R et al. ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684-5709. Recommendation 15 (GPP), p. 5691: at least 1.2 g/kg actual body weight a day."
+  },
+  "poly": {
+   "l": "Polymorbid medical inpatient needing nutrition support (ESPEN 2023)",
+   "lo": 1.2,
+   "hi": 1.5,
+   "b": "w",
+   "ref": "Gomes F et al. ESPEN guideline on nutritional support for polymorbid medical inpatients. Clin Nutr 2023;42:1545-1568. Recommendation 12 (grade A), p. 1553."
+  },
+  "poly_ckd": {
+   "l": "Polymorbid inpatient at nutritional risk, eGFR under 30, no dialysis (ESPEN 2023)",
+   "lo": 0.8,
+   "hi": 0.8,
+   "b": "w",
+   "ref": "Gomes F et al. ESPEN guideline on nutritional support for polymorbid medical inpatients. Clin Nutr 2023;42:1545-1568. Recommendation 13 (grade B), p. 1554."
+  },
+  "geri": {
+   "l": "Older (geriatric) patient (ESPEN 2021): at least 1.0",
+   "lo": 1,
+   "hi": null,
+   "b": "w",
+   "ref": "Thibault R et al. ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684-5709. Commentary to Recommendation 29 (grade B), p. 5695: at least 1 g/kg a day, adjusted to nutritional status, activity, disease and tolerance."
+  },
+  "decub": {
+   "l": "Adult at risk of pressure ulcers (ESPEN 2021)",
+   "lo": 1.25,
+   "hi": 1.5,
+   "b": "w",
+   "ref": "Thibault R et al. ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684-5709. Commentary to Recommendation 29 (grade B), p. 5695: 1.25-1.5 g/kg a day at pressure-ulcer risk; with an ulcer above 1 g/kg, up to 1.5 if possible."
+  },
+  "icu": {
+   "l": "ICU, critical illness (ESPEN 2019): 1.3, reached progressively",
+   "lo": 1.3,
+   "hi": 1.3,
+   "b": "w",
+   "ref": "Singer P et al. ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48-79. Recommendation 22 (grade 0), p. 61: 1.3 g/kg protein equivalents a day, delivered progressively."
+  },
+  "icu_ob": {
+   "l": "ICU, obese patient (ESPEN 2019): 1.3 per kg adjusted body weight",
+   "lo": 1.3,
+   "hi": 1.3,
+   "b": "abw",
+   "ref": "Singer P et al. ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48-79. Recommendation 52 (GPP), p. 70: if urinary nitrogen or lean mass cannot be measured, 1.3 g/kg adjusted body weight a day. Adjusted body weight = weight at BMI 25 + 0.33 x (actual - that weight) (p. 52)."
+  },
+  "kid_ckd": {
+   "l": "CKD in hospital, no acute or critical illness (ESPEN 2021)",
+   "lo": 0.6,
+   "hi": 0.8,
+   "b": "w",
+   "ref": "Fiaccadori E et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644-1668. Recommendation 18 (grade 0), p. 1659."
+  },
+  "kid_hd": {
+   "l": "CKD on intermittent dialysis, no acute or critical illness (ESPEN 2021)",
+   "lo": 1.2,
+   "hi": 1.2,
+   "b": "w",
+   "ref": "Fiaccadori E et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644-1668. Recommendation 18 (grade 0), p. 1659."
+  },
+  "kid_aki": {
+   "l": "AKI or AKI on CKD, no acute or critical illness (ESPEN 2021)",
+   "lo": 0.8,
+   "hi": 1,
+   "b": "w",
+   "ref": "Fiaccadori E et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644-1668. Recommendation 18 (grade 0), p. 1659."
+  },
+  "kid_acute": {
+   "l": "AKI or CKD with acute or critical illness, no dialysis (ESPEN 2021): start 1.0, up to 1.3",
+   "lo": 1,
+   "hi": 1.3,
+   "b": "w",
+   "ref": "Fiaccadori E et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644-1668. Recommendation 18 (grade 0), p. 1659: start with 1 g/kg and increase gradually to 1.3 g/kg if tolerated."
+  },
+  "kid_icu_hd": {
+   "l": "Critically ill on intermittent dialysis (ESPEN 2021)",
+   "lo": 1.3,
+   "hi": 1.5,
+   "b": "w",
+   "ref": "Fiaccadori E et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644-1668. Recommendation 18 (grade 0), p. 1659."
+  },
+  "kid_icu_crrt": {
+   "l": "Critically ill on continuous dialysis (ESPEN 2021)",
+   "lo": 1.5,
+   "hi": 1.7,
+   "b": "w",
+   "ref": "Fiaccadori E et al. ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644-1668. Recommendation 18 (grade 0), p. 1659."
+  },
+  "cirr": {
+   "l": "Compensated cirrhosis, not malnourished (ESPEN 2019)",
+   "lo": 1.2,
+   "hi": 1.2,
+   "b": "w",
+   "ref": "Plauth M et al. ESPEN guideline on clinical nutrition in liver disease. Clin Nutr 2019;38:485-521. Recommendation 52 (grade B), p. 503."
+  },
+  "cirr_mal": {
+   "l": "Cirrhosis with malnutrition or sarcopenia (ESPEN 2019)",
+   "lo": 1.5,
+   "hi": 1.5,
+   "b": "w",
+   "ref": "Plauth M et al. ESPEN guideline on clinical nutrition in liver disease. Clin Nutr 2019;38:485-521. Recommendations 53 and 57 (grade B), pp. 503-504."
+  },
+  "cirr_ob": {
+   "l": "Compensated cirrhosis with obesity (ESPEN/UEG 2022): 1.2 per kg adjusted body weight",
+   "lo": 1.2,
+   "hi": 1.2,
+   "b": "abw",
+   "ref": "Bischoff SC et al. ESPEN/UEG guideline on obesity care in patients with gastrointestinal and liver diseases. Clin Nutr 2022;41:2364-2405. Recommendation 60 (GPP), p. 2385: 1.2 g/kg adjusted body weight (1.5 with malnutrition or sarcopenia)."
+  },
+  "can": {
+   "l": "Cancer (ESPEN 2017): above 1, up to 1.5 if possible",
+   "lo": 1,
+   "hi": 1.5,
+   "b": "w",
+   "ref": "Arends J et al. ESPEN guidelines on nutrition in cancer patients. Clin Nutr 2017;36:11-48. Recommendation B2-2 (strong), p. 21: above 1 g/kg/day and, if possible, up to 1.5 g/kg/day."
+  },
+  "ibd_act": {
+   "l": "Inflammatory bowel disease, active (ESPEN 2023)",
+   "lo": 1.2,
+   "hi": 1.5,
+   "b": "w",
+   "ref": "Bischoff SC et al. ESPEN guideline on clinical nutrition in inflammatory bowel disease. Clin Nutr 2023;42:352-379. Recommendation 7 (GPP), p. 356."
+  },
+  "ibd_rem": {
+   "l": "Inflammatory bowel disease, in remission (ESPEN 2023): about 1",
+   "lo": 1,
+   "hi": 1,
+   "b": "w",
+   "ref": "Bischoff SC et al. ESPEN guideline on clinical nutrition in inflammatory bowel disease. Clin Nutr 2023;42:352-379. Recommendation 8 (GPP), p. 356."
+  }
+ },
+ "espenProteinContexts": {
+  "general": [
+   "hosp_std",
+   "hosp_diet",
+   "poly",
+   "poly_ckd",
+   "geri",
+   "decub"
+  ],
+  "icu": [
+   "icu",
+   "icu_ob"
+  ],
+  "surgery": [
+   "hosp_diet",
+   "decub"
+  ],
+  "renal": [
+   "kid_ckd",
+   "kid_hd",
+   "kid_aki",
+   "kid_acute",
+   "kid_icu_hd",
+   "kid_icu_crrt",
+   "poly_ckd"
+  ],
+  "liver": [
+   "cirr",
+   "cirr_mal",
+   "cirr_ob"
+  ],
+  "gi": [
+   "ibd_act",
+   "ibd_rem"
+  ],
+  "cancer": [
+   "can",
+   "hosp_diet"
+  ],
+  "neuro": [
+   "hosp_std",
+   "hosp_diet",
+   "poly",
+   "poly_ckd",
+   "geri",
+   "decub"
+  ],
+  "tb": [
+   "hosp_diet",
+   "poly"
+  ],
+  "diabetes": [
+   "hosp_std",
+   "hosp_diet",
+   "poly",
+   "poly_ckd",
+   "geri",
+   "decub"
+  ],
+  "heart": [
+   "hosp_std",
+   "hosp_diet",
+   "poly",
+   "poly_ckd",
+   "geri",
+   "decub"
+  ],
+  "pancreatitis": [
+   "hosp_diet",
+   "poly"
+  ]
+ }
+}

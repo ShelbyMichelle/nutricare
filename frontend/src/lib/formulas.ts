@@ -1,4 +1,4 @@
-// NutriCare calculation library.
+// OfficialCare calculation library.
 // Only equations that can be traced to a published source are available for use.
 // Anything that needs reference tables we do not bundle is marked "planned" and
 // never estimates a value. No formula here prescribes treatment.
@@ -986,7 +986,7 @@ export const FORMULAS: FormulaDefinition[] = [
     applicability:
       "Birth to 19 years depending on indicator: WFA to 10y, length/height-for-age and BMI-for-age to 19y, HCFA to 60 months, WFL 45–110 cm.",
     limitations:
-      "Fenton 2013 preterm LMS is licence-gated and not bundled by default. Prefer recumbent length under 24 months and standing height thereafter.",
+      "Prefer recumbent length under 24 months and standing height thereafter.",
     warnings: [
       "Record which indicator and table were used.",
       "Z-scores support assessment; they are not a diagnosis on their own.",
@@ -1043,59 +1043,6 @@ export const FORMULAS: FormulaDefinition[] = [
         },
         expected: 0,
       },
-    ],
-  },
-  {
-    id: "fenton_zscore",
-    name: "Fenton 2013 preterm Z-scores",
-    category: "Growth & paediatrics",
-    status: "planned",
-    equation: "Z = ((measurement ÷ M)^L − 1) ÷ (L × S) — LMS at postmenstrual age",
-    units: "Z-score",
-    inputs: [
-      {
-        key: "indicator",
-        label: "Indicator",
-        type: "select",
-        options: [
-          { value: "weight", label: "Weight-for-PMA" },
-          { value: "length", label: "Length-for-PMA" },
-          { value: "hc", label: "Head circumference-for-PMA" },
-        ],
-      },
-      {
-        key: "sex",
-        label: "Sex",
-        type: "select",
-        options: SEX,
-      },
-      {
-        key: "pma_weeks",
-        label: "Postmenstrual age",
-        unit: "weeks",
-        min: 22,
-        max: 50,
-        step: 0.1,
-      },
-      {
-        key: "measurement",
-        label: "Measurement",
-        unit: "kg or cm",
-        min: 0.2,
-        max: 80,
-        step: 0.01,
-      },
-    ],
-    plannedNote:
-      "Fenton 2013 LMS parameters are available from the author by licence only and are not redistributed with NutriCare. After you obtain a licence, place CSVs in tools/fenton-lms-raw/ and run node tools/build-fenton-lms.mjs to enable scoring in Assessment and this formula.",
-    reference:
-      "Fenton TR, Kim JH. A systematic review and meta-analysis to revise the Fenton growth chart for preterm infants. BMC Pediatrics. 2013;13:59.",
-    applicability:
-      "Preterm infants at postmenstrual age 22–50 weeks once licensed LMS tables are installed.",
-    limitations:
-      "Not calculated until licensed LMS data is built locally. Do not invent Fenton values from memory.",
-    warnings: [
-      "Commercial redistribution of Fenton LMS requires a licence (Innovate Calgary / Dr Tanis Fenton).",
     ],
   },
   {

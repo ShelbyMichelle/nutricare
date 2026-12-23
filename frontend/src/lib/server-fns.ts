@@ -6,44 +6,20 @@
  * transitions stay on the server.
  */
 
-import { eq, inArray, or, sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import {
-  serializeAssessment,
-  serializeDiagnosis,
-  serializeEvaluation,
-  serializeIntervention,
-  serializeMonitoring,
-} from "@/lib/adime-serialize";
 import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import {
-  serializeAppointment,
-  serializeCarePlan,
-  serializePatient,
-} from "@/lib/patient-serialize";
-import {
   appSettings,
-  appointments,
-  assessments,
   auditLogs,
-  carePlans,
   dataRequests,
-  dietaryAssessments,
-  evaluations,
-  foodLogs,
-  hydrationLogs,
-  interventions,
   mfaFactors,
-  monitoringRecords,
-  nutritionDiagnoses,
-  patients,
   paymentSubmissions,
   plans,
   subscriptions,
   userProfiles,
   users,
-  weightLogs,
   type PaymentSubmission,
   type Subscription,
 } from "@/lib/schema";
@@ -491,41 +467,7 @@ export async function exportMyData(user: {
     .from(paymentSubmissions)
     .where(eq(paymentSubmissions.userId, user.userId));
 
-  const [
-    foodLogRows,
-    waterLogRows,
-    weightLogRows,
-    carePlanRows,
-    appointmentRows,
-    dataRequestRows,
-    mfaRows,
-    ownedPatients,
-  ] = await Promise.all([
-    db.select().from(foodLogs).where(sql`lower(${foodLogs.userEmail}) = ${email}`),
-    db
-      .select()
-      .from(hydrationLogs)
-      .where(sql`lower(${hydrationLogs.userEmail}) = ${email}`),
-    db.select().from(weightLogs).where(sql`lower(${weightLogs.userEmail}) = ${email}`),
-    db
-      .select()
-      .from(carePlans)
-      .where(sql`lower(${carePlans.patientUserEmail}) = ${email}`),
-    db
-      .select()
-      .from(appointments)
-      .where(
-        or(
-          sql`lower(${appointments.patientUserEmail}) = ${email}`,
-          inArray(
-            appointments.patientId,
-            db
-              .select({ id: patients.id })
-              .from(patients)
-              .where(sql`lower(${patients.dietitianEmail}) = ${email}`),
-          ),
-        ),
-      ),
+  const [dataRequestRows, mfaRows] = await Promise.all([
     db
       .select()
       .from(dataRequests)
@@ -540,68 +482,14 @@ export async function exportMyData(user: {
       })
       .from(mfaFactors)
       .where(eq(mfaFactors.userId, user.userId)),
-    db
-      .select()
-      .from(patients)
-      .where(
-        or(
-          sql`lower(${patients.dietitianEmail}) = ${email}`,
-          sql`lower(${patients.patientUserEmail}) = ${email}`,
-        ),
-      ),
   ]);
-
-  const patientIds = ownedPatients.map((p) => p.id);
-  const [
-    assessmentRows,
-    diagnosisRows,
-    interventionRows,
-    monitoringRows,
-    evaluationRows,
-    dietaryRows,
-  ] =
-    patientIds.length === 0
-      ? [[], [], [], [], [], []]
-      : await Promise.all([
-          db.select().from(assessments).where(inArray(assessments.patientId, patientIds)),
-          db
-            .select()
-            .from(nutritionDiagnoses)
-            .where(inArray(nutritionDiagnoses.patientId, patientIds)),
-          db
-            .select()
-            .from(interventions)
-            .where(inArray(interventions.patientId, patientIds)),
-          db
-            .select()
-            .from(monitoringRecords)
-            .where(inArray(monitoringRecords.patientId, patientIds)),
-          db.select().from(evaluations).where(inArray(evaluations.patientId, patientIds)),
-          db
-            .select()
-            .from(dietaryAssessments)
-            .where(inArray(dietaryAssessments.patientId, patientIds)),
-        ]);
-
-  // Also include care plans the clinician authored for owned patients.
-  const clinicianCarePlans =
-    patientIds.length === 0
-      ? []
-      : await db
-          .select()
-          .from(carePlans)
-          .where(inArray(carePlans.patientId, patientIds));
-
-  const carePlanById = new Map(
-    [...carePlanRows, ...clinicianCarePlans].map((row) => [row.id, row]),
-  );
 
   await writeAuditLog({
     actorEmail: user.email,
     action: "account.export",
     targetType: "User",
     targetLabel: user.email,
-    details: `patients=${ownedPatients.length}; food_logs=${foodLogRows.length}`,
+    details: "account data (OfficialCare keeps no patient records)",
   });
 
   return {
@@ -625,8 +513,6 @@ export async function exportMyData(user: {
             clinic_id: profile.clinicId,
             clinic_name: profile.clinicName,
             district: profile.district,
-            health_focus: profile.healthFocus,
-            health_focus_other: profile.healthFocusOther,
             consent_privacy: profile.consentPrivacy,
           },
         ]
@@ -640,33 +526,6 @@ export async function exportMyData(user: {
       enabled: row.enabled,
       created_at: row.createdAt.toISOString(),
     })),
-    food_logs: foodLogRows.map((row) => ({
-      id: row.id,
-      user_email: row.userEmail,
-      log_date: row.logDate,
-      meal: row.meal,
-      food_name: row.foodName,
-      amount_g: row.amountG,
-      energy_kcal: row.energyKcal,
-      protein_g: row.proteinG,
-      created_at: row.createdAt.toISOString(),
-    })),
-    water_logs: waterLogRows.map((row) => ({
-      id: row.id,
-      user_email: row.userEmail,
-      log_date: row.logDate,
-      volume_ml: row.volumeMl,
-      created_at: row.createdAt.toISOString(),
-    })),
-    weight_logs: weightLogRows.map((row) => ({
-      id: row.id,
-      user_email: row.userEmail,
-      log_date: row.logDate,
-      weight_kg: row.weightKg,
-      created_at: row.createdAt.toISOString(),
-    })),
-    care_plans: [...carePlanById.values()].map(serializeCarePlan),
-    appointments: appointmentRows.map(serializeAppointment),
     data_requests: dataRequestRows.map((row) => ({
       id: row.id,
       user_email: row.userEmail,
@@ -676,28 +535,6 @@ export async function exportMyData(user: {
       handled_by: row.handledBy,
       handled_at: row.handledAt?.toISOString() ?? null,
       created_at: row.createdAt.toISOString(),
-    })),
-    patients: ownedPatients.map(serializePatient),
-    assessments: assessmentRows.map(serializeAssessment),
-    nutrition_diagnoses: diagnosisRows.map(serializeDiagnosis),
-    interventions: interventionRows.map(serializeIntervention),
-    monitoring_records: monitoringRows.map(serializeMonitoring),
-    evaluations: evaluationRows.map(serializeEvaluation),
-    dietary_assessments: dietaryRows.map((row) => ({
-      id: row.id,
-      patient_id: row.patientId,
-      method: row.method,
-      recall_date: row.recallDate,
-      entries: row.entries,
-      frequency_notes: row.frequencyNotes,
-      reference_standard_id: row.referenceStandardId,
-      reference_name: row.referenceName,
-      reference_source: row.referenceSource,
-      assumptions: row.assumptions,
-      notes: row.notes,
-      recorded_by: row.recordedBy,
-      created_at: row.createdAt.toISOString(),
-      updated_at: row.updatedAt.toISOString(),
     })),
   };
 }

@@ -67,11 +67,11 @@ const DEFAULT_DISCLAIMER = (
   <>
     <p>
       Values are recorded by the treating professional or the account holder.
-      Formulas used are listed in the NutriCare formula library with their
-      published references. NutriCare does not prescribe intravenous fluids,
+      Formulas used are listed in the OfficialCare formula library with their
+      published references. OfficialCare does not prescribe intravenous fluids,
       enteral or parenteral nutrition, medicines or treatment.
     </p>
-    <p className="mt-1">NutriCare · Developed by Apatsa Kabondo</p>
+    <p className="mt-1">OfficialCare · Developed by Apatsa Kabondo</p>
   </>
 );
 

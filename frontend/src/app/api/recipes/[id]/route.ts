@@ -5,7 +5,7 @@ import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { recipes, retentionFactors, yieldFactors } from "@/lib/schema";
 
 function selectedRetentionIds(ingredients: Array<Record<string, unknown>> | undefined) {

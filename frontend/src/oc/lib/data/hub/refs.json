@@ -1,0 +1,170 @@
+{
+ "MSJ": {
+  "t": "Mifflin MD, St Jeor ST et al. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr 1990;51:241–247",
+  "a": "PubMed 2305711",
+  "y": "1990",
+  "u": "https://pubmed.ncbi.nlm.nih.gov/2305711/",
+  "chk": "checked"
+ },
+ "PSU": {
+  "t": "Penn State 2003b equation for mechanically ventilated adults (Frankenfield); coefficients as tabulated in Curr Nutr Rep 2017;6:102–110, Table 1",
+  "a": "PMC5575813",
+  "y": "2017",
+  "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5575813/table/T1",
+  "chk": "checked"
+ },
+ "FAO": {
+  "t": "Human energy requirements. Report of a Joint FAO/WHO/UNU Expert Consultation, sections 6.3 and 7.2",
+  "a": "FAO/WHO/UNU",
+  "y": "2004",
+  "u": "https://www.fao.org/4/y5686e/y5686e0a.htm",
+  "chk": "checked"
+ },
+ "FAOL": {
+  "t": "Human energy requirements. Report of a Joint FAO/WHO/UNU Expert Consultation, section 7.2 (lactation)",
+  "a": "FAO/WHO/UNU",
+  "y": "2004",
+  "u": "https://www.fao.org/4/y5686e/y5686e0b.htm",
+  "chk": "checked"
+ },
+ "ESPGER": {
+  "t": "ESPEN practical guideline: Clinical nutrition and hydration in geriatrics, recommendations 1 and 2",
+  "a": "Volkert D et al. Clin Nutr 2022;41:958–989",
+  "y": "2022",
+  "u": "https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf",
+  "chk": "checked"
+ },
+ "SPORT": {
+  "t": "Nutrition and Athletic Performance. Joint position of the Academy of Nutrition and Dietetics, Dietitians of Canada and the American College of Sports Medicine (Table 1)",
+  "a": "Thomas DT, Erdman KA, Burke LM",
+  "y": "2016",
+  "u": "https://www.dietitians.ca/DietitiansOfCanada/media/Documents/Resources/noap-position-paper.pdf?ext=.pdf",
+  "chk": "checked"
+ },
+ "NASEM": {
+  "t": "Dietary Reference Intakes for Energy (2023): updated pregnancy and lactation equations",
+  "a": "National Academies of Sciences, Engineering, and Medicine",
+  "y": "2023",
+  "u": "https://www.nationalacademies.org/read/26818/chapter/7",
+  "chk": "verify"
+ },
+ "ICU19": {
+  "t": "ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48–79",
+  "a": "Singer P et al.",
+  "y": "2019",
+  "u": "https://doi.org/10.1016/j.clnu.2018.08.037",
+  "chk": "checked"
+ },
+ "LIV19": {
+  "t": "ESPEN guideline on clinical nutrition in liver disease. Clin Nutr 2019;38:485–521",
+  "a": "Plauth M et al.",
+  "y": "2019",
+  "u": "https://doi.org/10.1016/j.clnu.2018.12.022",
+  "chk": "checked"
+ },
+ "KID21": {
+  "t": "ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644–1668",
+  "a": "Fiaccadori E et al.",
+  "y": "2021",
+  "u": "https://doi.org/10.1016/j.clnu.2021.01.028",
+  "chk": "checked"
+ },
+ "POLY23": {
+  "t": "ESPEN guideline on nutritional support for polymorbid medical inpatients. Clin Nutr 2023;42:1545–1568",
+  "a": "Wunderle C et al.",
+  "y": "2023",
+  "u": "https://doi.org/10.1016/j.clnu.2023.06.023",
+  "chk": "checked"
+ },
+ "HOSP21": {
+  "t": "ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684–5709",
+  "a": "Thibault R et al.",
+  "y": "2021",
+  "u": "https://doi.org/10.1016/j.clnu.2021.09.039",
+  "chk": "checked"
+ },
+ "CAN17": {
+  "t": "ESPEN guidelines on nutrition in cancer patients. Clin Nutr 2017;36:11–48",
+  "a": "Arends J et al.",
+  "y": "2017",
+  "u": "https://doi.org/10.1016/j.clnu.2016.07.015",
+  "chk": "checked"
+ },
+ "IBD23": {
+  "t": "ESPEN guideline on clinical nutrition in inflammatory bowel disease. Clin Nutr 2023;42:352–379",
+  "a": "Bischoff SC et al.",
+  "y": "2023",
+  "u": "https://doi.org/10.1016/j.clnu.2022.12.004",
+  "chk": "checked"
+ },
+ "OBE22": {
+  "t": "European guideline on obesity care in patients with gastrointestinal and liver diseases: joint ESPEN/UEG guideline. Clin Nutr 2022;41:2364–2405",
+  "a": "Bischoff SC et al.",
+  "y": "2022",
+  "u": "https://doi.org/10.1016/j.clnu.2022.07.003",
+  "chk": "checked"
+ },
+ "NEU18": {
+  "t": "ESPEN guideline clinical nutrition in neurology. Clin Nutr 2018;37:354–396",
+  "a": "Burgos R et al.",
+  "y": "2018",
+  "u": "https://doi.org/10.1016/j.clnu.2017.09.003",
+  "chk": "checked"
+ },
+ "PD26": {
+  "t": "Joint ISRNM and ISPD practice recommendation on nutrition management in peritoneal dialysis. J Ren Nutr 2026;36(5):654–713",
+  "a": "Wang AY-M et al.",
+  "y": "2026",
+  "u": "https://doi.org/10.1053/j.jrn.2026.08.002",
+  "chk": "checked"
+ },
+ "CORD20": {
+  "t": "Methods for estimating energy expenditure in critically ill adults. AACN Adv Crit Care 2020;31(3):254–264, Table 3 (Penn State 2010 as reported; the original 2011 validation paper is cited there)",
+  "a": "Cordoza M et al.",
+  "y": "2020",
+  "u": "https://doi.org/10.4037/aacnacc2020110",
+  "chk": "checked"
+ },
+ "PNCD25": {
+  "t": "Malawi Paediatric Non-Communicable Diseases Management Guidelines, 2nd edition. Chapter 9 Nephrology, Acute kidney injury",
+  "a": "Ministry of Health, Malawi",
+  "y": "2025",
+  "u": "https://ekc-gch.org/guidelines",
+  "chk": "checked"
+ },
+ "OST95": {
+  "t": "Osterkamp LK. Current perspective on assessment of human body proportions of relevance to amputees. J Am Diet Assoc 1995;95(2):215-218",
+  "a": "Osterkamp LK",
+  "y": "1995",
+  "u": "https://doi.org/10.1016/S0002-8223(95)00050-X",
+  "chk": "checked"
+ },
+ "ICU19R": {
+  "t": "ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48-79 (Recommendations 23 and 25; propofol energy in the commentary)",
+  "a": "Singer P et al.",
+  "y": "2019",
+  "u": "https://doi.org/10.1016/j.clnu.2018.08.037",
+  "chk": "checked"
+ },
+ "GUO91": {
+  "t": "Guo S, Roche AF, Fomon SJ et al. Reference data on gains in weight and length during the first two years of life. J Pediatr 1991;119(3):355-362",
+  "a": "Guo S et al.",
+  "y": "1991",
+  "u": "https://pubmed.ncbi.nlm.nih.gov/1880646/",
+  "chk": "checked"
+ },
+ "BAUM86": {
+  "t": "Baumgartner RN, Roche AF, Himes JH. Incremental growth tables: supplementary to previously published charts. Am J Clin Nutr 1986;43:711-722",
+  "a": "Baumgartner RN et al.",
+  "y": "1986",
+  "u": "https://centre.santafe.edu/thermocomp/Incremental_growth_tables:_Supplementary_to_previously_published_charts",
+  "chk": "verify"
+ },
+ "ISPAD22": {
+  "t": "Cengiz E, Danne T, Ahmad T, et al. ISPAD Clinical Practice Consensus Guidelines 2022: Insulin treatment in children and adolescents with diabetes. Pediatr Diabetes 2022;23:1277-1296. Section 6, calculation of bolus insulin doses",
+  "a": "Cengiz E et al.",
+  "y": "2022",
+  "u": "https://doi.org/10.1111/pedi.13442",
+  "chk": "checked"
+ }
+}

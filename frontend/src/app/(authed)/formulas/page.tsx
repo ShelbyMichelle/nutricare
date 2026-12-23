@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import FormulasPage from "./FormulasPage";
 
 export const metadata: Metadata = {
-  title: "Formula library · NutriCare",
+  title: "Formula library · OfficialCare",
 };
 
 export const instant = false;

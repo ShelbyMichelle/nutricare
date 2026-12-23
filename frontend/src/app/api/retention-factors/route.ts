@@ -4,7 +4,7 @@ import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { retentionFactors } from "@/lib/schema";
 
 const Schema = z.object({

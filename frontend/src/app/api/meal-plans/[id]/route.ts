@@ -10,19 +10,14 @@ import {
   canReviewMealPlan,
   mealPlanStatusTransitionError,
 } from "@/lib/meal-plan-access";
-import {
-  getClinicAdminClinicId,
-  canAccessPatient,
-  isAdminUser,
-} from "@/lib/patient-access";
-import { mealPlans, patients } from "@/lib/schema";
+import { getClinicAdminClinicId, isAdminUser } from "@/lib/access";
+import { clinicMemberEmails } from "@/lib/meal-plan-access";
+import { mealPlans } from "@/lib/schema";
 
 function serialize(row: typeof mealPlans.$inferSelect) {
   return {
     id: row.id,
     title: row.title,
-    patient_id: row.patientId,
-    patient_name: row.patientName,
     purpose: row.purpose,
     pathway_id: row.pathwayId,
     day_count: row.dayCount,
@@ -43,8 +38,6 @@ function serialize(row: typeof mealPlans.$inferSelect) {
 
 const UpdateSchema = z.object({
   title: z.string().min(1).optional(),
-  patient_id: z.string().nullable().optional(),
-  patient_name: z.string().nullable().optional(),
   purpose: z.string().nullable().optional(),
   pathway_id: z.string().nullable().optional(),
   day_count: z.number().int().min(1).max(7).optional(),
@@ -92,13 +85,7 @@ async function loadVisiblePlan(
         and(
           eq(mealPlans.id, id),
           eq(mealPlans.status, "pending_review"),
-          inArray(
-            mealPlans.patientId,
-            db
-              .select({ id: patients.id })
-              .from(patients)
-              .where(eq(patients.clinicId, clinicId)),
-          ),
+          inArray(sql`lower(${mealPlans.createdByEmail})`, clinicMemberEmails(clinicId)),
         ),
       ),
     )
@@ -139,13 +126,11 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       userId: auth.userId,
       email: auth.email,
       createdByEmail: existing.createdByEmail,
-      patientId: existing.patientId,
     });
 
     // Content edits: author only (or platform admin)
     const contentKeys = [
       payload.title,
-      payload.patient_id,
       payload.purpose,
       payload.pathway_id,
       payload.day_count,
@@ -170,32 +155,6 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         { detail: "Withdraw from review before editing" },
         { status: 400 },
       );
-    }
-
-    let patientName = payload.patient_name;
-    if (payload.patient_id) {
-      if (
-        !(await canAccessPatient(auth.userId, auth.email, payload.patient_id))
-      ) {
-        return NextResponse.json(
-          { detail: "Patient not found" },
-          { status: 404 },
-        );
-      }
-      const [patient] = await db
-        .select({ fullName: patients.fullName })
-        .from(patients)
-        .where(eq(patients.id, payload.patient_id))
-        .limit(1);
-      if (!patient) {
-        return NextResponse.json(
-          { detail: "Patient not found" },
-          { status: 404 },
-        );
-      }
-      patientName = patient.fullName;
-    } else if (payload.patient_id === null) {
-      patientName = null;
     }
 
     let nextStatus = existing.status;
@@ -262,14 +221,6 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       .update(mealPlans)
       .set({
         ...(payload.title !== undefined ? { title: payload.title } : {}),
-        ...(payload.patient_id !== undefined
-          ? { patientId: payload.patient_id }
-          : {}),
-        ...(payload.patient_id !== undefined
-          ? { patientName }
-          : admin && payload.patient_name !== undefined
-            ? { patientName: payload.patient_name }
-            : {}),
         ...(payload.purpose !== undefined ? { purpose: payload.purpose } : {}),
         ...(payload.pathway_id !== undefined
           ? { pathwayId: payload.pathway_id }

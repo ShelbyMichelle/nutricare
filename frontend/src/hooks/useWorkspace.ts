@@ -2,11 +2,12 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/components/auth/AuthContext";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import { api } from "@/lib/entities";
 import { ROLE_META, type AppRole } from "@/lib/nav";
-import type { WorkspaceProfile } from "@/lib/patient-types";
+import type { WorkspaceProfile } from "@/lib/workspace-types";
 import { subscriptionState } from "@/lib/subscription-rules";
+import { FREE_FOR_EVERYONE } from "@/lib/free";
 
 export type WorkspaceSubscription = {
   id: string;
@@ -128,7 +129,7 @@ export function useWorkspace() {
     };
   }
 
-  const isPremium = !!raw && subscriptionState(raw).premium;
+  const isPremium = FREE_FOR_EVERYONE || (!!raw && subscriptionState(raw).premium);
 
   async function refresh() {
     await Promise.all([

@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import {
   plansQuery,
   settingsQuery,

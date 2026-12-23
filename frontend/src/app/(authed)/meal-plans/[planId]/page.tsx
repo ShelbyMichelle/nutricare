@@ -2,12 +2,12 @@ import type { Metadata } from "next";
 import MealPlanRoute from "./MealPlanRoute";
 
 export const metadata: Metadata = {
-  title: "Meal plan · NutriCare",
+  title: "Meal plan · OfficialCare",
 };
 
 type Props = {
   params: Promise<{ planId: string }>;
-  searchParams: Promise<{ recipe?: string; patientId?: string }>;
+  searchParams: Promise<{ recipe?: string }>;
 };
 
 export default async function Page({ params, searchParams }: Props) {
@@ -17,7 +17,6 @@ export default async function Page({ params, searchParams }: Props) {
     <MealPlanRoute
       planId={planId}
       recipe={search.recipe}
-      patientId={search.patientId}
     />
   );
 }

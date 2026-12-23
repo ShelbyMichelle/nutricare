@@ -2,31 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Leaf } from "lucide-react";
+import Image from "next/image";
 import { navGroupsFor } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { asset } from "@/lib/asset";
 
+/** The OfficialCare logo (owner's logo file). */
 export function BrandMark({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent/90 text-primary ring-1 ring-primary/10">
-        <Leaf
-          className="h-[18px] w-[18px]"
-          strokeWidth={2.2}
-          aria-hidden="true"
-        />
-      </span>
-      {!compact && (
-        <span className="leading-tight">
-          <span className="block font-display text-[19px] font-semibold tracking-tight text-primary">
-            NutriCare
-          </span>
-          <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-muted-foreground">
-            Nutrition care
-          </span>
-        </span>
-      )}
-    </div>
+  return compact ? (
+    <Image src={asset("/brand/officialcare-icon-64.png")} alt="OfficialCare" width={32} height={32} className="h-8 w-8 rounded-lg" />
+  ) : (
+    <Image src={asset("/brand/officialcare-logo@2x.webp")} alt="OfficialCare" width={366} height={120} priority className="h-9 w-auto rounded-md" />
   );
 }
 

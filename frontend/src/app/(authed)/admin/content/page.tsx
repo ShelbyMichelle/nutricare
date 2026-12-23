@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 import { fmtDate } from "@/lib/format";

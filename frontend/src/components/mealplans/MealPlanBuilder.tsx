@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useFoodLibrary } from "@/hooks/useFoodLibrary";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 import {
@@ -45,9 +45,6 @@ import {
   type RecipeRecord,
   type RetentionFactorRecord,
 } from "@/lib/nutrients";
-import type { Patient } from "@/lib/patient-types";
-import type { CarePlan } from "@/lib/patient-types";
-import type { Assessment } from "@/lib/adime-types";
 import {
   analyzeUsualDietGaps,
   checkNutrientCaps,
@@ -55,7 +52,6 @@ import {
   currentMarketPriceMwkPerKg,
   estimateMealCostMwk,
   estimateMealNutrientTotals,
-  estimateObservedWeightTrajectory,
   estimatePlanWeightTrajectory,
   foodMatchesAllergy,
   foodMatchesAvoidText,
@@ -64,7 +60,6 @@ import {
   mealPrepHint,
   scanMealPlanConflicts,
   suggestFoodSubstitutions,
-  usualFoodsFromDietaryEntries,
   type CookingSkill,
   type FoodSubstitution,
   type MealPurpose,
@@ -110,7 +105,6 @@ type ShoppingListEntity = {
 type MealPlanEntity = {
   id: string;
   title?: string | null;
-  patient_id?: string | null;
   purpose?: string | null;
   pathway_id?: string | null;
   day_count?: number | null;
@@ -129,7 +123,6 @@ type MealPlanBuilderProps = {
   planId?: string | null;
   prefill?: {
     recipe?: string;
-    patientId?: string;
   };
 };
 
@@ -161,14 +154,6 @@ export default function MealPlanBuilder({
   });
   const plan = planQuery.data;
 
-  const patients = useQuery({
-    queryKey: ["patients", "picker"],
-    queryFn: async () =>
-      asArray(
-        await api.entities.Patient.list("-created_at", { limit: 100 }),
-      ) as Patient[],
-  });
-
   const pathways = useQuery({
     queryKey: ["condition-pathways"],
     queryFn: async () =>
@@ -199,9 +184,11 @@ export default function MealPlanBuilder({
   const [preferInSeason, setPreferInSeason] = useState(true);
   const [cookingSkill, setCookingSkill] =
     useState<CookingSkill>("intermediate");
+  // The person's details used to personalise the plan. Page memory only: never saved with the plan.
+  const [needs, setNeeds] = useState({ ageYears: "", weightKg: "", allergies: "", restrictions: "", preferences: "", dislikes: "", foodAvailability: "" });
+  const setNeed = (key: keyof typeof needs) => (e: React.ChangeEvent<HTMLInputElement>) => setNeeds((n) => ({ ...n, [key]: e.target.value }));
   const [form, setForm] = useState({
     title: "",
-    patient_id: "",
     purpose: "general",
     pathway_id: "",
     day_count: 1,
@@ -211,43 +198,6 @@ export default function MealPlanBuilder({
     notes: "",
     meals: [] as MealRow[],
   });
-  const carePlans = useQuery({
-    queryKey: ["care-plans", "meal-plan-builder", form.patient_id],
-    enabled: !!form.patient_id,
-    queryFn: async () =>
-      asArray(
-        await api.entities.CarePlan.filter(
-          { patient_id: form.patient_id },
-          { sort: "-created_at", limit: 5 },
-        ),
-      ) as CarePlan[],
-  });
-  const patientAssessments = useQuery({
-    queryKey: ["assessments", "meal-plan-builder", form.patient_id],
-    enabled: !!form.patient_id,
-    queryFn: async () =>
-      asArray(
-        await api.entities.Assessment.filter(
-          { patient_id: form.patient_id },
-          { sort: "assessment_date", limit: 30 },
-        ),
-      ) as Assessment[],
-  });
-  const dietaryAssessments = useQuery({
-    queryKey: ["dietary-assessments", "meal-plan-builder", form.patient_id],
-    enabled: !!form.patient_id,
-    queryFn: async () =>
-      asArray(
-        await api.entities.DietaryAssessment.filter(
-          { patient_id: form.patient_id },
-          { sort: "-recall_date", limit: 5 },
-        ),
-      ) as Array<{
-        id: string;
-        recall_date?: string;
-        entries?: Array<Record<string, unknown>>;
-      }>,
-  });
 
   useEffect(() => {
     if (!plan || loaded === plan.id) return;
@@ -256,7 +206,6 @@ export default function MealPlanBuilder({
     setActiveDay(1);
     setForm({
       title: plan.title ?? "",
-      patient_id: plan.patient_id ?? "",
       purpose: plan.purpose ?? "general",
       pathway_id: plan.pathway_id ?? "",
       day_count: Math.max(1, Number(plan.day_count) || 1),
@@ -317,9 +266,6 @@ export default function MealPlanBuilder({
         ],
       }));
     }
-    if (prefill?.patientId) {
-      setForm((f) => ({ ...f, patient_id: prefill.patientId! }));
-    }
   }, [planId, loaded, prefill, recipeIndex]);
 
   const set =
@@ -329,36 +275,16 @@ export default function MealPlanBuilder({
   const setValue = (key: keyof typeof form) => (value: string) =>
     setForm((f) => ({ ...f, [key]: value }));
 
-  const selectedPatient = (patients.data ?? []).find(
-    (p) => p.id === form.patient_id,
-  );
   const personalization = useMemo(() => {
-    const assessments = [...(patientAssessments.data ?? [])].reverse();
-    const withDiet = assessments.find(
-      (row) =>
-        row.allergies ||
-        row.preferences ||
-        row.food_availability ||
-        row.dietary_restrictions ||
-        row.usual_intake ||
-        row.medical_diagnosis,
-    );
-    const allergies = withDiet?.allergies ?? null;
-    const preferences = withDiet?.preferences ?? null;
-    const foodAvailability = withDiet?.food_availability ?? null;
-    const restrictions =
-      withDiet?.dietary_restrictions ??
-      (selectedPatient?.conditions?.length
-        ? `Condition-related: ${selectedPatient.conditions.join(", ")}`
-        : null);
-    const dislikeMatch = String(preferences ?? "").match(
-      /dislikes?\s*[:\-–]\s*([^.;]+)/i,
-    );
-    const dislikes = dislikeMatch?.[1]?.trim() ?? null;
+    const clean = (v: string) => v.trim() || null;
+    const allergies = clean(needs.allergies);
+    const preferences = clean(needs.preferences);
+    const foodAvailability = clean(needs.foodAvailability);
+    const restrictions = clean(needs.restrictions);
+    const dislikes = clean(needs.dislikes);
+    const age = Number(needs.ageYears);
     const lifeStage = inferLifeStage({
-      ageYears: selectedPatient?.age_years,
-      gestationalAgeWeeks: selectedPatient?.gestational_age_weeks,
-      notes: selectedPatient?.notes,
+      ageYears: needs.ageYears.trim() && Number.isFinite(age) ? age : undefined,
       preferences,
     });
     const notes: string[] = [];
@@ -368,9 +294,6 @@ export default function MealPlanBuilder({
     if (dislikes) notes.push(`Dislikes: ${dislikes}`);
     if (foodAvailability) notes.push(`Available foods: ${foodAvailability}`);
     if (lifeStage !== "adult") notes.push(`Life stage: ${lifeStage}`);
-    if (withDiet?.medical_diagnosis) {
-      notes.push(`Medical diagnosis on file: ${withDiet.medical_diagnosis}`);
-    }
     return {
       allergies,
       preferences,
@@ -379,11 +302,9 @@ export default function MealPlanBuilder({
       dislikes,
       lifeStage,
       reviewWarnings: notes,
-      avoidText: [allergies, restrictions, dislikes]
-        .filter(Boolean)
-        .join(", "),
+      avoidText: [allergies, restrictions, dislikes].filter(Boolean).join(", "),
     };
-  }, [patientAssessments.data, selectedPatient]);
+  }, [needs]);
   const reviewWarnings = personalization.reviewWarnings;
 
   function addFood(slot: string, food: FoodRecord) {
@@ -515,9 +436,6 @@ export default function MealPlanBuilder({
     }));
   const estimatedCost = estimateMealCostMwk(foodCostLines, foods, recipes);
   const unpricedCount = countUnpricedMealItems(foodCostLines, foods, recipes);
-  const weightTrajectory = estimateObservedWeightTrajectory(
-    patientAssessments.data ?? [],
-  );
   const gapReport = useMemo(
     () =>
       analyzeUsualDietGaps({
@@ -541,11 +459,8 @@ export default function MealPlanBuilder({
     [usualFoods, foods, form.target_energy_kcal, form.target_protein_g],
   );
   const deficitKeys = gapReport.deficits.map((gap) => gap.key);
-  const latestAssessment = [...(patientAssessments.data ?? [])]
-    .reverse()
-    .find((row) => Number(row.weight_kg) > 0);
   const planWeightTrajectory = estimatePlanWeightTrajectory({
-    currentWeightKg: Number(latestAssessment?.weight_kg) || 0,
+    currentWeightKg: Number(needs.weightKg) || 0,
     maintenanceKcal: Number(maintenanceKcal) > 0 ? Number(maintenanceKcal) : 0,
     plannedDailyKcal:
       dayEnergy != null && dayEnergy > 0
@@ -643,7 +558,7 @@ export default function MealPlanBuilder({
     try {
       await api.entities.DataRequest.create({
         type: "mfct_food_addition",
-        message: `Missing food for meal planner (request authorised MFCT addition or labelled alternative): “${query}”. Patient: ${selectedPatient?.full_name ?? "unlinked"}.`,
+        message: `Missing food for meal planner (request authorised MFCT addition or labelled alternative): “${query}”.`,
       });
       toast.success(
         "Missing-food request submitted for authorised MFCT database addition.",
@@ -660,7 +575,7 @@ export default function MealPlanBuilder({
   function replaceMealSlot(slot: string) {
     const target = Number(form.target_energy_kcal);
     if (!Number.isFinite(target) || target < 500) {
-      toast.error("Enter the patient's reviewed daily energy target first.");
+      toast.error("Enter the reviewed daily energy target first.");
       return;
     }
     const dayCount = selectedPathway?.day_count ?? form.day_count ?? 1;
@@ -749,34 +664,10 @@ export default function MealPlanBuilder({
     ]);
   }
 
-  function loadUsualFromAssessment() {
-    if (!form.patient_id) {
-      toast.error("Link a patient first to load a dietary assessment.");
-      return;
-    }
-    const latest = dietaryAssessments.data?.[0];
-    const rows = usualFoodsFromDietaryEntries(latest?.entries ?? []);
-    if (!rows.length) {
-      toast.error(
-        "No weighed food lines found on the latest dietary assessment.",
-      );
-      return;
-    }
-    setUsualFoods(
-      rows.map((row) => ({
-        ...row,
-        key: rowKey(),
-      })),
-    );
-    toast.success(
-      `Loaded ${rows.length} usual food${rows.length === 1 ? "" : "s"} from the latest dietary assessment.`,
-    );
-  }
-
   function generatePlan() {
     const target = Number(form.target_energy_kcal);
     if (!Number.isFinite(target) || target < 500) {
-      toast.error("Enter the patient's reviewed daily energy target first.");
+      toast.error("Enter the reviewed daily energy target first.");
       return;
     }
     const dayCount = selectedPathway?.day_count ?? form.day_count ?? 1;
@@ -812,7 +703,7 @@ export default function MealPlanBuilder({
       ? `Usual diet reviewed: ${usualFoods.length} food line${usualFoods.length === 1 ? "" : "s"}; ${gapReport.deficits.length} nutrient target${gapReport.deficits.length === 1 ? "" : "s"} below 80%.`
       : null;
     const personalSummary = reviewWarnings.length
-      ? `Personalisation applied from patient record (${personalization.lifeStage}).`
+      ? `Personalised from the details entered (${personalization.lifeStage}); those details were not saved.`
       : null;
     setActiveDay(1);
     setForm((current) => ({
@@ -850,19 +741,6 @@ export default function MealPlanBuilder({
     );
   }
 
-  function applyCarePlanTargets() {
-    const carePlan = carePlans.data?.[0];
-    if (!carePlan) return;
-    setForm((current) => ({
-      ...current,
-      target_energy_kcal:
-        carePlan.energy_target_kcal != null ? String(carePlan.energy_target_kcal) : current.target_energy_kcal,
-      target_protein_g:
-        carePlan.protein_target_g != null ? String(carePlan.protein_target_g) : current.target_protein_g,
-    }));
-    toast.success("Targets copied from the patient's care plan");
-  }
-
   async function save() {
     if (!form.title.trim()) {
       toast.error("Give the plan a title.");
@@ -886,13 +764,8 @@ export default function MealPlanBuilder({
     }
     setBusy(true);
     try {
-      const patient = (patients.data ?? []).find(
-        (p) => p.id === form.patient_id,
-      );
       const payload = {
         title: form.title.trim(),
-        patient_id: form.patient_id || undefined,
-        patient_name: patient?.full_name,
         purpose: form.purpose,
         pathway_id: form.pathway_id || null,
         day_count: form.day_count || 1,
@@ -976,12 +849,8 @@ export default function MealPlanBuilder({
       );
       return;
     }
-    if (status === "shared" && !form.patient_id) {
-      toast.error("Link a patient before sharing the plan to their record.");
-      return;
-    }
     if (status === "shared" && form.status !== "approved") {
-      toast.error("Approve the plan before sharing it with the patient.");
+      toast.error("Approve the plan before sharing it.");
       return;
     }
     setBusy(true);
@@ -1002,7 +871,7 @@ export default function MealPlanBuilder({
             : status === "rejected"
               ? "Plan rejected"
               : status === "shared"
-                ? "Plan shared to the patient record"
+                ? "Plan marked as shared"
                 : "Status updated",
       );
     } catch (error) {
@@ -1087,15 +956,7 @@ export default function MealPlanBuilder({
           </h1>
         </div>
         <div className="flex gap-1.5 print:hidden">
-          {planId && form.patient_id ? (
-            <Button size="sm" variant="outline" asChild>
-              <Link
-                href={`/patients/${form.patient_id}/report?sections=meal_plan`}
-              >
-                <Printer className="h-3.5 w-3.5" /> Print plan
-              </Link>
-            </Button>
-          ) : planId ? (
+          {planId ? (
             <Button
               size="sm"
               variant="outline"
@@ -1126,37 +987,20 @@ export default function MealPlanBuilder({
             placeholder="e.g. Day plan for weight gain, week 1"
           />
         </div>
-        <div className="space-y-1">
-          <Label>Patient (optional)</Label>
-          <Select
-            value={form.patient_id || "none"}
-            onValueChange={(v) =>
-              setValue("patient_id")(v === "none" ? "" : v)
-            }
-          >
-            <SelectTrigger className="soft-input">
-              <SelectValue placeholder="No patient linked" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="none">No patient linked</SelectItem>
-              {(patients.data ?? []).map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.full_name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {form.patient_id && carePlans.data?.length ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="mt-1 w-full"
-              onClick={applyCarePlanTargets}
-            >
-              Use reviewed care-plan targets
-            </Button>
-          ) : null}
+        <div className="space-y-2 rounded-xl border border-border/70 p-3 sm:col-span-2">
+          <p className="text-[13px] font-semibold">Person&apos;s details for this plan (not saved)</p>
+          <p className="text-[11px] text-muted-foreground">
+            Used only on this page to personalise the plan. They are not saved with the plan and are cleared when you leave. Do not type names.
+          </p>
+          <div className="grid gap-2 sm:grid-cols-2">
+            <div className="space-y-1"><Label>Age (years)</Label><Input className="soft-input" inputMode="decimal" value={needs.ageYears} onChange={setNeed("ageYears")} /></div>
+            <div className="space-y-1"><Label>Current weight (kg)</Label><Input className="soft-input" inputMode="decimal" value={needs.weightKg} onChange={setNeed("weightKg")} /></div>
+            <div className="space-y-1"><Label>Allergies or intolerances</Label><Input className="soft-input" value={needs.allergies} onChange={setNeed("allergies")} placeholder="e.g. groundnuts" /></div>
+            <div className="space-y-1"><Label>Restrictions or conditions</Label><Input className="soft-input" value={needs.restrictions} onChange={setNeed("restrictions")} /></div>
+            <div className="space-y-1"><Label>Preferences</Label><Input className="soft-input" value={needs.preferences} onChange={setNeed("preferences")} /></div>
+            <div className="space-y-1"><Label>Dislikes</Label><Input className="soft-input" value={needs.dislikes} onChange={setNeed("dislikes")} /></div>
+            <div className="space-y-1 sm:col-span-2"><Label>Foods available at home</Label><Input className="soft-input" value={needs.foodAvailability} onChange={setNeed("foodAvailability")} /></div>
+          </div>
         </div>
         <div className="space-y-1">
           <Label>Purpose</Label>
@@ -1218,7 +1062,7 @@ export default function MealPlanBuilder({
             className="soft-input"
             value={form.target_energy_kcal}
             onChange={set("target_energy_kcal")}
-            placeholder="From the care plan"
+            placeholder="From the adult or child assessment"
           />
         </div>
         <div className="space-y-1">
@@ -1315,20 +1159,15 @@ export default function MealPlanBuilder({
             <Sparkles className="h-3.5 w-3.5" /> Generate personalised MFCT plan
           </Button>
         </div>
-        {form.patient_id && reviewWarnings.length ? (
+        {reviewWarnings.length ? (
           <div className="rounded-xl border border-border/70 bg-muted/40 p-3 text-[11.5px] sm:col-span-2">
-            <p className="font-semibold">Personalisation inputs on file</p>
+            <p className="font-semibold">Personalisation used</p>
             <ul className="mt-1 space-y-0.5 text-muted-foreground">
               {reviewWarnings.map((note) => (
                 <li key={note}>{note}</li>
               ))}
             </ul>
           </div>
-        ) : form.patient_id ? (
-          <p className="text-[11.5px] text-muted-foreground sm:col-span-2">
-            Link assessments with allergies, restrictions, preferences and food
-            availability so generation can personalise from the patient record.
-          </p>
         ) : null}
 
         <div className="space-y-2.5 rounded-xl border border-border/70 p-3 sm:col-span-2">
@@ -1340,17 +1179,6 @@ export default function MealPlanBuilder({
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {form.patient_id ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={loadUsualFromAssessment}
-                disabled={dietaryAssessments.isLoading}
-              >
-                Load from latest dietary assessment
-              </Button>
-            ) : null}
           </div>
           <FoodPicker
             foods={foods}
@@ -1405,8 +1233,7 @@ export default function MealPlanBuilder({
             </ul>
           ) : (
             <p className="text-[11.5px] text-muted-foreground">
-              No usual foods yet. Link a patient to preload the latest dietary
-              assessment, or add foods manually.
+              No usual foods yet. Add the foods the person usually eats.
             </p>
           )}
           {gapReport.gaps.length ? (
@@ -1488,39 +1315,6 @@ export default function MealPlanBuilder({
         ) : null}
         <div className="grid gap-2 sm:col-span-2 sm:grid-cols-2">
           <div className="rounded-xl border border-border p-3 text-[11.5px]">
-            <p className="font-semibold">Observed weight trajectory</p>
-            {form.patient_id && weightTrajectory ? (
-              <>
-                <p className="mt-1 text-muted-foreground">
-                  Current recorded: {round(weightTrajectory.latestWeightKg, 1)}{" "}
-                  kg · recent pace{" "}
-                  {weightTrajectory.kgPerWeek >= 0 ? "+" : ""}
-                  {round(weightTrajectory.kgPerWeek, 2)} kg/week.
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {weightTrajectory.weeks.map((projection) => (
-                    <span
-                      key={projection.weeks}
-                      className="rounded-lg bg-muted px-2 py-1"
-                    >
-                      {projection.weeks} weeks: {round(projection.weightKg, 1)}{" "}
-                      kg
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-2 text-muted-foreground">
-                  Continuation of recorded measurements only; not a prediction
-                  of this meal plan.
-                </p>
-              </>
-            ) : (
-              <p className="mt-1 text-muted-foreground">
-                Link a patient and add at least two dated weights spanning one
-                week or more.
-              </p>
-            )}
-          </div>
-          <div className="rounded-xl border border-border p-3 text-[11.5px]">
             <p className="font-semibold">Plan-based weight estimate</p>
             {planWeightTrajectory ? (
               <>
@@ -1549,7 +1343,7 @@ export default function MealPlanBuilder({
               </>
             ) : (
               <p className="mt-1 text-muted-foreground">
-                Enter current weight (via patient assessments), maintenance
+                Enter current weight (in the person&apos;s details), maintenance
                 kcal, and a planned energy total to show an illustrative
                 estimate.
               </p>
@@ -1597,7 +1391,7 @@ export default function MealPlanBuilder({
                 disabled={busy}
                 onClick={() => void changeStatus("shared")}
               >
-                Share with patient
+                Mark as shared
               </Button>
             ) : null}
             {isAuthor &&

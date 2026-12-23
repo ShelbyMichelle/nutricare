@@ -1,0 +1,672 @@
+{
+ "MERCK": {
+  "t": "Nutrient-Drug Interactions. Merck Manual Professional Edition",
+  "a": "Bhupathiraju SN, Hu F",
+  "y": "Reviewed November 2025",
+  "u": "https://www.merckmanuals.com/professional/nutritional-disorders/nutrition-general-considerations/nutrient-drug-interactions",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "ODSK": {
+  "t": "Vitamin K: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 22 Oct 2026",
+  "u": "https://ods.od.nih.gov/factsheets/VitaminK-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSMG": {
+  "t": "Magnesium: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 6 Jan 2026",
+  "u": "https://ods.od.nih.gov/factsheets/Magnesium-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSB12": {
+  "t": "Vitamin B12: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 26 Mar 2024",
+  "u": "https://ods.od.nih.gov/factsheets/VitaminB12-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSKP": {
+  "t": "Potassium: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 2 Jun 2022",
+  "u": "https://ods.od.nih.gov/factsheets/Potassium-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSD": {
+  "t": "Vitamin D: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Current page (update date not confirmed)",
+  "u": "https://ods.od.nih.gov/factsheets/VitaminD-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSFOL": {
+  "t": "Folate: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 4 Oct 2018",
+  "u": "https://ods.od.nih.gov/factsheets/Folate-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSZC": {
+  "t": "Copper and Iodine: Fact Sheets for Health Professionals (zinc: see the zinc fact sheet)",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Current pages",
+  "u": "https://ods.od.nih.gov/factsheets/list-all/",
+  "chk": "verify",
+  "k": "info"
+ },
+ "MHRAB12": {
+  "t": "Metformin and reduced vitamin B12 levels: new advice for monitoring patients at risk. Drug Safety Update 15(11)",
+  "a": "Medicines and Healthcare products Regulatory Agency (MHRA), UK",
+  "y": "20 Jun 2022",
+  "u": "https://www.gov.uk/drug-safety-update/metformin-and-reduced-vitamin-b12-levels-new-advice-for-monitoring-patients-at-risk",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "MHRAPPI": {
+  "t": "Proton pump inhibitors in long-term use: reports of hypomagnesaemia. Drug Safety Update 5(9):A1",
+  "a": "Medicines and Healthcare products Regulatory Agency (MHRA), UK",
+  "y": "April 2012",
+  "u": "https://www.gov.uk/drug-safety-update/proton-pump-inhibitors-in-long-term-use-reports-of-hypomagnesaemia",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "FDAGF": {
+  "t": "Grapefruit Juice and Some Drugs Don’t Mix (consumer update)",
+  "a": "US Food and Drug Administration",
+  "y": "Content current as of 1 Jul 2021",
+  "u": "https://www.fda.gov/consumers/consumer-updates/grapefruit-juice-and-some-drugs-dont-mix",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MEDLT": {
+  "t": "Levothyroxine (MedlinePlus drug information)",
+  "a": "US National Library of Medicine",
+  "y": "Revised 15 Feb 2019",
+  "u": "https://medlineplus.gov/druginfo/meds/a682461.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "NHSLI": {
+  "t": "Common questions about lithium",
+  "a": "NHS (UK)",
+  "y": "Reviewed 9 Aug 2023",
+  "u": "https://www.nhs.uk/medicines/lithium/common-questions-about-lithium/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "DAILYMED": {
+  "t": "Current product-specific prescribing information (levothyroxine, orlistat, lithium, individual antibiotics)",
+  "a": "DailyMed, US National Library of Medicine",
+  "y": "Current labels",
+  "u": "https://dailymed.nlm.nih.gov/dailymed/",
+  "chk": "verify",
+  "k": "info"
+ },
+ "ASPENVP": {
+  "t": "The Use of Visceral Proteins as Nutrition Markers: An ASPEN Position Paper. Nutr Clin Pract 36(1):22-28 (PMID 33125793)",
+  "a": "Evans DC, Corkins MR, Malone A, et al.",
+  "y": "2021",
+  "u": "https://doi.org/10.1002/ncp.10588",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "ASPENVT": {
+  "t": "Appropriate Use of Visceral Proteins in Nutrition Screening and Assessment (practice resource)",
+  "a": "American Society for Parenteral and Enteral Nutrition (ASPEN)",
+  "y": "2021",
+  "u": "https://nutritioncare.org/wp-content/uploads/2024/12/Appropriate-Use-Visceral-Proteins-Nutrition-Screening-Assessment.pdf",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "ASPENRF": {
+  "t": "ASPEN Consensus Recommendations for Refeeding Syndrome. Nutr Clin Pract 35(2):178-195 (PMID 32115791)",
+  "a": "da Silva JSV, Seres DS, Sabino K, et al.",
+  "y": "2020",
+  "u": "https://doi.org/10.1002/ncp.10474",
+  "chk": "verify",
+  "k": "intl"
+ },
+ "BERGER": {
+  "t": "Pitfalls in the interpretation of blood tests used to assess and monitor micronutrient nutrition status. Nutr Clin Pract 38:56-69",
+  "a": "Berger MM, Talwar D, Shenkin A",
+  "y": "2023",
+  "u": "https://doi.org/10.1002/ncp.10924",
+  "chk": "verify",
+  "k": "intl"
+ },
+ "STAT": {
+  "t": "Nutritional Assessment. StatPearls",
+  "a": "Kesari A, Noel JY",
+  "y": "Updated 10 Apr 2023",
+  "u": "https://www.ncbi.nlm.nih.gov/books/NBK580496/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "BAPEN": {
+  "t": "Nutritional Assessment",
+  "a": "BAPEN (UK)",
+  "y": "Current page",
+  "u": "https://www.bapen.org.uk/education/nutrition-support/assessment-planning/nutritional-assessment/",
+  "chk": "verify",
+  "k": "info"
+ },
+ "CDO": {
+  "t": "Proposed Lab Tests for Nutrition Assessment and Monitoring",
+  "a": "College of Dietitians of Ontario",
+  "y": "2018",
+  "u": "https://collegeofdietitians.org/wp-content/uploads/2024/07/2018-Ministry-Review-of-CDO-Submission-Supplement-with-lab-test-list.pdf",
+  "chk": "verify",
+  "k": "info"
+ },
+ "WHOHB": {
+  "t": "Guideline on haemoglobin cutoffs to define anaemia in individuals and populations",
+  "a": "World Health Organization",
+  "y": "2024",
+  "u": "https://www.who.int/publications/i/item/9789240088542",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "WHOFER": {
+  "t": "WHO guideline on use of ferritin concentrations to assess iron status in individuals and populations",
+  "a": "World Health Organization",
+  "y": "2020",
+  "u": "https://www.who.int/publications/i/item/9789240000124",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "ADA": {
+  "t": "Standards of Care in Diabetes 2026 (Diabetes Care 49, Suppl 1).",
+  "a": "American Diabetes Association Professional Practice Committee",
+  "y": "2026",
+  "u": "https://professional.diabetes.org/standards-of-care",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "KDIGO": {
+  "t": "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease",
+  "a": "Kidney Disease: Improving Global Outcomes (KDIGO). Kidney Int",
+  "y": "2024",
+  "u": "https://kdigo.org/guidelines/ckd-evaluation-and-management/",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "KDOQI": {
+  "t": "KDOQI Clinical Practice Guideline for Nutrition in CKD: 2020 Update",
+  "a": "National Kidney Foundation and Academy of Nutrition and Dietetics. Am J Kidney Dis",
+  "y": "2020",
+  "u": "https://www.ajkd.org/article/S0272-6386(20)30726-5/fulltext",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "WHOLSS": {
+  "t": "Use of lower-sodium salt substitutes: WHO guideline",
+  "a": "World Health Organization",
+  "y": "27 Jan 2025",
+  "u": "https://www.who.int/publications/i/item/9789240105591",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "ESPLIV": {
+  "t": "ESPEN practical guideline: Clinical nutrition in liver disease. Clin Nutr 39:3533-3562",
+  "a": "Bischoff SC et al., ESPEN",
+  "y": "2020",
+  "u": "https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_in_liver_disease.pdf",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "AASLD": {
+  "t": "Malnutrition, frailty, and sarcopenia in patients with cirrhosis: 2021 practice guidance (Hepatology 74:1611-1644)",
+  "a": "Lai JC et al., American Association for the Study of Liver Diseases",
+  "y": "2021",
+  "u": "https://doi.org/10.1002/hep.32049",
+  "chk": "verify",
+  "k": "intl"
+ },
+ "ENDO": {
+  "t": "Vitamin D for the Prevention of Disease: An Endocrine Society Clinical Practice Guideline (J Clin Endocrinol Metab 109:1907-1947)",
+  "a": "Demay MB et al.",
+  "y": "2024",
+  "u": "https://doi.org/10.1210/clinem/dgae290",
+  "chk": "verify",
+  "k": "intl"
+ },
+ "LIPID": {
+  "t": "2023 AHA/ACC multisociety guideline for the management of patients with chronic coronary disease; NHLBI therapeutic lifestyle changes",
+  "a": "American Heart Association / American College of Cardiology; NHLBI",
+  "y": "2023",
+  "u": "https://www.ahajournals.org/doi/10.1161/CIR.0000000000001168",
+  "chk": "verify",
+  "k": "intl"
+ },
+ "ATA": {
+  "t": "American Thyroid Association patient and professional guidance",
+  "a": "American Thyroid Association",
+  "y": "Current pages",
+  "u": "https://www.thyroid.org/",
+  "chk": "verify",
+  "k": "info"
+ },
+ "NG239": {
+  "t": "Vitamin B12 deficiency in over 16s: diagnosis and management (NG239)",
+  "a": "National Institute for Health and Care Excellence (NICE), UK",
+  "y": "2024",
+  "u": "https://www.nice.org.uk/guidance/ng239",
+  "chk": "verify",
+  "k": "intl"
+ },
+ "MSTG": {
+  "t": "Malawi Standard Treatment Guidelines (MSTG), 6th edition",
+  "a": "Ministry of Health, Malawi",
+  "y": "2023",
+  "u": "https://digrep.mchs.mw/bitstreams/4bb994c5-3f19-4ab1-8feb-8f5360f5d56d/download",
+  "chk": "checked",
+  "k": "mw"
+ },
+ "NCD": {
+  "t": "Clinical Guidelines for Management of Chronic Non-Communicable Diseases (integrated provider manual)",
+  "a": "Ministry of Health, Malawi",
+  "y": "2022 (undated)",
+  "u": "https://www.differentiatedservicedelivery.org/wp-content/uploads/NCD-guidelines-2022.pdf",
+  "chk": "checked",
+  "k": "mw"
+ },
+ "TB24": {
+  "t": "National Tuberculosis and Leprosy Guidelines, 9th edition",
+  "a": "Ministry of Health, Malawi",
+  "y": "2024",
+  "u": "",
+  "chk": "checked",
+  "k": "mw"
+ },
+ "HIV22": {
+  "t": "Malawi Guidelines for Clinical Management of HIV in Children and Adults, 5th edition (read online; edition to confirm)",
+  "a": "Ministry of Health, Malawi",
+  "y": "2022",
+  "u": "https://www.differentiatedservicedelivery.org/wp-content/uploads/Malawi-Clinical-HIV-Guidelines-2022-edition-5.pdf",
+  "chk": "checked",
+  "k": "mw"
+ },
+ "SPSINT": {
+  "t": "Managing interactions between medicines and enteral feeds",
+  "a": "NHS Specialist Pharmacy Service (SPS)",
+  "y": "Updated 18 Sep 2025",
+  "u": "https://sps.nhs.uk/articles/managing-interactions-between-medicines-and-enteral-feeds/",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "SPSADM": {
+  "t": "Administering a medicine through an enteral feeding tube",
+  "a": "NHS Specialist Pharmacy Service (SPS)",
+  "y": "Updated 9 Feb 2026",
+  "u": "https://sps.nhs.uk/articles/administering-a-medicine-through-an-enteral-feeding-tube/",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "SPSCHO": {
+  "t": "Choosing medicines for enteral tube administration",
+  "a": "NHS Specialist Pharmacy Service (SPS)",
+  "y": "Updated 18 Sep 2025",
+  "u": "https://sps.nhs.uk/articles/choosing-medicines-for-enteral-tube-administration/",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "CG32": {
+  "t": "Nutrition support for adults: oral nutrition support, enteral tube feeding and parenteral nutrition (CG32), recommendations 1.4.6–1.4.8, Table 1",
+  "a": "National Institute for Health and Care Excellence (NICE)",
+  "y": "2006, updated 2017",
+  "u": "https://www.nice.org.uk/guidance/cg32/chapter/Recommendations",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "MLTP": {
+  "t": "Total Protein and Albumin/Globulin (A/G) Ratio. MedlinePlus Medical Test",
+  "a": "US National Library of Medicine",
+  "y": "Updated 20 Oct 2024",
+  "u": "https://medlineplus.gov/lab-tests/total-protein-and-albumin-globulin-a-g-ratio/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MLUP": {
+  "t": "Protein in Urine. MedlinePlus Medical Test",
+  "a": "US National Library of Medicine",
+  "y": "Updated 2 Dec 2024",
+  "u": "https://medlineplus.gov/lab-tests/protein-in-urine/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "KR7": {
+  "t": "Krause’s Food & the Nutrition Care Process, 14th ed., Ch. 7 (Table 7-3 urinalysis, p. 102; serum proteins, p. 104)",
+  "a": "Mahan LK, Raymond JL (eds). Elsevier",
+  "y": "2017",
+  "u": "",
+  "chk": "checked",
+  "k": "info"
+ },
+ "HHS": {
+  "t": "Introducing a Simple Measure of Household Hunger for Cross-Cultural Use (Household Hunger Scale), Technical Note No. 12",
+  "a": "Deitchler M, Ballard T, Swindale A, Coates J. FANTA-2, FHI 360",
+  "y": "2011",
+  "u": "https://www.fantaproject.org/sites/default/files/resources/TN12-HHS-Feb2011.pdf",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "KR12": {
+  "t": "Krause’s Food & the Nutrition Care Process, 14th ed., Ch. 12, Box 12-3 Evaluating dietary supplement use (p. 200)",
+  "a": "Mahan LK, Raymond JL (eds). Elsevier",
+  "y": "2017",
+  "u": "",
+  "chk": "checked",
+  "k": "info"
+ },
+ "KR14": {
+  "t": "Krause’s Food & the Nutrition Care Process, 14th ed., Ch. 14, Transtheoretical (stages of change) model (p. 228)",
+  "a": "Mahan LK, Raymond JL (eds). Elsevier",
+  "y": "2017",
+  "u": "",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPRIF": {
+  "t": "Rifampin (rifampicin): MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Oct 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a682403.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPINH": {
+  "t": "Isoniazid: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jun 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a682401.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPPZA": {
+  "t": "Pyrazinamide: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jul 2017",
+  "u": "https://medlineplus.gov/druginfo/meds/a682402.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPEMB": {
+  "t": "Ethambutol: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Aug 2017",
+  "u": "https://medlineplus.gov/druginfo/meds/a682550.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPEFV": {
+  "t": "Efavirenz: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jul 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a699004.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPTDF": {
+  "t": "Tenofovir disoproxil fumarate: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jul 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a625081.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPLPV": {
+  "t": "Lopinavir and ritonavir: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jul 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a602015.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPALB": {
+  "t": "Albendazole: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Oct 2023",
+  "u": "https://medlineplus.gov/druginfo/meds/a610019.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPPZQ": {
+  "t": "Praziquantel: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Sep 2016",
+  "u": "https://medlineplus.gov/druginfo/meds/a608048.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPMTZ": {
+  "t": "Metronidazole: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Aug 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a689011.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPSXT": {
+  "t": "Co-trimoxazole (sulfamethoxazole and trimethoprim): MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 May 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a684026.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPLZD": {
+  "t": "Linezolid: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jul 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a602004.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPDIG": {
+  "t": "Digoxin: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jun 2017",
+  "u": "https://medlineplus.gov/druginfo/meds/a682301.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPCHOL": {
+  "t": "Cholestyramine resin: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Mar 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a682672.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPHYD": {
+  "t": "Hydralazine: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jun 2017",
+  "u": "https://medlineplus.gov/druginfo/meds/a682246.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPGLIP": {
+  "t": "Glipizide: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Nov 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a684060.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPGLY": {
+  "t": "Glyburide (glibenclamide): MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Nov 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a684058.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPEMPA": {
+  "t": "Empagliflozin: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jul 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a614043.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPINS": {
+  "t": "Human insulin injection: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Oct 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a682611.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPANT": {
+  "t": "Aluminum hydroxide and magnesium hydroxide: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Nov 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a601013.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPFAM": {
+  "t": "Famotidine: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Oct 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a687011.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPLAC": {
+  "t": "Lactulose: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jan 2024",
+  "u": "https://medlineplus.gov/druginfo/meds/a682338.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPSEN": {
+  "t": "Senna: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Nov 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a601112.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPMTX": {
+  "t": "Methotrexate: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Oct 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a682019.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPCSA": {
+  "t": "Cyclosporine (ciclosporin): MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Nov 2023",
+  "u": "https://medlineplus.gov/druginfo/meds/a601207.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPTAC": {
+  "t": "Tacrolimus: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Jan 2023",
+  "u": "https://medlineplus.gov/druginfo/meds/a601117.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPVPA": {
+  "t": "Valproic acid: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Apr 2026",
+  "u": "https://medlineplus.gov/druginfo/meds/a682412.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPIBU": {
+  "t": "Ibuprofen: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Sep 2023",
+  "u": "https://medlineplus.gov/druginfo/meds/a682159.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "MPASA": {
+  "t": "Aspirin: MedlinePlus Drug Information",
+  "a": "MedlinePlus, US National Library of Medicine",
+  "y": "Last revised 15 Nov 2025",
+  "u": "https://medlineplus.gov/druginfo/meds/a682878.html",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSB6": {
+  "t": "Vitamin B6: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 16 Jun 2023",
+  "u": "https://ods.od.nih.gov/factsheets/VitaminB6-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSCA": {
+  "t": "Calcium: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 17 Aug 2021",
+  "u": "https://ods.od.nih.gov/factsheets/Calcium-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSZN": {
+  "t": "Zinc: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 6 Jan 2026",
+  "u": "https://ods.od.nih.gov/factsheets/Zinc-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSFE": {
+  "t": "Iron: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Current page",
+  "u": "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ODSVA": {
+  "t": "Vitamin A and Carotenoids: Fact Sheet for Health Professionals",
+  "a": "NIH Office of Dietary Supplements",
+  "y": "Updated 15 Jun 2022",
+  "u": "https://ods.od.nih.gov/factsheets/VitaminA-HealthProfessional/",
+  "chk": "checked",
+  "k": "info"
+ },
+ "ATA14": {
+  "t": "Guidelines for the treatment of hypothyroidism: prepared by the American Thyroid Association Task Force on Thyroid Hormone Replacement. Thyroid 2014;24(12):1670-1751 (Recommendations 3a and 3b)",
+  "a": "Jonklaas J, Bianco AC, Bauer AJ et al.",
+  "y": "2014",
+  "u": "https://doi.org/10.1089/thy.2014.0028",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "WHOTB5": {
+  "t": "WHO operational handbook on tuberculosis. Module 5: Management of tuberculosis in children and adolescents (sections 5.2.8, 5.2.9, 7.6)",
+  "a": "World Health Organization",
+  "y": "2022",
+  "u": "https://www.who.int/publications/i/item/9789240046832",
+  "chk": "checked",
+  "k": "intl"
+ },
+ "t": "MedlinePlus Medical Tests (plain-language test pages)",
+ "a": "US National Library of Medicine",
+ "y": "Accessed 11 Dec 2026",
+ "u": "https://medlineplus.gov/lab-tests/",
+ "chk": "checked",
+ "k": "info"
+}

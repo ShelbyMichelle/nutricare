@@ -260,7 +260,7 @@ export async function loadSignInOptions() {
   const policy = (process.env.NEXT_PUBLIC_MFA_POLICY ||
     "optional") as "off" | "optional" | "required";
   return {
-    name: process.env.NEXT_PUBLIC_APP_NAME ?? "NutriCare",
+    name: process.env.NEXT_PUBLIC_APP_NAME ?? "OfficialCare",
     auth_config: {
       mfa_policy: policy,
       use_workspace_sso: false,

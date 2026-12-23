@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import { api } from "@/lib/entities";
 import type {
   FoodRecord,

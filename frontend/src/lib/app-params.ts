@@ -19,7 +19,7 @@ function clearStoredAccessToken() {
 }
 
 /**
- * Public runtime params for the NutriCare web app.
+ * Public runtime params for the OfficialCare web app.
  *
  * Replaces Base44's `getAppParams()` (VITE_BASE44_* + `@base44/sdk` token).
  * Auth is cookie/JWT based now, so no client-readable access token is returned.

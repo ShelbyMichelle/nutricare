@@ -11,7 +11,7 @@ import { db } from "@/lib/db";
 import {
   getClinicAdminClinicId,
   isAdminUser,
-} from "@/lib/patient-access";
+} from "@/lib/access";
 import { clinicMemberships } from "@/lib/schema";
 
 const UpdateSchema = z.object({

@@ -5,20 +5,14 @@ import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
-import {
-  getClinicAdminClinicId,
-  canAccessPatient,
-  canViewPatient,
-  isAdminUser,
-} from "@/lib/patient-access";
-import { mealPlans, patients } from "@/lib/schema";
+import { getClinicAdminClinicId, isAdminUser } from "@/lib/access";
+import { clinicMemberEmails } from "@/lib/meal-plan-access";
+import { mealPlans } from "@/lib/schema";
 
 function serialize(row: typeof mealPlans.$inferSelect) {
   return {
     id: row.id,
     title: row.title,
-    patient_id: row.patientId,
-    patient_name: row.patientName,
     purpose: row.purpose,
     pathway_id: row.pathwayId,
     day_count: row.dayCount,
@@ -39,8 +33,6 @@ function serialize(row: typeof mealPlans.$inferSelect) {
 
 const CreateSchema = z.object({
   title: z.string().min(1),
-  patient_id: z.string().optional(),
-  patient_name: z.string().optional(),
   purpose: z.string().optional(),
   pathway_id: z.string().nullable().optional(),
   day_count: z.number().int().min(1).max(7).optional(),
@@ -56,20 +48,11 @@ export async function GET(request: NextRequest) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const admin = await isAdminUser(auth.userId);
-    const patientId = request.nextUrl.searchParams.get("patient_id");
     const status = request.nextUrl.searchParams.get("status");
     const sort = request.nextUrl.searchParams.get("sort") ?? "-created_at";
     const order = sort.startsWith("-")
       ? desc(mealPlans.createdAt)
       : asc(mealPlans.createdAt);
-
-    if (
-      patientId &&
-      !admin &&
-      !(await canViewPatient(auth.userId, auth.email, patientId))
-    ) {
-      return NextResponse.json({ detail: "Not found" }, { status: 404 });
-    }
 
     const owned = sql`lower(${mealPlans.createdByEmail}) = ${auth.email.toLowerCase()}`;
     const clinicId = await getClinicAdminClinicId(auth.userId);
@@ -77,25 +60,11 @@ export async function GET(request: NextRequest) {
       clinicId != null
         ? and(
             eq(mealPlans.status, "pending_review"),
-            inArray(
-              mealPlans.patientId,
-              db
-                .select({ id: patients.id })
-                .from(patients)
-                .where(eq(patients.clinicId, clinicId)),
-            ),
+            inArray(sql`lower(${mealPlans.createdByEmail})`, clinicMemberEmails(clinicId)),
           )
         : null;
 
-    const scope = admin
-      ? patientId
-        ? eq(mealPlans.patientId, patientId)
-        : undefined
-      : patientId
-        ? and(eq(mealPlans.patientId, patientId), owned)
-        : clinicPending
-          ? or(owned, clinicPending)
-          : owned;
+    const scope = admin ? undefined : clinicPending ? or(owned, clinicPending) : owned;
 
     let rows = await db.select().from(mealPlans).where(scope).orderBy(order);
     if (status) {
@@ -113,29 +82,6 @@ export async function POST(request: NextRequest) {
     const auth = await requirePremiumRoute(request);
     if (isUnauthorizedResponse(auth)) return auth;
     const payload = CreateSchema.parse(await request.json());
-    let patientName = payload.patient_name;
-    if (payload.patient_id) {
-      if (
-        !(await canAccessPatient(auth.userId, auth.email, payload.patient_id))
-      ) {
-        return NextResponse.json(
-          { detail: "Patient not found" },
-          { status: 404 },
-        );
-      }
-      const [patient] = await db
-        .select({ fullName: patients.fullName })
-        .from(patients)
-        .where(eq(patients.id, payload.patient_id))
-        .limit(1);
-      if (!patient) {
-        return NextResponse.json(
-          { detail: "Patient not found" },
-          { status: 404 },
-        );
-      }
-      patientName = patient.fullName;
-    }
     const status =
       payload.status === "archived" ? "archived" : "draft";
     const [row] = await db
@@ -144,8 +90,6 @@ export async function POST(request: NextRequest) {
         id: crypto.randomUUID(),
         createdByEmail: auth.email.toLowerCase(),
         title: payload.title,
-        patientId: payload.patient_id,
-        patientName,
         purpose: payload.purpose,
         pathwayId: payload.pathway_id ?? null,
         dayCount: payload.day_count ?? 1,

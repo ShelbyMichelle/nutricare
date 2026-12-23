@@ -211,7 +211,7 @@ export default function SubscriptionPage() {
       <div className="flex items-start gap-2.5 rounded-2xl border border-border bg-white p-4 text-[12px] leading-relaxed text-muted-foreground">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
         <p>
-          NutriCare does not store card details and never charges you
+          OfficialCare does not store card details and never charges you
           automatically. You pay by mobile money or bank transfer and an
           administrator verifies the payment before premium access is activated.
         </p>

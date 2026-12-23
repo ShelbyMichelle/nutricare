@@ -20,18 +20,17 @@ import { Label } from "@/components/ui/label";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 import {
-  HEALTH_FOCUS_OPTIONS,
   ROLE_META,
   type AppRole,
-  type HealthFocus,
 } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { PRIVACY_VERSION } from "@/oc/features/privacy/version";
 
 const OPTIONS: { key: AppRole; icon: LucideIcon; note: string }[] = [
   {
     key: "professional",
     icon: Stethoscope,
-    note: "Patient records, ADIME workflow, reports",
+    note: "Assessments, formulas, meal plans and food data",
   },
   {
     key: "student",
@@ -41,12 +40,12 @@ const OPTIONS: { key: AppRole; icon: LucideIcon; note: string }[] = [
   {
     key: "patient",
     icon: HeartPulse,
-    note: "Your care plan, food and water logs, progress",
+    note: "Nutrition guides and Malawian food information",
   },
   {
     key: "clinic_admin",
     icon: ShieldCheck,
-    note: "Oversee your clinic's nutrition service",
+    note: "Manage your clinic team and review meal plans",
   },
 ];
 
@@ -67,12 +66,6 @@ export default function OnboardingPage() {
   const router = useRouter();
   const [role, setRole] = useState<AppRole>(
     (profile?.role_selected as AppRole | undefined) ?? "professional",
-  );
-  const [healthFocus, setHealthFocus] = useState<HealthFocus[]>(
-    profile?.health_focus ?? [],
-  );
-  const [healthFocusOther, setHealthFocusOther] = useState(
-    profile?.health_focus_other ?? "",
   );
   const [form, setForm] = useState<FormState>({
     full_name: profile?.full_name ?? user?.full_name ?? "",
@@ -111,14 +104,9 @@ export default function OnboardingPage() {
         user_id: user.id,
         user_email: user.email,
         role_selected: role,
-        health_focus: role === "patient" ? healthFocus : [],
-        health_focus_other:
-          role === "patient" && healthFocus.includes("other")
-            ? healthFocusOther.trim() || null
-            : null,
         consent_privacy: true,
         consent_date: new Date().toISOString(),
-        consent_version: "2026-01",
+        consent_version: PRIVACY_VERSION,
         onboarded: true,
       };
       if (profile) await api.entities.UserProfile.update(profile.id, payload);
@@ -139,14 +127,14 @@ export default function OnboardingPage() {
   return (
     <div className="mx-auto max-w-3xl">
       <header className="mb-6">
-        <p className="label-xs">Welcome to NutriCare</p>
+        <p className="label-xs">Welcome to OfficialCare</p>
         <h1 className="mt-1 text-[26px] font-semibold leading-tight sm:text-[30px]">
           Set up your workspace
         </h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Choose how you will use NutriCare. This sets your navigation and what
-          you can open — clinical records stay private to the professional who
-          created them.
+          Choose how you will use OfficialCare. This sets your menus. OfficialCare
+          keeps no patient records: details you type into a tool stay on that
+          page and are cleared when you reset it or leave.
         </p>
       </header>
 
@@ -194,44 +182,6 @@ export default function OnboardingPage() {
           </div>
         </section>
 
-        {role === "patient" && (
-          <section className="surface p-5">
-            <h2 className="text-[17px] font-semibold">What would you like help with?</h2>
-            <p className="mt-1 text-[12px] text-muted-foreground">
-              This helps us bring useful education and tracking tools forward. You can change it later in Settings.
-            </p>
-            <div className="mt-3 space-y-2">
-              <p className="text-sm font-medium">Your health focuses (optional)</p>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {HEALTH_FOCUS_OPTIONS.map((option) => (
-                  <label key={option.value} className="flex cursor-pointer items-center gap-2 rounded-lg border border-border p-2.5 text-[12.5px]">
-                    <Checkbox
-                      checked={healthFocus.includes(option.value)}
-                      onCheckedChange={(checked) =>
-                        setHealthFocus((current) =>
-                          checked
-                            ? [...current, option.value]
-                            : current.filter((value) => value !== option.value),
-                        )
-                      }
-                    />
-                    {option.label}
-                  </label>
-                ))}
-              </div>
-              {healthFocus.includes("other") && (
-                <Input
-                  className="soft-input"
-                  value={healthFocusOther}
-                  onChange={(e) => setHealthFocusOther(e.target.value)}
-                  placeholder="Add your goal or condition"
-                  aria-label="Other health goal or condition"
-                  maxLength={120}
-                />
-              )}
-            </div>
-          </section>
-        )}
 
         <section className="surface p-5">
           <h2 className="text-[17px] font-semibold">Your details</h2>
@@ -348,13 +298,11 @@ export default function OnboardingPage() {
         <section className="surface p-5">
           <h2 className="text-[17px] font-semibold">Privacy and consent</h2>
           <p className="mt-2 text-[12.5px] leading-relaxed text-muted-foreground">
-            NutriCare stores what you enter to run your nutrition care
-            workspace. Patient records are visible only to the clinician who
-            created them and to platform administrators. You can export your
-            data or request deletion at any time from Settings. NutriCare has
-            not been independently certified against any health privacy law, so
-            review your local requirements before entering identifiable patient
-            information.
+            OfficialCare keeps only your account: your name, email, role,
+            clinic and the meal plan templates you choose to save. It keeps no
+            patient profiles, measurements, diagnoses or assessment results.
+            You can download your account data or ask for it to be deleted at
+            any time from Settings.
           </p>
           <label className="mt-4 flex items-start gap-3 rounded-xl border border-border p-3.5">
             <Checkbox
@@ -363,8 +311,10 @@ export default function OnboardingPage() {
               className="mt-0.5"
             />
             <span className="text-[12.5px] leading-relaxed text-foreground">
-              I have read the privacy notice and I agree to NutriCare storing
-              the information I enter.
+              I have read the{" "}
+              <a href="/privacy" target="_blank" rel="noopener noreferrer" className="font-semibold text-primary underline">privacy policy</a>{" "}
+              and I agree to OfficialCare keeping
+              my account details.
             </span>
           </label>
         </section>

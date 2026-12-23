@@ -7,7 +7,7 @@ import {
   syncProfileClinicMembership,
 } from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
-import { serializeProfile } from "@/lib/patient-serialize";
+import { serializeProfile } from "@/lib/profile-serialize";
 import { readRequestUser } from "@/lib/request-user";
 import { userProfiles } from "@/lib/schema";
 

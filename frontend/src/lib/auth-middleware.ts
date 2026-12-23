@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readRequestUser } from "@/lib/request-user";
 import type { TokenPayload } from "@/lib/jwt";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 
 /**
  * Next.js stand-ins for Base44/TanStack Start auth middlewares.
  *
- * Base44 handed handlers a lazy `context.getBase44()` client. NutriCare uses
+ * Base44 handed handlers a lazy `context.getBase44()` client. OfficialCare uses
  * session cookies + JWT via `readRequestUser(request)` instead — no Base44
  * SDK and no TanStack Start middleware pipeline.
  */

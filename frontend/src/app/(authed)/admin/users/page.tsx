@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import ClinicPicker from "@/components/clinics/ClinicPicker";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 import { fmtDate } from "@/lib/format";
@@ -259,8 +259,7 @@ export default function AdminUsersPage() {
               </Select>
               <p className="text-[11px] leading-relaxed text-muted-foreground">
                 Administrators can manage users, verify payments and change
-                subscriptions. They can read every patient record, so grant this
-                carefully. Email delivery is not connected yet — the account is
+                settings. Grant this carefully. Email delivery is not connected yet — the account is
                 prepared for sign-in.
               </p>
               <DialogFooter>

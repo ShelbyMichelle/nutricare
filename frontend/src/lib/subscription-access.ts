@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import type { TokenPayload } from "@/lib/jwt";
 import { subscriptions } from "@/lib/schema";
 import { subscriptionState } from "@/lib/subscription-rules";
+import { FREE_FOR_EVERYONE } from "@/lib/free";
 
 export function premiumRequiredJson(
   detail = "Premium subscription required",
@@ -20,6 +21,9 @@ export function premiumRequiredJson(
 
 /** Latest subscription entitlement for a user (trialing/active → premium). */
 export async function getUserPremiumState(userId: number) {
+  if (FREE_FOR_EVERYONE) {
+    return { premium: true, expired: false, status: "free", days_left: 0, row: null };
+  }
   const [row] = await db
     .select()
     .from(subscriptions)

@@ -30,7 +30,7 @@ export const CLINIC_MEMBER_STATUSES = [
 
 export type ClinicMemberStatus = (typeof CLINIC_MEMBER_STATUSES)[number];
 
-export const DEFAULT_CLINIC_NAME = "NutriCare Clinic";
+export const DEFAULT_CLINIC_NAME = "OfficialCare Clinic";
 
 export function membershipRoleForWorkspaceRole(
   roleSelected: string | null | undefined,

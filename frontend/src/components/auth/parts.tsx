@@ -55,10 +55,10 @@ export function SubmitButton({
 }
 
 /**
- * Google sign-in for NutriCare.
+ * Google sign-in for OfficialCare.
  *
  * Original Base44 `GoogleButton` called `signInWithProvider("google")` (platform
- * OAuth redirect). NutriCare uses the GIS access-token popup + `/api/auth/google`.
+ * OAuth redirect). OfficialCare uses the GIS access-token popup + `/api/auth/google`.
  */
 export function GoogleButton({
   returnTo,
@@ -90,13 +90,10 @@ export function GoogleButton({
 
 export function OrDivider() {
   return (
-    <div className="relative mb-6">
-      <div className="absolute inset-0 flex items-center">
-        <div className="w-full border-t border-border" />
-      </div>
-      <div className="relative flex justify-center text-xs uppercase">
-        <span className="bg-card px-3 text-muted-foreground">or</span>
-      </div>
+    <div className="mb-6 flex items-center gap-3 text-xs uppercase text-muted-foreground">
+      <span className="h-px flex-1 bg-border" />
+      <span>or</span>
+      <span className="h-px flex-1 bg-border" />
     </div>
   );
 }

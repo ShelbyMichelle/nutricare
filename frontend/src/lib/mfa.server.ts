@@ -298,7 +298,7 @@ export async function grantManagement(challenge: MfaChallenge) {
 export async function setupTotp(challenge: MfaChallenge, userEmail: string) {
   const secret = new OTPAuth.Secret({ size: 20 });
   const totp = new OTPAuth.TOTP({
-    issuer: process.env.NEXT_PUBLIC_APP_NAME ?? "NutriCare",
+    issuer: process.env.NEXT_PUBLIC_APP_NAME ?? "OfficialCare",
     label: userEmail,
     algorithm: "SHA1",
     digits: 6,
@@ -324,7 +324,7 @@ export async function setupTotp(challenge: MfaChallenge, userEmail: string) {
 
 export function verifyTotpCode(secretBase32: string, code: string) {
   const totp = new OTPAuth.TOTP({
-    issuer: process.env.NEXT_PUBLIC_APP_NAME ?? "NutriCare",
+    issuer: process.env.NEXT_PUBLIC_APP_NAME ?? "OfficialCare",
     algorithm: "SHA1",
     digits: 6,
     period: 30,

@@ -35,7 +35,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/lib/entities";
 import { fmtNumber, TONE_CLASSES } from "@/lib/format";
 import {
   buildFormulaAuditPayload,
@@ -126,32 +125,21 @@ export default function FormulaDialog({
         overrideReason,
         detail: result.detail ?? null,
       });
-      await api.entities.FormulaCalculation.create({
-        formula_id: payload.formula_id,
-        equation_name: payload.equation_name,
-        reference: payload.reference,
-        reference_year: payload.reference_year,
-        source_label: payload.source_label,
-        age_band: payload.age_band,
-        sex: payload.sex,
-        weight_kg: payload.weight_kg,
-        height_cm: payload.height_cm,
-        factor: payload.factor,
-        units: payload.units,
-        calculated_value: payload.calculated_value,
-        final_value: payload.final_value,
-        overridden: payload.overridden,
-        override_reason: payload.override_reason,
-        inputs: payload.inputs,
-        detail: payload.detail,
-        calculated_at: payload.calculated_at,
-      });
-      toast.success("Calculation saved to the audit log.");
+      // OfficialCare keeps no patient information, so the calculation is copied for the
+      // clinician's own record instead of being saved on the server.
+      const text = [
+        `${payload.equation_name}: ${payload.final_value} ${payload.units ?? ""}`.trim(),
+        payload.overridden ? `Calculated ${payload.calculated_value}; changed by clinician: ${payload.override_reason}` : null,
+        ...(payload.detail ?? []).map((d) => `${d.label}: ${d.value}`),
+        payload.reference ? `Reference: ${payload.reference}` : null,
+      ].filter(Boolean).join("\n");
+      await navigator.clipboard.writeText(text);
+      toast.success("Calculation copied. Paste it into your facility's record; OfficialCare has not saved it.");
     } catch (error) {
       toast.error(
         error instanceof Error
           ? error.message
-          : "Could not save the calculation log",
+          : "Could not copy the calculation",
       );
     } finally {
       setSaving(false);
@@ -360,7 +348,7 @@ export default function FormulaDialog({
                       onClick={() => void saveCalculation()}
                     >
                       <Save className="h-3.5 w-3.5" />
-                      {saving ? "Saving…" : "Save calculation for audit"}
+                      {saving ? "Copying…" : "Copy calculation for your record"}
                     </Button>
                     <p className="text-[10.5px] text-muted-foreground">
                       Stores equation name, reference year, age band, sex,

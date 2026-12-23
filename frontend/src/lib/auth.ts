@@ -15,7 +15,7 @@ export type AuthResponse = {
   user: AuthUser;
 };
 
-const USER_KEY = "nutricare_user";
+const USER_KEY = "officialcare_user";
 
 export function saveAuth(data: AuthResponse): void {
   if (typeof window === "undefined") return;

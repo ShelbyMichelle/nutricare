@@ -165,42 +165,11 @@ CREATE TABLE IF NOT EXISTS reference_standards (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TABLE IF NOT EXISTS dietary_assessments (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT NOT NULL,
-  method TEXT NOT NULL DEFAULT 'recall_24h',
-  recall_date TEXT NOT NULL,
-  entries JSONB NOT NULL DEFAULT '[]'::jsonb,
-  frequency_notes TEXT,
-  reference_standard_id TEXT,
-  reference_name TEXT,
-  reference_source TEXT,
-  assumptions TEXT,
-  notes TEXT,
-  recorded_by TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS original_entries JSONB NOT NULL DEFAULT '[]'::jsonb;
-ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS corrected BOOLEAN NOT NULL DEFAULT false;
-ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS energy_target_kcal DOUBLE PRECISION;
-ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS protein_target_g DOUBLE PRECISION;
-ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS fluid_target_ml DOUBLE PRECISION;
-ALTER TABLE dietary_assessments ADD COLUMN IF NOT EXISTS fluid_target_method TEXT DEFAULT 'none';
-
-CREATE INDEX IF NOT EXISTS dietary_assessments_patient_id_idx
-  ON dietary_assessments (patient_id);
-CREATE INDEX IF NOT EXISTS dietary_assessments_recall_date_idx
-  ON dietary_assessments (recall_date);
-
 CREATE TABLE IF NOT EXISTS user_profiles (
   id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   user_email TEXT NOT NULL,
   role_selected TEXT NOT NULL DEFAULT 'professional',
-  health_focus JSONB NOT NULL DEFAULT '[]'::jsonb,
-  health_focus_other TEXT,
   full_name TEXT,
   clinic_name TEXT,
   district TEXT,
@@ -219,63 +188,6 @@ ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS consent_privacy BOOLEAN NOT N
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS consent_date TEXT;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS consent_version TEXT;
 ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS onboarded BOOLEAN NOT NULL DEFAULT FALSE;
-ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS health_focus JSONB NOT NULL DEFAULT '[]'::jsonb;
-ALTER TABLE user_profiles ADD COLUMN IF NOT EXISTS health_focus_other TEXT;
-DO $$
-BEGIN
-  IF EXISTS (
-    SELECT 1 FROM information_schema.columns
-    WHERE table_name = 'user_profiles'
-      AND column_name = 'health_focus'
-      AND data_type = 'text'
-  ) THEN
-    ALTER TABLE user_profiles
-      ALTER COLUMN health_focus TYPE JSONB
-      USING CASE
-        WHEN NULLIF(BTRIM(health_focus), '') IS NULL THEN '[]'::jsonb
-        ELSE jsonb_build_array(health_focus)
-      END;
-    ALTER TABLE user_profiles
-      ALTER COLUMN health_focus SET DEFAULT '[]'::jsonb;
-    ALTER TABLE user_profiles
-      ALTER COLUMN health_focus SET NOT NULL;
-  END IF;
-END $$;
-
-CREATE TABLE IF NOT EXISTS patients (
-  id TEXT PRIMARY KEY,
-  mrn TEXT NOT NULL,
-  full_name TEXT NOT NULL,
-  sex TEXT DEFAULT 'female',
-  dob TEXT,
-  age_years INTEGER,
-  phone TEXT,
-  guardian TEXT,
-  district TEXT,
-  clinic_id TEXT,
-  clinic_name TEXT,
-  patient_user_email TEXT,
-  baseline_weight_kg DOUBLE PRECISION,
-  baseline_height_cm DOUBLE PRECISION,
-  conditions JSONB NOT NULL DEFAULT '[]'::jsonb,
-  athlete_profile JSONB NOT NULL DEFAULT '{}'::jsonb,
-  notes TEXT,
-  status TEXT NOT NULL DEFAULT 'active',
-  consent_shared BOOLEAN NOT NULL DEFAULT FALSE,
-  consent_date TEXT,
-  dietitian_name TEXT,
-  dietitian_email TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE patients ADD COLUMN IF NOT EXISTS athlete_profile JSONB NOT NULL DEFAULT '{}'::jsonb;
-ALTER TABLE patients ADD COLUMN IF NOT EXISTS clinic_id TEXT;
-ALTER TABLE patients ADD COLUMN IF NOT EXISTS gestational_age_weeks DOUBLE PRECISION;
-
-CREATE INDEX IF NOT EXISTS patients_dietitian_email_idx ON patients (dietitian_email);
-CREATE INDEX IF NOT EXISTS patients_status_idx ON patients (status);
-CREATE INDEX IF NOT EXISTS patients_clinic_id_idx ON patients (clinic_id);
 CREATE INDEX IF NOT EXISTS user_profiles_clinic_id_idx ON user_profiles (clinic_id);
 
 CREATE TABLE IF NOT EXISTS clinics (
@@ -304,50 +216,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS clinic_memberships_clinic_user_uidx
   ON clinic_memberships (clinic_id, user_id);
 CREATE INDEX IF NOT EXISTS clinic_memberships_user_id_idx ON clinic_memberships (user_id);
 CREATE INDEX IF NOT EXISTS clinic_memberships_clinic_id_idx ON clinic_memberships (clinic_id);
-
-CREATE TABLE IF NOT EXISTS care_plans (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT NOT NULL,
-  patient_user_email TEXT,
-  title TEXT NOT NULL,
-  dietitian_name TEXT,
-  condition TEXT,
-  energy_target_kcal DOUBLE PRECISION,
-  protein_target_g DOUBLE PRECISION,
-  fluid_target_ml DOUBLE PRECISION,
-  meal_plan TEXT,
-  instructions TEXT,
-  next_review_date TEXT,
-  shared BOOLEAN NOT NULL DEFAULT FALSE,
-  shared_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS care_plans_patient_id_idx ON care_plans (patient_id);
-
-CREATE TABLE IF NOT EXISTS appointments (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT,
-  patient_user_email TEXT,
-  patient_name TEXT,
-  clinician_name TEXT,
-  scheduled_for TEXT NOT NULL,
-  title TEXT NOT NULL,
-  mode TEXT DEFAULT 'in_clinic',
-  status TEXT NOT NULL DEFAULT 'scheduled',
-  notes TEXT,
-  reminder_sent_at TIMESTAMPTZ,
-  confirmation_sent_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE appointments ADD COLUMN IF NOT EXISTS reminder_sent_at TIMESTAMPTZ;
-ALTER TABLE appointments ADD COLUMN IF NOT EXISTS confirmation_sent_at TIMESTAMPTZ;
-
-CREATE INDEX IF NOT EXISTS appointments_patient_id_idx ON appointments (patient_id);
-CREATE INDEX IF NOT EXISTS appointments_scheduled_for_idx ON appointments (scheduled_for);
 
 CREATE UNIQUE INDEX IF NOT EXISTS user_profiles_user_id_idx
   ON user_profiles (user_id);
@@ -476,146 +344,6 @@ CREATE TABLE IF NOT EXISTS payment_submissions (
 CREATE INDEX IF NOT EXISTS payment_submissions_user_id_idx
   ON payment_submissions (user_id);
 
-CREATE TABLE IF NOT EXISTS assessments (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT NOT NULL,
-  assessment_date TEXT NOT NULL,
-  weight_kg DOUBLE PRECISION,
-  height_cm DOUBLE PRECISION,
-  length_cm DOUBLE PRECISION,
-  bmi DOUBLE PRECISION,
-  muac_cm DOUBLE PRECISION,
-  head_circumference_cm DOUBLE PRECISION,
-  waist_cm DOUBLE PRECISION,
-  hip_cm DOUBLE PRECISION,
-  triceps_skinfold_mm DOUBLE PRECISION,
-  subscapular_skinfold_mm DOUBLE PRECISION,
-  usual_weight_kg DOUBLE PRECISION,
-  previous_weight_kg DOUBLE PRECISION,
-  percent_weight_change DOUBLE PRECISION,
-  weight_history TEXT,
-  clinical_findings TEXT,
-  medications TEXT,
-  labs JSONB NOT NULL DEFAULT '[]'::jsonb,
-  appetite TEXT DEFAULT 'good',
-  allergies TEXT,
-  preferences TEXT,
-  food_availability TEXT,
-  dietary_recall TEXT,
-  food_frequency TEXT,
-  supplements TEXT,
-  athlete_session JSONB NOT NULL DEFAULT '{}'::jsonb,
-  notes TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS athlete_session JSONB NOT NULL DEFAULT '{}'::jsonb;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS reason_for_visit TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS medical_history TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS medical_diagnosis TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS symptoms TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS usual_intake TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS dietary_restrictions TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS feeding_difficulties TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS nfpe_findings TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS social_context TEXT;
-ALTER TABLE assessments ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'completed';
-
-ALTER TABLE interventions ADD COLUMN IF NOT EXISTS responsible TEXT;
-ALTER TABLE interventions ADD COLUMN IF NOT EXISTS feeding_plan TEXT;
-ALTER TABLE interventions ADD COLUMN IF NOT EXISTS referral TEXT;
-
-ALTER TABLE evaluations ADD COLUMN IF NOT EXISTS intervention_changes TEXT;
-
-ALTER TABLE monitoring_records ADD COLUMN IF NOT EXISTS intervention_id TEXT;
-
-CREATE INDEX IF NOT EXISTS assessments_patient_id_idx ON assessments (patient_id);
-CREATE INDEX IF NOT EXISTS assessments_assessment_date_idx ON assessments (assessment_date);
-
-CREATE TABLE IF NOT EXISTS nutrition_diagnoses (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT NOT NULL,
-  assessment_id TEXT,
-  domain TEXT DEFAULT 'intake',
-  problem TEXT,
-  etiology TEXT,
-  signs TEXT,
-  statement TEXT,
-  status TEXT NOT NULL DEFAULT 'active',
-  diagnosed_on TEXT,
-  resolved_on TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS nutrition_diagnoses_patient_id_idx
-  ON nutrition_diagnoses (patient_id);
-
-CREATE TABLE IF NOT EXISTS interventions (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT NOT NULL,
-  diagnosis_id TEXT,
-  intervention_date TEXT NOT NULL,
-  goals TEXT,
-  energy_kcal DOUBLE PRECISION,
-  protein_g DOUBLE PRECISION,
-  carb_g DOUBLE PRECISION,
-  fat_g DOUBLE PRECISION,
-  fluid_ml DOUBLE PRECISION,
-  calculation_notes TEXT,
-  counselling_notes TEXT,
-  meal_plan TEXT,
-  exchanges TEXT,
-  education_topics TEXT,
-  follow_up_plan TEXT,
-  review_date TEXT,
-  status TEXT NOT NULL DEFAULT 'active',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS interventions_patient_id_idx ON interventions (patient_id);
-
-CREATE TABLE IF NOT EXISTS monitoring_records (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT NOT NULL,
-  observation_date TEXT NOT NULL,
-  weight_kg DOUBLE PRECISION,
-  height_cm DOUBLE PRECISION,
-  bmi DOUBLE PRECISION,
-  muac_cm DOUBLE PRECISION,
-  energy_intake_kcal DOUBLE PRECISION,
-  protein_intake_g DOUBLE PRECISION,
-  energy_adequacy_percent DOUBLE PRECISION,
-  protein_adequacy_percent DOUBLE PRECISION,
-  clinical_note TEXT,
-  adverse_events TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS monitoring_records_patient_id_idx
-  ON monitoring_records (patient_id);
-CREATE INDEX IF NOT EXISTS monitoring_records_observation_date_idx
-  ON monitoring_records (observation_date);
-
-CREATE TABLE IF NOT EXISTS evaluations (
-  id TEXT PRIMARY KEY,
-  patient_id TEXT NOT NULL,
-  intervention_id TEXT,
-  evaluation_date TEXT NOT NULL,
-  outcome TEXT,
-  summary TEXT,
-  barriers TEXT,
-  next_steps TEXT,
-  next_review_date TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS evaluations_patient_id_idx ON evaluations (patient_id);
-
 CREATE TABLE IF NOT EXISTS recipes (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
@@ -680,8 +408,6 @@ CREATE INDEX IF NOT EXISTS retention_factors_status_idx ON retention_factors (st
 CREATE TABLE IF NOT EXISTS meal_plans (
   id TEXT PRIMARY KEY,
   title TEXT NOT NULL,
-  patient_id TEXT,
-  patient_name TEXT,
   purpose TEXT DEFAULT 'general',
   target_energy_kcal DOUBLE PRECISION,
   target_protein_g DOUBLE PRECISION,
@@ -692,79 +418,7 @@ CREATE TABLE IF NOT EXISTS meal_plans (
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE INDEX IF NOT EXISTS meal_plans_patient_id_idx ON meal_plans (patient_id);
 CREATE INDEX IF NOT EXISTS meal_plans_created_at_idx ON meal_plans (created_at);
-
-CREATE TABLE IF NOT EXISTS food_logs (
-  id TEXT PRIMARY KEY,
-  user_email TEXT NOT NULL,
-  log_date TEXT NOT NULL,
-  meal TEXT DEFAULT 'snack',
-  food_name TEXT NOT NULL,
-  amount_g DOUBLE PRECISION,
-  energy_kcal DOUBLE PRECISION,
-  protein_g DOUBLE PRECISION,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS food_logs_user_email_idx ON food_logs (user_email);
-CREATE INDEX IF NOT EXISTS food_logs_log_date_idx ON food_logs (log_date);
-
-CREATE TABLE IF NOT EXISTS hydration_logs (
-  id TEXT PRIMARY KEY,
-  user_email TEXT NOT NULL,
-  log_date TEXT NOT NULL,
-  volume_ml DOUBLE PRECISION NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS hydration_logs_user_email_idx ON hydration_logs (user_email);
-
-CREATE TABLE IF NOT EXISTS weight_logs (
-  id TEXT PRIMARY KEY,
-  user_email TEXT NOT NULL,
-  log_date TEXT NOT NULL,
-  weight_kg DOUBLE PRECISION NOT NULL,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS weight_logs_user_email_idx ON weight_logs (user_email);
-CREATE INDEX IF NOT EXISTS weight_logs_log_date_idx ON weight_logs (log_date);
-
-CREATE TABLE IF NOT EXISTS student_cases (
-  id TEXT PRIMARY KEY,
-  title TEXT NOT NULL,
-  difficulty TEXT DEFAULT 'intermediate',
-  condition TEXT,
-  age_years INTEGER,
-  sex TEXT,
-  district TEXT,
-  history TEXT,
-  anthropometry TEXT,
-  labs TEXT,
-  dietary TEXT,
-  tasks JSONB NOT NULL DEFAULT '[]'::jsonb,
-  model_pes TEXT,
-  discussion TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS student_cases_created_at_idx ON student_cases (created_at);
-
-CREATE TABLE IF NOT EXISTS practice_submissions (
-  id TEXT PRIMARY KEY,
-  user_email TEXT NOT NULL,
-  case_id TEXT,
-  case_title TEXT,
-  section TEXT NOT NULL DEFAULT 'pes',
-  content TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'submitted',
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS practice_submissions_user_email_idx ON practice_submissions (user_email);
 
 -- MFA (TOTP + SMS)
 CREATE TABLE IF NOT EXISTS mfa_factors (
@@ -876,109 +530,18 @@ CREATE TABLE IF NOT EXISTS shopping_lists (
 );
 CREATE INDEX IF NOT EXISTS shopping_lists_meal_plan_id_idx ON shopping_lists (meal_plan_id);
 
+-- OfficialCare edition: no patient records are kept.
+ALTER TABLE meal_plans DROP COLUMN IF EXISTS patient_id;
+ALTER TABLE meal_plans DROP COLUMN IF EXISTS patient_name;
+ALTER TABLE user_profiles DROP COLUMN IF EXISTS health_focus;
+ALTER TABLE user_profiles DROP COLUMN IF EXISTS health_focus_other;
+DROP TABLE IF EXISTS practice_submissions CASCADE;
+DROP TABLE IF EXISTS student_cases CASCADE;
 
-CREATE TABLE IF NOT EXISTS sync_ops (
-  id TEXT PRIMARY KEY,
-  client_op_id TEXT NOT NULL UNIQUE,
-  user_email TEXT,
-  method TEXT NOT NULL,
-  path TEXT NOT NULL,
-  response_status INTEGER NOT NULL,
-  response_body JSONB,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+-- Anonymous usage counts for the public impact page.
+CREATE TABLE IF NOT EXISTS usage_counts (
+  month TEXT NOT NULL,
+  tool TEXT NOT NULL,
+  count INTEGER NOT NULL DEFAULT 0,
+  CONSTRAINT usage_counts_month_tool_pk PRIMARY KEY (month, tool)
 );
-
-CREATE TABLE IF NOT EXISTS programmes (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  description TEXT,
-  organization_name TEXT,
-  clinic_id TEXT,
-  district TEXT,
-  start_date TEXT,
-  end_date TEXT,
-  status TEXT NOT NULL DEFAULT 'active',
-  challenges TEXT,
-  recommendations TEXT,
-  created_by_email TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-CREATE INDEX IF NOT EXISTS programmes_clinic_id_idx ON programmes (clinic_id);
-CREATE INDEX IF NOT EXISTS programmes_district_idx ON programmes (district);
-CREATE INDEX IF NOT EXISTS programmes_status_idx ON programmes (status);
-
-CREATE TABLE IF NOT EXISTS programme_targets (
-  id TEXT PRIMARY KEY,
-  programme_id TEXT NOT NULL,
-  metric_key TEXT NOT NULL,
-  label TEXT NOT NULL,
-  target_value DOUBLE PRECISION NOT NULL,
-  unit TEXT DEFAULT 'count',
-  period_start TEXT,
-  period_end TEXT,
-  notes TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-CREATE INDEX IF NOT EXISTS programme_targets_programme_id_idx
-  ON programme_targets (programme_id);
-CREATE INDEX IF NOT EXISTS programme_targets_metric_key_idx
-  ON programme_targets (metric_key);
-
-CREATE TABLE IF NOT EXISTS scheduled_programme_reports (
-  id TEXT PRIMARY KEY,
-  name TEXT NOT NULL,
-  programme_id TEXT,
-  clinic_id TEXT,
-  district TEXT,
-  report_type TEXT NOT NULL DEFAULT 'donor_pack',
-  frequency TEXT NOT NULL DEFAULT 'monthly',
-  period_mode TEXT NOT NULL DEFAULT 'previous_month',
-  format TEXT NOT NULL DEFAULT 'excel',
-  recipients JSONB NOT NULL DEFAULT '[]'::jsonb,
-  active BOOLEAN NOT NULL DEFAULT TRUE,
-  next_run_at TIMESTAMPTZ,
-  last_run_at TIMESTAMPTZ,
-  last_status TEXT,
-  last_error TEXT,
-  last_snapshot JSONB,
-  created_by_email TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-CREATE INDEX IF NOT EXISTS scheduled_programme_reports_active_idx
-  ON scheduled_programme_reports (active);
-CREATE INDEX IF NOT EXISTS scheduled_programme_reports_next_run_at_idx
-  ON scheduled_programme_reports (next_run_at);
-
-CREATE TABLE IF NOT EXISTS formula_calculations (
-  id TEXT PRIMARY KEY,
-  user_email TEXT NOT NULL,
-  patient_id TEXT,
-  formula_id TEXT NOT NULL,
-  equation_name TEXT NOT NULL,
-  reference_text TEXT,
-  reference_year TEXT,
-  source_label TEXT,
-  age_band TEXT,
-  sex TEXT,
-  weight_kg DOUBLE PRECISION,
-  height_cm DOUBLE PRECISION,
-  factor TEXT,
-  units TEXT,
-  calculated_value DOUBLE PRECISION NOT NULL,
-  final_value DOUBLE PRECISION NOT NULL,
-  overridden BOOLEAN NOT NULL DEFAULT FALSE,
-  override_reason TEXT,
-  inputs JSONB NOT NULL DEFAULT '{}'::jsonb,
-  detail JSONB,
-  calculated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
-CREATE INDEX IF NOT EXISTS formula_calculations_user_email_idx
-  ON formula_calculations (user_email);
-CREATE INDEX IF NOT EXISTS formula_calculations_formula_id_idx
-  ON formula_calculations (formula_id);
-CREATE INDEX IF NOT EXISTS formula_calculations_calculated_at_idx
-  ON formula_calculations (calculated_at DESC);

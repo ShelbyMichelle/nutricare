@@ -15,7 +15,7 @@ export type ClinicalEducationSeed = {
 
 const REVIEW = {
   status: "published",
-  reviewed_by: "NutriCare clinical content",
+  reviewed_by: "OfficialCare clinical content",
   review_date: "2026-05-01",
   audience: "patient",
 } as const;
@@ -117,7 +117,7 @@ Follow the salt and fluid advice on your written care plan.`,
 
 **Important**
 - Your nephrology team sets protein, potassium, phosphate and fluid targets
-- NutriCare does not calculate renal restrictions automatically
+- OfficialCare does not calculate renal restrictions automatically
 - Bring lab results and the written plan to every dietetic visit
 
 Ask before starting any supplement or binder.`,

@@ -7,7 +7,7 @@ import { requirePremiumRoute } from "@/lib/subscription-access";
 import { writeAuditLog } from "@/lib/audit.server";
 import { CONDITION_PATHWAY_SEEDS } from "@/lib/condition-pathway-seeds";
 import { db } from "@/lib/db";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { conditionPathways } from "@/lib/schema";
 
 const CapSchema = z.object({

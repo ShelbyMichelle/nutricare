@@ -1,0 +1,2262 @@
+[
+ {
+  "id": "warfarin",
+  "n": "Warfarin and vitamin K",
+  "cls": "Anticoagulant (vitamin K antagonist)",
+  "gen": [
+   "warfarin"
+  ],
+  "syn": "coumadin anticoagulant blood thinner",
+  "nut": [
+   "Vitamin K"
+  ],
+  "labs": [],
+  "mech": "Warfarin antagonises vitamin K. A sudden increase or decrease in vitamin K-rich foods (for example moringa leaves, pumpkin leaves, other dark green leafy vegetables) or supplements can change the anticoagulant effect (INR).",
+  "risk": "Not a deficiency or toxicity risk as such: changes in vitamin K intake can increase or decrease anticoagulation (bleeding or clotting risk).",
+  "ask": [
+   "Usual intake and portion of green leafy vegetables",
+   "Recent changes in diet, appetite or illness",
+   "Supplements, herbal products and multivitamins containing vitamin K",
+   "Orlistat or long-term antibiotics (both can alter vitamin K status)"
+  ],
+  "care": [
+   "Encourage a consistent pattern and portion of vitamin K intake rather than avoidance of nutritious vegetables.",
+   "Document all supplements and herbal products."
+  ],
+  "mon": [
+   "INR results as reported by the clinic (clinician-managed)",
+   "Diet consistency",
+   "Bleeding or bruising reported"
+  ],
+  "refer": [
+   "INR changes, bleeding or bruising: refer to the prescriber.",
+   "Planned big change in diet or a new supplement: inform the prescriber or pharmacist first."
+  ],
+  "refs": [
+   "ODSK"
+  ],
+  "verify": [
+   "Keep vitamin K intake consistent; check the specific advice with the anticoagulation clinic or pharmacist."
+  ],
+  "it": [
+   "nd"
+  ],
+  "itype": "Nutrient affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Anticoagulants"
+ },
+ {
+  "id": "levo",
+  "n": "Levothyroxine with food, calcium and iron",
+  "cls": "Thyroid hormone",
+  "gen": [
+   "levothyroxine"
+  ],
+  "syn": "thyroxine eltroxin synthroid T4",
+  "nut": [
+   "Calcium",
+   "Iron",
+   "Dietary fibre",
+   "Soy"
+  ],
+  "labs": [
+   "tsh",
+   "ft4"
+  ],
+  "mech": "Food can reduce or delay levothyroxine absorption. Calcium and iron supplements, and foods containing soybeans, walnuts or a lot of dietary fibre, may interfere when taken close to the dose.",
+  "risk": "Reduced medicine effect (under-treatment) rather than a nutrient deficiency.",
+  "ask": [
+   "How and when the tablet is taken in relation to breakfast",
+   "Calcium or iron supplements and their timing",
+   "High-fibre or soy products around the dose",
+   "Recent change in diet pattern"
+  ],
+  "care": [
+   "Reinforce taking it consistently as directed: MedlinePlus describes once daily on an empty stomach, 30 minutes to 1 hour before breakfast.",
+   "Calcium carbonate or ferrous sulfate: MedlinePlus advises at least 4 hours apart from levothyroxine, unless clinician instructions differ.",
+   "Do not advise stopping nutritious foods; consistency and medication review matter."
+  ],
+  "mon": [
+   "TSH and free T4 as requested by the clinician"
+  ],
+  "refer": [
+   "Abnormal thyroid tests, or timing that conflicts with other medicines or feeds: prescriber or pharmacist."
+  ],
+  "refs": [
+   "MEDLT",
+   "DAILYMED",
+   "ATA",
+   "ATA14"
+  ],
+  "verify": [
+   "Bedtime dosing (several hours after food): check the product label."
+  ],
+  "it": [
+   "fd",
+   "nd"
+  ],
+  "itype": "Food affects drug; Nutrient affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Thyroid drugs",
+  "food": [
+   "Take consistently either 60 minutes before breakfast or at bedtime (ATA 2014, Recommendation 3a: weak recommendation, moderate-quality evidence).",
+   "Separate from calcium carbonate and ferrous sulfate; a 4-hour separation is traditional but untested (ATA 2014, Recommendation 3b: weak recommendation, low-quality evidence)."
+  ]
+ },
+ {
+  "id": "metformin",
+  "n": "Metformin and vitamin B12",
+  "cls": "Biguanide (diabetes)",
+  "gen": [
+   "metformin"
+  ],
+  "syn": "glucophage biguanide",
+  "nut": [
+   "Vitamin B12"
+  ],
+  "labs": [
+   "b12",
+   "hb",
+   "mcv"
+  ],
+  "mech": "Long-term metformin can reduce vitamin B12 absorption and lower serum B12. The risk rises with higher dose, longer treatment and existing risk factors (MHRA 2022 lists B12 decrease as a common side effect).",
+  "risk": "Possible vitamin B12 deficiency: megaloblastic anaemia, peripheral neuropathy.",
+  "ask": [
+   "Duration of metformin use",
+   "Dietary B12 sources (meat, fish, milk, eggs) or vegan diet",
+   "Neuropathy symptoms (pins and needles, numbness), tiredness, sore red tongue",
+   "Other risk factors: older age, gastric surgery, inflammatory bowel conditions, long-term PPI"
+  ],
+  "care": [
+   "Assess dietary B12 sources and symptoms; prompt clinician review and testing when indicated.",
+   "Do not assume all neuropathy is B12 deficiency (diabetic neuropathy is common), and never advise stopping metformin."
+  ],
+  "mon": [
+   "Vitamin B12 when deficiency is suspected (for example new neuropathy or megaloblastic anaemia)",
+   "Periodic B12 monitoring in patients with risk factors (MHRA; no interval specified)"
+  ],
+  "refer": [
+   "New neuropathy or anaemia: clinician for B12 testing."
+  ],
+  "refs": [
+   "MHRAB12",
+   "ODSB12",
+   "MERCK"
+  ],
+  "verify": [],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Oral glucose-lowering drugs"
+ },
+ {
+  "id": "ppi",
+  "n": "Acid suppressants (PPIs and H2 blockers)",
+  "cls": "Proton pump inhibitor / H2-receptor antagonist",
+  "gen": [
+   "omeprazole",
+   "esomeprazole",
+   "lansoprazole",
+   "pantoprazole",
+   "rabeprazole",
+   "cimetidine",
+   "ranitidine",
+   "famotidine"
+  ],
+  "syn": "PPI acid reducer ulcer heartburn H2 blocker",
+  "nut": [
+   "Vitamin B12",
+   "Magnesium",
+   "Iron",
+   "Calcium"
+  ],
+  "labs": [
+   "b12",
+   "mg",
+   "fer",
+   "hb"
+  ],
+  "mech": "Long-term acid suppression may reduce absorption or status of vitamin B12 (PPIs and H2 blockers) and magnesium (PPIs, typically after prolonged use), and possibly iron and calcium. Effects vary; routine supplementation or testing is not needed for everyone.",
+  "risk": "Possible vitamin B12 deficiency; low magnesium (which can cause low potassium or calcium); possibly reduced iron status.",
+  "ask": [
+   "Duration and indication of acid suppression, including medicines bought over the counter",
+   "Neuropathy, tiredness, muscle cramps or palpitations",
+   "Diet: B12 and iron sources",
+   "Diuretics or digoxin taken as well"
+  ],
+  "care": [
+   "Review duration and dietary risks; request clinician review or testing for prolonged use with risk factors or compatible symptoms.",
+   "Do not prescribe supplements automatically."
+  ],
+  "mon": [
+   "Magnesium before and periodically during prolonged PPI treatment where the clinician considers it (MHRA 2012), especially with digoxin or diuretics",
+   "Vitamin B12 if symptoms or risk factors"
+  ],
+  "refer": [
+   "Symptoms of low magnesium or B12 deficiency: prescriber."
+  ],
+  "refs": [
+   "MERCK",
+   "ODSB12",
+   "ODSMG",
+   "MHRAPPI"
+  ],
+  "verify": [],
+  "it": [
+   "dn"
+  ],
+  "itype": "Drug affects nutrient status",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Anti-peptic ulcer drugs"
+ },
+ {
+  "id": "abx",
+  "n": "Tetracyclines and fluoroquinolones with minerals",
+  "cls": "Antibiotics",
+  "gen": [
+   "doxycycline",
+   "tetracycline",
+   "minocycline",
+   "ciprofloxacin",
+   "levofloxacin",
+   "moxifloxacin",
+   "norfloxacin",
+   "ofloxacin"
+  ],
+  "syn": "antibiotic quinolone",
+  "nut": [
+   "Calcium",
+   "Iron",
+   "Magnesium",
+   "Zinc"
+  ],
+  "labs": [],
+  "mech": "Calcium, iron, magnesium, zinc, antacids and mineral-containing supplements or enteral feeds can bind some antibiotics and reduce their absorption.",
+  "risk": "Reduced antibiotic effect (treatment failure) rather than a nutrient problem.",
+  "ask": [
+   "Mineral supplements, antacids, milk-based or fortified feeds taken near the dose",
+   "Enteral feeding schedule"
+  ],
+  "care": [
+   "Check the exact antibiotic label or pharmacist instructions and separate doses by the product-specific interval; do not apply one interval to every antibiotic.",
+   "For magnesium-containing products, NIH ODS states these antibiotics should be taken at least 2 hours before or 4 to 6 hours after the supplement.",
+   "Feed timing changes only with the prescriber or pharmacist.",
+   "Zinc supplements: take quinolone or tetracycline antibiotics at least 2 hours before or 4 to 6 hours after zinc (NIH ODS zinc fact sheet)."
+  ],
+  "mon": [
+   "Clinical response to the antibiotic (clinician)"
+  ],
+  "refer": [
+   "Patient on enteral feeds or mineral supplements: pharmacist for timing."
+  ],
+  "refs": [
+   "ODSMG",
+   "MERCK",
+   "DAILYMED",
+   "ODSZN"
+  ],
+  "verify": [
+   "Calcium and zinc interactions and fluoroquinolone timing intervals are product-specific: check each product label."
+  ],
+  "it": [
+   "nd"
+  ],
+  "itype": "Nutrient affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Antibiotics"
+ },
+ {
+  "id": "raas",
+  "n": "ACE inhibitors, ARBs and potassium-sparing diuretics",
+  "cls": "Antihypertensives / diuretics that raise potassium",
+  "gen": [
+   "enalapril",
+   "lisinopril",
+   "captopril",
+   "perindopril",
+   "ramipril",
+   "losartan",
+   "valsartan",
+   "candesartan",
+   "telmisartan",
+   "spironolactone",
+   "amiloride",
+   "eplerenone",
+   "triamterene"
+  ],
+  "syn": "ACE inhibitor ARB blood pressure aldactone",
+  "nut": [
+   "Potassium"
+  ],
+  "labs": [
+   "k",
+   "cr",
+   "egfr"
+  ],
+  "mech": "These medicines reduce urinary potassium excretion and can raise serum potassium, especially with kidney impairment or with potassium supplements or potassium-based salt substitutes (potassium chloride).",
+  "risk": "High potassium (hyperkalaemia), which can cause dangerous arrhythmias.",
+  "ask": [
+   "Kidney function and latest potassium",
+   "Potassium supplements",
+   "Use of salt substitutes (\"low-sodium salt\")",
+   "Intake of high-potassium foods"
+  ],
+  "care": [
+   "Do not recommend potassium supplements or potassium-based salt substitutes without prescriber approval (WHO 2025 salt-substitute guideline: not for people with kidney impairment or on potassium-affecting medicines).",
+   "Tailor high-potassium food advice to the actual potassium, kidney function and medicine list; avoid blanket restriction when results are within the laboratory range."
+  ],
+  "mon": [
+   "Potassium and kidney function as requested"
+  ],
+  "refer": [
+   "Potassium above the laboratory range or a critical value: urgent prescriber review."
+  ],
+  "refs": [
+   "ODSKP",
+   "KDIGO",
+   "WHOLSS"
+  ],
+  "verify": [],
+  "it": [
+   "dm"
+  ],
+  "itype": "Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Antihypertensives"
+ },
+ {
+  "id": "diur",
+  "n": "Loop and thiazide diuretics",
+  "cls": "Diuretics",
+  "gen": [
+   "furosemide",
+   "bumetanide",
+   "torasemide",
+   "hydrochlorothiazide",
+   "bendroflumethiazide",
+   "chlorthalidone",
+   "indapamide",
+   "metolazone"
+  ],
+  "syn": "frusemide lasix water tablet HCTZ diuretic",
+  "nut": [
+   "Potassium",
+   "Magnesium",
+   "Sodium"
+  ],
+  "labs": [
+   "k",
+   "mg",
+   "na",
+   "cr"
+  ],
+  "mech": "May increase urinary losses of potassium and magnesium, and sometimes sodium; effects depend on drug, dose, kidney function and other medicines.",
+  "risk": "Low potassium, low magnesium, low sodium; dehydration.",
+  "ask": [
+   "Fluid intake and losses",
+   "Muscle cramps, weakness, dizziness",
+   "Intake of potassium-rich foods",
+   "Other medicines (ACE inhibitors, digoxin, PPIs)"
+  ],
+  "care": [
+   "Review electrolytes, fluid status, blood pressure, intake and symptoms; individualise food or supplement advice to measured results and the clinician’s plan.",
+   "Do not advise extra potassium without checking kidney function and medicines.",
+   "Thiazide diuretics increase urinary zinc losses (NIH ODS zinc fact sheet)."
+  ],
+  "mon": [
+   "Potassium, magnesium, sodium and kidney function as requested",
+   "Weight and fluid status"
+  ],
+  "refer": [
+   "Electrolytes outside the laboratory range: prescriber."
+  ],
+  "refs": [
+   "ODSKP",
+   "ODSMG",
+   "MERCK",
+   "NCD",
+   "ODSZN"
+  ],
+  "mw": "Malawi NCD guideline (Table 5, printed p7): with a thiazide diuretic, encourage potassium intake, for example banana. This does not apply to patients with kidney disease or high potassium: needs local clinical confirmation for each patient.",
+  "verify": [],
+  "it": [
+   "dm",
+   "dn"
+  ],
+  "itype": "Drug affects metabolism or excretion; Drug affects nutrient status",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Diuretics"
+ },
+ {
+  "id": "steroid",
+  "n": "Corticosteroids",
+  "cls": "Glucocorticoids",
+  "gen": [
+   "prednisolone",
+   "prednisone",
+   "dexamethasone",
+   "hydrocortisone",
+   "methylprednisolone",
+   "betamethasone"
+  ],
+  "syn": "steroid",
+  "nut": [
+   "Calcium",
+   "Vitamin D",
+   "Potassium",
+   "Sodium",
+   "Glucose"
+  ],
+  "labs": [
+   "glu",
+   "a1c",
+   "na",
+   "k",
+   "ca",
+   "vitd"
+  ],
+  "mech": "Can increase appetite, blood glucose and blood pressure, cause sodium and water retention and potassium loss, and reduce calcium absorption, contributing to bone loss with prolonged use.",
+  "risk": "Raised glucose, weight gain, fluid retention, low potassium, bone loss.",
+  "ask": [
+   "Dose duration (short course or long-term)",
+   "Appetite and weight change",
+   "Glucose results",
+   "Calcium and vitamin D intake",
+   "Oedema and blood pressure"
+  ],
+  "care": [
+   "Monitor glucose, weight, blood pressure, sodium and fluid status and bone-health risk.",
+   "Encourage a balanced eating pattern, adequate calcium and vitamin D from food and activity as clinically suitable. Supplementation and sodium or fluid restriction need individual assessment."
+  ],
+  "mon": [
+   "Glucose",
+   "Weight",
+   "Blood pressure",
+   "Potassium"
+  ],
+  "refer": [
+   "Raised glucose or blood pressure on steroids: prescriber."
+  ],
+  "refs": [
+   "MERCK",
+   "ODSD"
+  ],
+  "verify": [],
+  "it": [
+   "dm",
+   "dg"
+  ],
+  "itype": "Drug affects metabolism or excretion; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Corticosteroids"
+ },
+ {
+  "id": "aed",
+  "n": "Enzyme-inducing antiseizure medicines",
+  "cls": "Anticonvulsants",
+  "gen": [
+   "phenytoin",
+   "phenobarbital",
+   "phenobarbitone",
+   "carbamazepine",
+   "primidone"
+  ],
+  "syn": "epilim epilepsy anticonvulsant antiepileptic",
+  "nut": [
+   "Vitamin D",
+   "Folate",
+   "Calcium"
+  ],
+  "labs": [
+   "vitd",
+   "fol",
+   "ca",
+   "mcv"
+  ],
+  "mech": "Phenytoin, phenobarbital and carbamazepine can speed vitamin D breakdown and reduce calcium absorption; phenytoin, phenobarbital and primidone can cause folate deficiency. Folate supplements may make phenytoin less effective.",
+  "risk": "Low vitamin D and bone loss; folate deficiency (megaloblastic anaemia).",
+  "ask": [
+   "Duration of treatment",
+   "Dietary calcium, vitamin D and folate",
+   "Fractures or bone pain",
+   "Any folate or vitamin supplements"
+  ],
+  "care": [
+   "Review intake and bone risks; support clinician-ordered vitamin D, calcium or folate assessment.",
+   "Coordinate any folate supplement with the prescriber and pharmacist because it may alter phenytoin levels."
+  ],
+  "mon": [
+   "Vitamin D, calcium, folate and full blood count as requested"
+  ],
+  "refer": [
+   "Starting a folate supplement: prescriber or pharmacist first."
+  ],
+  "refs": [
+   "MERCK",
+   "ODSD",
+   "ODSFOL",
+   "MSTG"
+  ],
+  "verify": [],
+  "it": [
+   "dn"
+  ],
+  "itype": "Drug affects nutrient status",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Anticonvulsants"
+ },
+ {
+  "id": "inh",
+  "n": "Isoniazid and pyridoxine (vitamin B6)",
+  "cls": "Anti-tuberculosis medicine",
+  "gen": [
+   "isoniazid"
+  ],
+  "syn": "INH IPT TPT RHZE RH 3HP 6H TB treatment tuberculosis preventive",
+  "nut": [
+   "Vitamin B6 (pyridoxine)",
+   "Niacin"
+  ],
+  "labs": [],
+  "mech": "Isoniazid interferes with pyridoxine (and niacin) metabolism and can cause peripheral neuropathy in susceptible patients.",
+  "risk": "Peripheral neuropathy; pellagra-like features are possible with niacin interference.",
+  "ask": [
+   "Neuropathy risk: pregnancy or breastfeeding, HIV, diabetes, undernutrition, harmful alcohol use, kidney disease",
+   "Numbness or tingling in hands or feet",
+   "Whether pyridoxine is prescribed and taken"
+  ],
+  "care": [
+   "Identify neuropathy risk and make sure the clinician has assessed the need for prescribed pyridoxine; do not self-prescribe high-dose B6.",
+   "WHO 2022: pyridoxine with isoniazid is recommended for children with HIV and malnourished children (section 5.2.8, p104), and for pregnant or breastfeeding women and people with HIV, alcohol dependency, malnutrition, diabetes, chronic liver disease or renal failure (Box 7.9 footnote, p193). The dose is set by the clinician."
+  ],
+  "mon": [
+   "Neuropathy symptoms",
+   "Intake and weight during TB treatment"
+  ],
+  "refer": [
+   "Neuropathy symptoms: TB clinician."
+  ],
+  "refs": [
+   "MERCK",
+   "TB24",
+   "MPINH",
+   "WHOTB5"
+  ],
+  "mw": "Malawi TB guidelines 2024: pyridoxine is recommended for all pregnant and breastfeeding women receiving isoniazid (printed p41) and for all children and adolescents on TB treatment or TB preventive therapy (printed p69).",
+  "it": [
+   "dn"
+  ],
+  "itype": "Drug affects nutrient status",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Anti-TB drugs",
+  "food": [
+   "Take on an empty stomach (1 hour before or 2 hours after a meal) unless the TB programme says otherwise.",
+   "Avoid foods high in tyramine and histamine (some aged cheeses, red wine, tuna and other tropical fish) and alcohol."
+  ]
+ },
+ {
+  "id": "orlistat",
+  "n": "Orlistat and fat-soluble vitamins",
+  "cls": "Lipase inhibitor (weight management)",
+  "gen": [
+   "orlistat"
+  ],
+  "syn": "xenical alli",
+  "nut": [
+   "Vitamin A",
+   "Vitamin D",
+   "Vitamin E",
+   "Vitamin K"
+  ],
+  "labs": [
+   "vitd"
+  ],
+  "mech": "Orlistat reduces absorption of dietary fat and can reduce absorption of the fat-soluble vitamins A, D, E and K.",
+  "risk": "Possible fat-soluble vitamin deficiency; with warfarin, changes in clotting time.",
+  "ask": [
+   "Fat-soluble vitamin intake",
+   "Multivitamin use and timing",
+   "Warfarin use"
+  ],
+  "care": [
+   "Review fat-soluble vitamin intake and product instructions; a multivitamin may be advised by the prescriber or pharmacist at a separate time. Avoid megadoses."
+  ],
+  "mon": [
+   "Symptoms and risk of deficiency",
+   "INR if on warfarin (clinician)"
+  ],
+  "refer": [
+   "On warfarin: prescriber."
+  ],
+  "refs": [
+   "MERCK",
+   "ODSK",
+   "ODSD",
+   "DAILYMED",
+   "ODSVA"
+  ],
+  "verify": [
+   "The timing of the multivitamin is product-specific: check the current label."
+  ],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Other"
+ },
+ {
+  "id": "lithium",
+  "n": "Lithium with sodium and fluid",
+  "cls": "Mood stabiliser",
+  "gen": [
+   "lithium"
+  ],
+  "syn": "priadel camcolit lithium carbonate",
+  "nut": [
+   "Sodium",
+   "Fluid"
+  ],
+  "labs": [
+   "na",
+   "cr",
+   "egfr"
+  ],
+  "mech": "Changes in sodium intake, dehydration or fluid loss can alter lithium blood levels and toxicity risk. NHS advice: avoid a low-sodium diet, as it can increase lithium levels; getting dehydrated affects levels.",
+  "risk": "Lithium toxicity (an emergency).",
+  "ask": [
+   "Usual salt intake and any recent change",
+   "Fluid intake, heavy sweating, alcohol",
+   "Vomiting or diarrhoea"
+  ],
+  "care": [
+   "Reinforce a consistent usual sodium intake and adequate, consistent fluid intake.",
+   "Do not recommend low-sodium diets or fluid loading without the prescriber."
+  ],
+  "mon": [
+   "Lithium levels and kidney function (prescriber)"
+  ],
+  "refer": [
+   "Vomiting, diarrhoea, heavy sweating, dehydration or signs of toxicity: urgent referral."
+  ],
+  "refs": [
+   "NHSLI",
+   "DAILYMED"
+  ],
+  "it": [
+   "nd"
+  ],
+  "itype": "Nutrient affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Other"
+ },
+ {
+  "id": "grapefruit",
+  "n": "Grapefruit and selected medicines",
+  "cls": "Medicines metabolised by intestinal CYP3A4 (selected)",
+  "gen": [
+   "simvastatin",
+   "atorvastatin",
+   "nifedipine",
+   "ciclosporin",
+   "cyclosporine",
+   "buspirone",
+   "budesonide",
+   "amiodarone",
+   "fexofenadine"
+  ],
+  "syn": "grapefruit pomelo seville orange tangelo statin calcium channel blocker",
+  "nut": [
+   "Grapefruit, pomelo, Seville orange, tangelo"
+  ],
+  "labs": [],
+  "mech": "Grapefruit can block intestinal CYP3A4, so more of some medicines reaches the bloodstream (for fexofenadine it reduces absorption). The interaction is medicine-specific: it does not affect all drugs in a class.",
+  "risk": "Higher or lower medicine levels and side effects.",
+  "ask": [
+   "Grapefruit, pomelo, Seville orange or tangelo, or juices containing them"
+  ],
+  "care": [
+   "Check the exact medicine label or pharmacist advice; do not assume all statins or all citrus fruits interact."
+  ],
+  "mon": [
+   "Side effects reported"
+  ],
+  "refer": [
+   "Regular grapefruit intake with a listed medicine: pharmacist."
+  ],
+  "refs": [
+   "FDAGF",
+   "MERCK"
+  ],
+  "verify": [],
+  "it": [
+   "fd"
+  ],
+  "itype": "Food affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Other"
+ },
+ {
+  "id": "alcohol",
+  "n": "Alcohol with medicines and nutrients",
+  "cls": "Alcohol (not a medicine)",
+  "gen": [
+   "alcohol",
+   "ethanol"
+  ],
+  "syn": "beer kachasu chibuku spirits drinking",
+  "nut": [
+   "Thiamine",
+   "Folate",
+   "Magnesium",
+   "Overall intake"
+  ],
+  "labs": [
+   "mcv",
+   "fol",
+   "mg",
+   "alt",
+   "ggt"
+  ],
+  "mech": "Alcohol impairs thiamine use and folate absorption, can worsen other nutrient inadequacy, reduces food intake and interacts with many medicines.",
+  "risk": "Thiamine deficiency, folate deficiency, poor intake.",
+  "ask": [
+   "Quantity and pattern of drinking",
+   "Food security and meal pattern",
+   "Withdrawal risk"
+  ],
+  "care": [
+   "Assess intake and deficiency risk; for harmful use or withdrawal risk, refer to appropriate clinical services. Avoid advising abrupt stopping in dependent patients without medical support."
+  ],
+  "mon": [
+   "Intake, weight",
+   "Full blood count and liver tests as requested"
+  ],
+  "refer": [
+   "Harmful use or withdrawal risk: clinical services."
+  ],
+  "refs": [
+   "MERCK"
+  ],
+  "it": [
+   "fd",
+   "dn"
+  ],
+  "itype": "Food affects drug; Drug affects nutrient status",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Other"
+ },
+ {
+  "id": "dtg",
+  "n": "Dolutegravir (DTG) with antacids and glucose",
+  "cls": "Antiretroviral (integrase inhibitor)",
+  "gen": [
+   "dolutegravir"
+  ],
+  "syn": "DTG TLD ART antiretroviral HIV tenofovir lamivudine dolutegravir",
+  "nut": [
+   "Magnesium-containing antacids",
+   "Glucose"
+  ],
+  "labs": [
+   "glu",
+   "a1c"
+  ],
+  "mech": "Antacids such as magnesium trisilicate can reduce dolutegravir absorption. Dolutegravir may increase the risk of hyperglycaemia, particularly with other diabetes risk factors.",
+  "risk": "Reduced antiretroviral effect; raised blood glucose.",
+  "ask": [
+   "Antacid or mineral supplement use and timing",
+   "Diabetes risk factors (weight, family history)",
+   "Symptoms of high glucose"
+  ],
+  "care": [
+   "Malawi HIV guidelines: give magnesium trisilicate in the evening to avoid absorption interactions with DTG (printed p24).",
+   "Check glucose where risk factors are present (printed p53, 55).",
+   "Timing of other mineral supplements (iron, calcium, zinc) with DTG: pharmacist, using the guideline’s interaction table.",
+   "Calcium supplements: take dolutegravir 2 hours before or 6 hours after calcium supplements (NIH ODS calcium fact sheet)."
+  ],
+  "mon": [
+   "Blood glucose",
+   "Weight"
+  ],
+  "refer": [
+   "Mineral supplements or antacids with DTG: pharmacist or ART clinician."
+  ],
+  "refs": [
+   "HIV22",
+   "ODSCA"
+  ],
+  "mw": "From the Malawi HIV guidelines, 5th edition (2022). The guideline’s full ARV interaction table (p134) has not been read into OfficialCare.",
+  "verify": [
+   "Timing for iron and zinc supplements with DTG: check against the Malawi HIV guideline interaction table and product label."
+  ],
+  "it": [
+   "nd",
+   "dm"
+  ],
+  "itype": "Nutrient affects drug; Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring.",
+  "cat": "Antiretrovirals (ARVs)"
+ },
+ {
+  "verify": [],
+  "id": "rif",
+  "cat": "Anti-TB drugs",
+  "n": "Rifampicin: timing with food and antacids",
+  "cls": "Anti-TB drug (rifamycin)",
+  "gen": [
+   "rifampicin",
+   "rifampin"
+  ],
+  "syn": "RHZE RH rifampicin rifampin TB",
+  "nut": [
+   "Food timing",
+   "Antacids"
+  ],
+  "labs": [],
+  "ind": "Tuberculosis, always with other TB medicines.",
+  "food": [
+   "Single-drug rifampicin: take on an empty stomach, 1 hour before or 2 hours after a meal, with a full glass of water.",
+   "Antacids: take rifampicin at least 1 hour before the antacid.",
+   "Fixed-dose combination tablets (RHZE, RH): follow the national TB programme instructions for timing."
+  ],
+  "gi": [
+   "Nausea, heartburn, loss of appetite, diarrhoea; loss of appetite with yellow eyes or dark urine needs urgent review (possible liver injury)."
+  ],
+  "mech": "Food and antacids can affect how rifampicin is taken up; rifampicin also speeds the breakdown of many other medicines.",
+  "risk": "Lower TB drug exposure if timing is not followed; liver injury.",
+  "ask": [
+   "When the tablets are taken in relation to meals",
+   "Antacid use",
+   "Appetite, nausea, jaundice"
+  ],
+  "care": [
+   "Agree a daily routine that fits the TB programme instructions and the family’s meal times.",
+   "Do not stop TB medicines because of stomach upset: refer to the TB clinician."
+  ],
+  "mon": [
+   "Appetite and weight at every TB visit",
+   "Signs of liver injury (clinician)"
+  ],
+  "refer": [
+   "Nausea, vomiting, jaundice or loss of appetite: TB clinician the same day."
+  ],
+  "refs": [
+   "MPRIF",
+   "TB24",
+   "WHOTB5"
+  ],
+  "it": [
+   "fd",
+   "nd",
+   "dg"
+  ],
+  "itype": "Food affects drug; Nutrient affects drug; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "pza",
+  "cat": "Anti-TB drugs",
+  "n": "Pyrazinamide: joint pain and gout",
+  "cls": "Anti-TB drug",
+  "gen": [
+   "pyrazinamide"
+  ],
+  "syn": "PZA Z RHZE TB",
+  "nut": [
+   "Uric acid"
+  ],
+  "labs": [],
+  "ind": "Tuberculosis, with other TB medicines (intensive phase).",
+  "food": [
+   "Can be taken with or without food."
+  ],
+  "gi": [
+   "Nausea, vomiting, loss of appetite; loss of appetite with jaundice needs urgent review."
+  ],
+  "mech": "Pyrazinamide can raise uric acid and cause joint pain; it can harm the liver.",
+  "risk": "Joint pain or gout; liver injury.",
+  "ask": [
+   "History of gout",
+   "Joint pain since starting treatment",
+   "Alcohol intake"
+  ],
+  "care": [
+   "Joint pain: refer to the TB clinician; do not advise stopping the medicine.",
+   "Encourage regular fluids unless restricted."
+  ],
+  "mon": [
+   "Joint pain",
+   "Appetite and weight"
+  ],
+  "refer": [
+   "Gout history or new joint pain: TB clinician."
+  ],
+  "refs": [
+   "MPPZA"
+  ],
+  "it": [
+   "dm",
+   "dg"
+  ],
+  "itype": "Drug affects metabolism or excretion; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "emb",
+  "cat": "Anti-TB drugs",
+  "n": "Ethambutol: food, antacids and vision",
+  "cls": "Anti-TB drug",
+  "gen": [
+   "ethambutol"
+  ],
+  "syn": "EMB E RHZE TB",
+  "nut": [
+   "Food timing",
+   "Antacids"
+  ],
+  "labs": [],
+  "ind": "Tuberculosis, with other TB medicines.",
+  "food": [
+   "Take with food if it upsets the stomach.",
+   "Antacids: take ethambutol 1 hour before or 2 hours after the antacid."
+  ],
+  "gi": [
+   "Loss of appetite, upset stomach, vomiting."
+  ],
+  "mech": "Antacids can interfere with ethambutol; the main safety concern is the eyes (blurred vision, red-green colour change).",
+  "risk": "Lower drug effect with antacids; eye damage.",
+  "ask": [
+   "Antacid use and timing",
+   "Vision changes",
+   "Numbness or tingling"
+  ],
+  "care": [
+   "Space antacids as above.",
+   "Report any vision change to the TB clinician the same day."
+  ],
+  "mon": [
+   "Vision (clinician)",
+   "Appetite"
+  ],
+  "refer": [
+   "Blurred vision or colour change: TB clinician urgently."
+  ],
+  "refs": [
+   "MPEMB"
+  ],
+  "it": [
+   "nd",
+   "dg"
+  ],
+  "itype": "Nutrient affects drug; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "efv",
+  "cat": "Antiretrovirals (ARVs)",
+  "n": "Efavirenz: empty stomach and bedtime dosing",
+  "cls": "Antiretroviral (NNRTI)",
+  "gen": [
+   "efavirenz"
+  ],
+  "syn": "EFV TLE ART HIV",
+  "nut": [
+   "Food timing",
+   "Body fat"
+  ],
+  "labs": [
+   "glu",
+   "chol",
+   "tg"
+  ],
+  "ind": "HIV infection, with other ARVs.",
+  "food": [
+   "Take on an empty stomach, usually at bedtime (food, especially fatty food, raises the amount absorbed and side effects).",
+   "Ask the pharmacist before drinking grapefruit juice."
+  ],
+  "gi": [
+   "Nausea, diarrhoea, stomach pain; dizziness and sleep problems are common."
+  ],
+  "mech": "Taking efavirenz with food increases absorption and side effects; ART can change body fat distribution.",
+  "risk": "More side effects when taken with meals; changes in body fat.",
+  "ask": [
+   "When and how the dose is taken",
+   "Sleep, mood and dizziness",
+   "Changes in body shape"
+  ],
+  "care": [
+   "Agree a bedtime routine away from the evening meal, as the ART clinician advises."
+  ],
+  "mon": [
+   "Weight and waist",
+   "Lipids and glucose as the ART clinic advises"
+  ],
+  "refer": [
+   "Mood changes or severe dizziness: ART clinician."
+  ],
+  "refs": [
+   "MPEFV",
+   "HIV22"
+  ],
+  "it": [
+   "fd",
+   "dm"
+  ],
+  "itype": "Food affects drug; Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "tdf",
+  "cat": "Antiretrovirals (ARVs)",
+  "n": "Tenofovir disoproxil (TDF): kidney and bone",
+  "cls": "Antiretroviral (NRTI)",
+  "gen": [
+   "tenofovir",
+   "tenofovir disoproxil"
+  ],
+  "syn": "TDF TLD TLE Viread ART HIV hepatitis B",
+  "nut": [
+   "Kidney function",
+   "Bone"
+  ],
+  "labs": [
+   "cre",
+   "egfr",
+   "phos"
+  ],
+  "ind": "HIV infection; chronic hepatitis B.",
+  "food": [
+   "Tablets can be taken with or without food, at the same time each day.",
+   "Oral powder: mix into a small amount of soft food (not liquid) and eat at once."
+  ],
+  "gi": [
+   "Nausea, vomiting, diarrhoea, stomach pain; loss of appetite with jaundice or pale stools needs review."
+  ],
+  "mech": "TDF can harm the kidneys and bones; NSAID painkillers may add to kidney risk.",
+  "risk": "Kidney injury; bone loss or fractures.",
+  "ask": [
+   "Kidney or bone disease",
+   "Regular painkiller (NSAID) use",
+   "Bone pain, reduced urine"
+  ],
+  "care": [
+   "Encourage foods that support bone health (calcium and vitamin D sources) as part of the usual diet.",
+   "NSAID use: ask the pharmacist."
+  ],
+  "mon": [
+   "Kidney function as the ART clinic advises",
+   "Bone pain"
+  ],
+  "refer": [
+   "Reduced urine, swollen ankles or bone pain: ART clinician."
+  ],
+  "refs": [
+   "MPTDF",
+   "HIV22"
+  ],
+  "it": [
+   "dm"
+  ],
+  "itype": "Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "lpvr",
+  "cat": "Antiretrovirals (ARVs)",
+  "n": "Lopinavir/ritonavir: food, glucose and body fat",
+  "cls": "Antiretroviral (protease inhibitor)",
+  "gen": [
+   "lopinavir",
+   "ritonavir"
+  ],
+  "syn": "LPV/r Kaletra Aluvia ART HIV",
+  "nut": [
+   "Food timing",
+   "Glucose",
+   "Body fat"
+  ],
+  "labs": [
+   "glu",
+   "chol",
+   "tg"
+  ],
+  "ind": "HIV infection, with other ARVs.",
+  "food": [
+   "Oral solution: take with food.",
+   "Tablets: with or without food; swallow whole.",
+   "Continue the normal diet unless advised otherwise."
+  ],
+  "gi": [
+   "Diarrhoea, nausea, vomiting; stomach pain or loss of appetite can be serious."
+  ],
+  "mech": "Protease inhibitors can raise blood glucose and change body fat distribution; St John’s wort interacts.",
+  "risk": "High glucose; body fat changes; diarrhoea.",
+  "ask": [
+   "Thirst, frequent urination",
+   "Diarrhoea",
+   "Herbal products (St John’s wort)",
+   "History of high cholesterol, triglycerides or pancreatitis"
+  ],
+  "care": [
+   "Fluids and oral rehydration for diarrhoea; refer if severe.",
+   "Herbal products: pharmacist."
+  ],
+  "mon": [
+   "Glucose",
+   "Lipids as the ART clinic advises",
+   "Weight and waist"
+  ],
+  "refer": [
+   "Persistent diarrhoea or high glucose symptoms: ART clinician."
+  ],
+  "refs": [
+   "MPLPV",
+   "HIV22"
+  ],
+  "it": [
+   "fd",
+   "dm",
+   "dg"
+  ],
+  "itype": "Food affects drug; Drug affects metabolism or excretion; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [
+   "The fat-absorption statement is general pharmacology; confirm against the product label."
+  ],
+  "id": "alb",
+  "cat": "Anthelmintics",
+  "n": "Albendazole: take with food",
+  "cls": "Anthelmintic",
+  "gen": [
+   "albendazole"
+  ],
+  "syn": "deworming worms Zentel",
+  "nut": [
+   "Food timing"
+  ],
+  "labs": [],
+  "ind": "Worm infections (and routine deworming programmes).",
+  "food": [
+   "Usually taken with food; tablets can be crushed or chewed and swallowed with water."
+  ],
+  "gi": [
+   "Stomach pain, nausea, vomiting."
+  ],
+  "mech": "Food, especially fat, increases absorption of albendazole.",
+  "risk": "Reduced effect if instructions are not followed.",
+  "ask": [
+   "Pregnancy (clinician decides)",
+   "Stomach upset"
+  ],
+  "care": [
+   "Give with a meal as directed."
+  ],
+  "mon": [
+   "Symptoms"
+  ],
+  "refer": [
+   "Pregnancy or liver disease: prescriber."
+  ],
+  "refs": [
+   "MPALB"
+  ],
+  "it": [
+   "fd"
+  ],
+  "itype": "Food affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "pzq",
+  "cat": "Anthelmintics",
+  "n": "Praziquantel: with a meal, swallow whole",
+  "cls": "Anthelmintic",
+  "gen": [
+   "praziquantel"
+  ],
+  "syn": "bilharzia schistosomiasis Biltricide",
+  "nut": [
+   "Food timing",
+   "Grapefruit"
+  ],
+  "labs": [],
+  "ind": "Schistosomiasis (bilharzia) and liver fluke; sometimes tapeworm.",
+  "food": [
+   "Take with water and a meal; swallow tablets whole (bitter taste).",
+   "Ask the prescriber before having grapefruit or grapefruit juice."
+  ],
+  "gi": [
+   "Stomach pain, nausea."
+  ],
+  "mech": "Taken with food; grapefruit may change blood levels.",
+  "risk": "Gagging or vomiting if chewed.",
+  "ask": [
+   "Grapefruit",
+   "Nausea"
+  ],
+  "care": [
+   "Give with a meal; doses are usually 4 to 6 hours apart on one day."
+  ],
+  "mon": [
+   "Symptoms"
+  ],
+  "refer": [
+   "Hives or severe reactions: urgent review."
+  ],
+  "refs": [
+   "MPPZQ"
+  ],
+  "it": [
+   "fd"
+  ],
+  "itype": "Food affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "mtz",
+  "cat": "Antibiotics",
+  "n": "Metronidazole: no alcohol",
+  "cls": "Antibiotic (nitroimidazole)",
+  "gen": [
+   "metronidazole"
+  ],
+  "syn": "Flagyl",
+  "nut": [
+   "Alcohol",
+   "Taste"
+  ],
+  "labs": [],
+  "ind": "Bacterial and parasitic infections (for example amoebiasis, giardiasis, anaerobic infections).",
+  "food": [
+   "Avoid alcohol and products with propylene glycol during treatment and for at least 3 days after."
+  ],
+  "gi": [
+   "Metallic taste, nausea, loss of appetite, diarrhoea."
+  ],
+  "mech": "Alcohol with metronidazole can cause flushing, nausea, vomiting and headache.",
+  "risk": "Severe reaction with alcohol; poor intake from taste change.",
+  "ask": [
+   "Alcohol use",
+   "Taste changes, appetite"
+  ],
+  "care": [
+   "Advise no alcohol as above.",
+   "Taste change: try cold foods, citrus or other flavours that the person accepts."
+  ],
+  "mon": [
+   "Intake"
+  ],
+  "refer": [
+   "Numbness, tingling or seizures: prescriber urgently."
+  ],
+  "refs": [
+   "MPMTZ"
+  ],
+  "it": [
+   "fd",
+   "dg"
+  ],
+  "itype": "Food affects drug; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [
+   "The potassium statement is from general prescribing knowledge, not from the MedlinePlus page: confirm with the product label."
+  ],
+  "id": "sxt",
+  "cat": "Antibiotics",
+  "n": "Co-trimoxazole: fluids and folate",
+  "cls": "Antibiotic (sulfonamide combination)",
+  "gen": [
+   "co-trimoxazole",
+   "sulfamethoxazole",
+   "trimethoprim"
+  ],
+  "syn": "CPT Bactrim Septrin cotrimoxazole prophylaxis",
+  "nut": [
+   "Fluids",
+   "Folate"
+  ],
+  "labs": [
+   "k"
+  ],
+  "ind": "Infections; daily prophylaxis in HIV.",
+  "food": [
+   "Drink plenty of fluids while taking it."
+  ],
+  "gi": [
+   "Nausea, vomiting, loss of appetite."
+  ],
+  "mech": "Trimethoprim acts on folate pathways; MedlinePlus lists low folic acid as a precaution.",
+  "risk": "Folate-related problems in people with low folate intake; high potassium in some people.",
+  "ask": [
+   "Folate-rich food intake",
+   "Pregnancy",
+   "Rash"
+  ],
+  "care": [
+   "Encourage fluids and a varied diet with folate sources."
+  ],
+  "mon": [
+   "Intake",
+   "Potassium if the clinician checks it"
+  ],
+  "refer": [
+   "Rash or fever: prescriber the same day."
+  ],
+  "refs": [
+   "MPSXT",
+   "HIV22"
+  ],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "lzd",
+  "cat": "Antibiotics",
+  "n": "Linezolid: tyramine-rich foods",
+  "cls": "Antibiotic (oxazolidinone)",
+  "gen": [
+   "linezolid"
+  ],
+  "syn": "Zyvox MDR-TB DR-TB",
+  "nut": [
+   "Tyramine"
+  ],
+  "labs": [],
+  "ind": "Resistant bacterial infections, including drug-resistant TB regimens.",
+  "food": [
+   "Avoid large amounts of tyramine-rich foods (aged cheese, cured or fermented meats, soy sauce, tap beer, red wine)."
+  ],
+  "gi": [
+   "Diarrhoea, nausea, taste change."
+  ],
+  "mech": "Linezolid has weak monoamine oxidase inhibitor activity: large amounts of tyramine can raise blood pressure.",
+  "risk": "High blood pressure with tyramine; neuropathy with long courses.",
+  "ask": [
+   "Fermented, aged or cured foods",
+   "Numbness, vision change"
+  ],
+  "care": [
+   "Give a list of high-tyramine foods to limit."
+  ],
+  "mon": [
+   "Blood pressure (clinician)"
+  ],
+  "refer": [
+   "Severe headache or vision change: urgent review."
+  ],
+  "refs": [
+   "MPLZD",
+   "MERCK"
+  ],
+  "it": [
+   "fd"
+  ],
+  "itype": "Food affects drug",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [
+   "The potassium-toxicity link: confirm against the current product label."
+  ],
+  "id": "dig",
+  "cat": "Cardiac drugs",
+  "n": "Digoxin: diet and potassium",
+  "cls": "Cardiac glycoside",
+  "gen": [
+   "digoxin"
+  ],
+  "syn": "Lanoxin heart failure atrial fibrillation",
+  "nut": [
+   "Potassium",
+   "Sodium"
+  ],
+  "labs": [
+   "k"
+  ],
+  "ind": "Heart failure; atrial fibrillation.",
+  "food": [
+   "Take at the same time each day.",
+   "Follow the diet the prescriber advises; a low-salt, potassium-rich diet may be advised."
+  ],
+  "gi": [
+   "Loss of appetite, nausea, vomiting and diarrhoea can be signs of too much digoxin."
+  ],
+  "mech": "Low potassium increases the risk of digoxin toxicity.",
+  "risk": "Toxicity (nausea, loss of appetite, visual changes).",
+  "ask": [
+   "Appetite, nausea",
+   "Diuretic use",
+   "Salt and potassium intake"
+  ],
+  "care": [
+   "Report new loss of appetite or nausea to the prescriber."
+  ],
+  "mon": [
+   "Potassium (clinician)"
+  ],
+  "refer": [
+   "Nausea, loss of appetite or vision change: prescriber the same day."
+  ],
+  "refs": [
+   "MPDIG",
+   "MERCK"
+  ],
+  "it": [
+   "nd",
+   "dg"
+  ],
+  "itype": "Nutrient affects drug; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "hyd",
+  "cat": "Antihypertensives",
+  "n": "Hydralazine: with meals, low salt",
+  "cls": "Antihypertensive (vasodilator)",
+  "gen": [
+   "hydralazine"
+  ],
+  "syn": "Apresoline blood pressure pre-eclampsia",
+  "nut": [
+   "Sodium"
+  ],
+  "labs": [],
+  "ind": "High blood pressure.",
+  "food": [
+   "Take with meals, at the same times each day.",
+   "Follow the low-salt diet the prescriber advises."
+  ],
+  "gi": [
+   "Loss of appetite, nausea, vomiting, diarrhoea."
+  ],
+  "mech": "Taken with meals for consistent effect; salt intake affects blood pressure control.",
+  "risk": "Poorer blood pressure control with high salt intake.",
+  "ask": [
+   "Salt intake",
+   "Numbness or tingling"
+  ],
+  "care": [
+   "Low-salt counselling using local foods."
+  ],
+  "mon": [
+   "Blood pressure (clinician)"
+  ],
+  "refer": [
+   "Numbness, tingling, joint pain or fever: prescriber."
+  ],
+  "refs": [
+   "MPHYD",
+   "NCD"
+  ],
+  "it": [
+   "fd",
+   "dg"
+  ],
+  "itype": "Food affects drug; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "chol",
+  "cat": "Cholesterol-lowering agents",
+  "n": "Cholestyramine: fat-soluble vitamins and other medicines",
+  "cls": "Bile acid sequestrant",
+  "gen": [
+   "cholestyramine",
+   "colestyramine"
+  ],
+  "syn": "Questran",
+  "nut": [
+   "Vitamin A",
+   "Vitamin D",
+   "Vitamin E",
+   "Vitamin K",
+   "Folate"
+  ],
+  "labs": [],
+  "ind": "High LDL cholesterol; itching from bile build-up.",
+  "food": [
+   "Mix the powder with water or another fluid as directed.",
+   "Take other medicines at least 1 hour before or 4 to 6 hours after (as the label says)."
+  ],
+  "gi": [
+   "Constipation, bloating, nausea, stomach pain."
+  ],
+  "mech": "Binds bile acids in the gut and can reduce absorption of fat-soluble vitamins and other medicines.",
+  "risk": "Fat-soluble vitamin deficiency with long-term use; constipation.",
+  "ask": [
+   "Supplement and medicine timing",
+   "Constipation"
+  ],
+  "care": [
+   "Plan timing of other medicines and supplements with the pharmacist.",
+   "Fibre and fluids for constipation."
+  ],
+  "mon": [
+   "Bowel habit",
+   "Clotting if on warfarin (clinician)"
+  ],
+  "refer": [
+   "Long-term use with low intake: prescriber about vitamin supplements."
+  ],
+  "refs": [
+   "MPCHOL",
+   "MERCK"
+  ],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "sulf",
+  "cat": "Oral glucose-lowering drugs",
+  "n": "Sulfonylureas (glibenclamide, glipizide): meals and hypoglycaemia",
+  "cls": "Sulfonylurea",
+  "gen": [
+   "glibenclamide",
+   "glyburide",
+   "glipizide",
+   "gliclazide"
+  ],
+  "syn": "Daonil diabetes",
+  "nut": [
+   "Glucose",
+   "Alcohol"
+  ],
+  "labs": [
+   "glu",
+   "a1c"
+  ],
+  "ind": "Type 2 diabetes, with diet and exercise.",
+  "food": [
+   "Glibenclamide: usually once a day with breakfast or the first main meal.",
+   "Glipizide: about 30 minutes before a meal.",
+   "Do not skip meals after taking the dose."
+  ],
+  "gi": [
+   "Nausea, diarrhoea; hunger and shakiness can signal low glucose."
+  ],
+  "mech": "Sulfonylureas make the pancreas release insulin whether or not food is eaten.",
+  "risk": "Hypoglycaemia, especially with missed meals, alcohol or older age.",
+  "ask": [
+   "Meal pattern and missed meals",
+   "Alcohol",
+   "Episodes of shakiness, sweating, confusion"
+  ],
+  "care": [
+   "Regular meals with a carbohydrate portion at each meal.",
+   "Teach hypoglycaemia symptoms and treatment.",
+   "Gliclazide is listed for searching; the cited pages cover glibenclamide and glipizide only."
+  ],
+  "mon": [
+   "Glucose",
+   "Hypoglycaemia episodes",
+   "Weight"
+  ],
+  "refer": [
+   "Repeated low glucose: prescriber."
+  ],
+  "refs": [
+   "MPGLY",
+   "MPGLIP",
+   "NCD"
+  ],
+  "it": [
+   "fd",
+   "dm"
+  ],
+  "itype": "Food affects drug; Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [
+   "Dapagliflozin is listed for searching; the cited page covers empagliflozin only."
+  ],
+  "id": "sglt2",
+  "cat": "Oral glucose-lowering drugs",
+  "n": "SGLT2 inhibitors (empagliflozin): fluids and ketoacidosis",
+  "cls": "SGLT2 inhibitor",
+  "gen": [
+   "empagliflozin",
+   "dapagliflozin"
+  ],
+  "syn": "Jardiance Forxiga diabetes heart failure kidney",
+  "nut": [
+   "Fluids",
+   "Glucose",
+   "Ketones"
+  ],
+  "labs": [
+   "glu",
+   "cre"
+  ],
+  "ind": "Type 2 diabetes; heart failure; chronic kidney disease (selected adults).",
+  "food": [
+   "Once a day in the morning, with or without food.",
+   "Drink enough fluids during the day."
+  ],
+  "gi": [
+   "Nausea, vomiting or stomach pain may signal ketoacidosis: stop and seek care at once."
+  ],
+  "mech": "Glucose is lost in the urine, which also draws out fluid; low food intake, fasting, very low-carbohydrate (ketogenic) diets and binge drinking raise the risk of ketoacidosis.",
+  "risk": "Dehydration; ketoacidosis (even with near-normal glucose); genital infections.",
+  "ask": [
+   "Fluid intake",
+   "Fasting, illness, low food intake",
+   "Very low-carbohydrate diet",
+   "Alcohol"
+  ],
+  "care": [
+   "Tell the prescriber before planned fasting, surgery or a very low-carbohydrate diet.",
+   "Sick-day plan agreed with the prescriber."
+  ],
+  "mon": [
+   "Hydration",
+   "Ketones if unwell (clinician)"
+  ],
+  "refer": [
+   "Vomiting, abdominal pain or breathlessness: urgent care."
+  ],
+  "refs": [
+   "MPEMPA"
+  ],
+  "it": [
+   "dm"
+  ],
+  "itype": "Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "ins",
+  "cat": "Insulins",
+  "n": "Insulin: meals, alcohol and hypoglycaemia",
+  "cls": "Insulin",
+  "gen": [
+   "insulin",
+   "insulin human",
+   "soluble insulin",
+   "isophane insulin"
+  ],
+  "syn": "Actrapid Insulatard Mixtard NPH regular insulin diabetes",
+  "nut": [
+   "Glucose",
+   "Carbohydrate",
+   "Alcohol"
+  ],
+  "labs": [
+   "glu",
+   "a1c"
+  ],
+  "ind": "Type 1 and type 2 diabetes.",
+  "food": [
+   "Match meals to the insulin plan the prescriber sets.",
+   "Never inject insulin when you have low-glucose symptoms or a low reading."
+  ],
+  "gi": [
+   "Weight gain is common; rapid weight gain with swelling needs review."
+  ],
+  "mech": "Insulin lowers blood glucose; alcohol can lower it further.",
+  "risk": "Hypoglycaemia; weight gain.",
+  "ask": [
+   "Meal timing and carbohydrate at each meal",
+   "Alcohol",
+   "Low-glucose episodes and how they were treated",
+   "Sick days"
+  ],
+  "care": [
+   "Hypoglycaemia: about 15 g of fast-acting carbohydrate (for example half a cup of juice or regular soft drink), recheck after 15 minutes and repeat if still low.",
+   "Consistent carbohydrate at meals; agree a sick-day plan with the prescriber."
+  ],
+  "mon": [
+   "Glucose log",
+   "Weight",
+   "HbA1c (clinician)"
+  ],
+  "refer": [
+   "Severe hypoglycaemia (confusion, unconsciousness, seizure): emergency care."
+  ],
+  "refs": [
+   "MPINS",
+   "NCD"
+  ],
+  "it": [
+   "dm"
+  ],
+  "itype": "Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "antac",
+  "cat": "Antacids",
+  "n": "Antacids (aluminium/magnesium): spacing from medicines",
+  "cls": "Antacid",
+  "gen": [
+   "aluminium hydroxide",
+   "aluminum hydroxide",
+   "magnesium hydroxide",
+   "magnesium trisilicate",
+   "calcium carbonate"
+  ],
+  "syn": "Maalox Gelusil antacid indigestion heartburn",
+  "nut": [
+   "Iron",
+   "Multivitamins",
+   "Phosphate"
+  ],
+  "labs": [
+   "phos"
+  ],
+  "ind": "Heartburn, acid indigestion, upset stomach.",
+  "food": [
+   "Do not take within 2 hours of medicines that interact (for example iron, some antibiotics, dolutegravir, TB medicines).",
+   "Do not use for more than 2 weeks without medical advice."
+  ],
+  "gi": [
+   "Constipation (aluminium) or diarrhoea (magnesium); loss of appetite."
+  ],
+  "mech": "Antacids can bind or reduce absorption of minerals and many medicines.",
+  "risk": "Reduced absorption of iron and other medicines; aluminium build-up in kidney disease.",
+  "ask": [
+   "All medicines and supplements and their timing",
+   "Kidney disease",
+   "Bowel habit"
+  ],
+  "care": [
+   "Make a timing plan with the pharmacist.",
+   "Kidney disease: prescriber before regular use."
+  ],
+  "mon": [
+   "Bowel habit",
+   "Need for regular antacid use (refer if persistent)"
+  ],
+  "refer": [
+   "Use beyond 2 weeks or kidney disease: prescriber."
+  ],
+  "refs": [
+   "MPANT",
+   "ODSFE",
+   "HIV22"
+  ],
+  "it": [
+   "nd",
+   "dg"
+  ],
+  "itype": "Nutrient affects drug; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [
+   "The B12 statement for H2 blockers: Merck lists acid suppressants generally; confirm for the product used."
+  ],
+  "id": "h2ra",
+  "cat": "Anti-peptic ulcer drugs",
+  "n": "H2 blockers (famotidine): normal diet",
+  "cls": "H2-receptor antagonist",
+  "gen": [
+   "famotidine",
+   "cimetidine",
+   "nizatidine"
+  ],
+  "syn": "Pepcid ulcer GERD heartburn",
+  "nut": [
+   "Vitamin B12"
+  ],
+  "labs": [
+   "b12"
+  ],
+  "ind": "Stomach and duodenal ulcers, reflux disease, heartburn.",
+  "food": [
+   "Can be taken with or without food; continue the normal diet unless advised otherwise."
+  ],
+  "gi": [
+   "Headache, constipation or diarrhoea."
+  ],
+  "mech": "Reduces stomach acid.",
+  "risk": "Long-term acid suppression is linked with lower vitamin B12 absorption (see the proton pump inhibitor entry).",
+  "ask": [
+   "Duration of use",
+   "B12 intake (animal foods)"
+  ],
+  "care": [
+   "Over-the-counter use beyond 2 weeks needs medical advice."
+  ],
+  "mon": [
+   "B12 if long-term use and symptoms (clinician)"
+  ],
+  "refer": [
+   "Heartburn beyond 2 weeks or trouble swallowing: prescriber."
+  ],
+  "refs": [
+   "MPFAM",
+   "MERCK"
+  ],
+  "it": [
+   "dn"
+  ],
+  "itype": "Drug affects nutrient status",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "lac",
+  "cat": "Laxatives",
+  "n": "Lactulose: diabetes and lactose",
+  "cls": "Osmotic laxative",
+  "gen": [
+   "lactulose"
+  ],
+  "syn": "Duphalac constipation hepatic encephalopathy",
+  "nut": [
+   "Fluids",
+   "Electrolytes",
+   "Sugar content"
+  ],
+  "labs": [
+   "k",
+   "na"
+  ],
+  "ind": "Constipation; hepatic encephalopathy.",
+  "food": [
+   "Can be mixed with water, juice or milk."
+  ],
+  "gi": [
+   "Gas, bloating, cramps, diarrhoea."
+  ],
+  "mech": "Draws water into the bowel; contains galactose and lactose.",
+  "risk": "Diarrhoea with fluid and electrolyte loss.",
+  "ask": [
+   "Diabetes or a low-lactose diet",
+   "Number of stools a day"
+  ],
+  "care": [
+   "Fluids to replace losses; report persistent diarrhoea."
+  ],
+  "mon": [
+   "Stool frequency",
+   "Electrolytes in long-term use (clinician)"
+  ],
+  "refer": [
+   "Severe diarrhoea: prescriber."
+  ],
+  "refs": [
+   "MPLAC"
+  ],
+  "it": [
+   "dg",
+   "dm"
+  ],
+  "itype": "Drug affects appetite, intake or GI function; Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "sen",
+  "cat": "Laxatives",
+  "n": "Senna: short-term use",
+  "cls": "Stimulant laxative",
+  "gen": [
+   "senna",
+   "sennosides"
+  ],
+  "syn": "Senokot constipation",
+  "nut": [
+   "Fluids",
+   "Potassium"
+  ],
+  "labs": [
+   "k"
+  ],
+  "ind": "Constipation (short term); bowel preparation.",
+  "food": [
+   "Do not use for more than 1 week without medical advice."
+  ],
+  "gi": [
+   "Cramps, diarrhoea; long-term use can cause dependence."
+  ],
+  "mech": "Stimulates bowel movement.",
+  "risk": "Fluid and electrolyte loss with overuse.",
+  "ask": [
+   "Duration of use",
+   "Fibre and fluid intake"
+  ],
+  "care": [
+   "Fibre, fluids and activity first; refer if constipation persists."
+  ],
+  "mon": [
+   "Bowel habit"
+  ],
+  "refer": [
+   "Use beyond 1 week: prescriber."
+  ],
+  "refs": [
+   "MPSEN"
+  ],
+  "it": [
+   "dg",
+   "dm"
+  ],
+  "itype": "Drug affects appetite, intake or GI function; Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "mtx",
+  "cat": "Chemotherapy",
+  "n": "Methotrexate: folate and alcohol",
+  "cls": "Antimetabolite (cancer and immunosuppression)",
+  "gen": [
+   "methotrexate"
+  ],
+  "syn": "MTX chemotherapy rheumatoid arthritis",
+  "nut": [
+   "Folate",
+   "Alcohol"
+  ],
+  "labs": [
+   "folate",
+   "alt"
+  ],
+  "ind": "Some cancers; rheumatoid arthritis; psoriasis.",
+  "food": [
+   "Follow the prescriber’s instructions on folic acid.",
+   "Avoid alcohol (liver)."
+  ],
+  "gi": [
+   "Mouth sores, nausea, loss of appetite, diarrhoea."
+  ],
+  "mech": "Methotrexate blocks folate metabolism; folic acid is often prescribed to reduce side effects.",
+  "risk": "Folate depletion; liver damage with alcohol; poor intake from mouth sores.",
+  "ask": [
+   "Folic acid prescription and timing",
+   "Alcohol",
+   "Mouth sores, appetite"
+  ],
+  "care": [
+   "Soft, moist foods for mouth sores.",
+   "Do not start or change folic acid without the prescriber."
+  ],
+  "mon": [
+   "Intake and weight",
+   "Liver tests and blood count (clinician)"
+  ],
+  "refer": [
+   "Mouth sores stopping eating, or diarrhoea: prescriber."
+  ],
+  "refs": [
+   "MPMTX",
+   "ODSFOL"
+  ],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "csa",
+  "cat": "Immunosuppressants",
+  "n": "Ciclosporin: grapefruit and potassium",
+  "cls": "Calcineurin inhibitor",
+  "gen": [
+   "ciclosporin",
+   "cyclosporine"
+  ],
+  "syn": "Neoral Sandimmun transplant",
+  "nut": [
+   "Grapefruit",
+   "Potassium"
+  ],
+  "labs": [
+   "k",
+   "cre"
+  ],
+  "ind": "Prevention of transplant rejection; some autoimmune diseases.",
+  "food": [
+   "Avoid grapefruit and grapefruit juice.",
+   "Potassium intake may need to be limited: avoid potassium salt substitutes unless the prescriber agrees."
+  ],
+  "gi": [
+   "Nausea, diarrhoea; gum overgrowth."
+  ],
+  "mech": "Grapefruit raises ciclosporin levels; ciclosporin can raise potassium.",
+  "risk": "Toxicity with grapefruit; high potassium.",
+  "ask": [
+   "Grapefruit",
+   "Salt substitutes",
+   "Gum problems"
+  ],
+  "care": [
+   "Dental hygiene; low-potassium choices only if advised."
+  ],
+  "mon": [
+   "Potassium and kidney function (clinician)"
+  ],
+  "refer": [
+   "High potassium: prescriber."
+  ],
+  "refs": [
+   "MPCSA",
+   "FDAGF"
+  ],
+  "it": [
+   "fd",
+   "dm"
+  ],
+  "itype": "Food affects drug; Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "tac",
+  "cat": "Immunosuppressants",
+  "n": "Tacrolimus: grapefruit, glucose, potassium",
+  "cls": "Calcineurin inhibitor",
+  "gen": [
+   "tacrolimus"
+  ],
+  "syn": "Prograf transplant",
+  "nut": [
+   "Grapefruit",
+   "Glucose",
+   "Potassium",
+   "Magnesium"
+  ],
+  "labs": [
+   "glu",
+   "k",
+   "mg"
+  ],
+  "ind": "Prevention of transplant rejection.",
+  "food": [
+   "Avoid grapefruit and grapefruit juice.",
+   "Take consistently with respect to food, as instructed."
+  ],
+  "gi": [
+   "Diarrhoea, nausea, loss of appetite."
+  ],
+  "mech": "Grapefruit raises tacrolimus levels; tacrolimus can cause diabetes and changes in potassium and magnesium.",
+  "risk": "Toxicity; new diabetes; electrolyte changes.",
+  "ask": [
+   "Grapefruit",
+   "Thirst, frequent urination"
+  ],
+  "care": [
+   "Diet for glucose control if glucose rises."
+  ],
+  "mon": [
+   "Glucose",
+   "Potassium and magnesium (clinician)"
+  ],
+  "refer": [
+   "High glucose: prescriber."
+  ],
+  "refs": [
+   "MPTAC",
+   "FDAGF"
+  ],
+  "it": [
+   "fd",
+   "dm"
+  ],
+  "itype": "Food affects drug; Drug affects metabolism or excretion",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [],
+  "id": "vpa",
+  "cat": "Anticonvulsants",
+  "n": "Valproate: weight, appetite and pancreatitis",
+  "cls": "Anticonvulsant",
+  "gen": [
+   "valproate",
+   "sodium valproate",
+   "valproic acid"
+  ],
+  "syn": "Epilim Depakine epilepsy",
+  "nut": [
+   "Weight",
+   "Folate",
+   "Vitamin B6"
+  ],
+  "labs": [
+   "alt"
+  ],
+  "ind": "Epilepsy; bipolar disorder; migraine prevention.",
+  "food": [
+   "Take with food if it upsets the stomach."
+  ],
+  "gi": [
+   "Nausea, vomiting, appetite and weight changes; severe stomach pain may be pancreatitis."
+  ],
+  "mech": "Valproate can increase appetite and weight; antiepileptic drugs can lower folate and vitamin B6 status.",
+  "risk": "Weight gain; pancreatitis; liver injury; folate and B6 depletion.",
+  "ask": [
+   "Weight change",
+   "Stomach pain",
+   "Pregnancy plans (folate)"
+  ],
+  "care": [
+   "Weight management advice if gaining weight.",
+   "Pregnancy planning: prescriber (folate and medicine choice)."
+  ],
+  "mon": [
+   "Weight",
+   "Liver tests (clinician)"
+  ],
+  "refer": [
+   "Severe abdominal pain, vomiting or jaundice: urgent review."
+  ],
+  "refs": [
+   "MPVPA",
+   "ODSFOL",
+   "ODSB6"
+  ],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [
+   "Diclofenac, naproxen and indomethacin are listed for searching; the cited page covers ibuprofen only."
+  ],
+  "id": "nsaid",
+  "cat": "Analgesics",
+  "n": "NSAIDs (ibuprofen): with food, stomach bleeding, fluid",
+  "cls": "Non-steroidal anti-inflammatory",
+  "gen": [
+   "ibuprofen",
+   "diclofenac",
+   "naproxen",
+   "indomethacin"
+  ],
+  "syn": "Brufen painkiller NSAID",
+  "nut": [
+   "Iron (blood loss)",
+   "Fluid",
+   "Alcohol"
+  ],
+  "labs": [
+   "hb",
+   "cre"
+  ],
+  "ind": "Pain, fever, inflammation.",
+  "food": [
+   "Take with food or milk to reduce stomach upset.",
+   "Limit alcohol (bleeding risk)."
+  ],
+  "gi": [
+   "Indigestion, nausea; black stools or vomiting blood need urgent care."
+  ],
+  "mech": "NSAIDs can cause stomach bleeding and fluid retention and can affect the kidneys.",
+  "risk": "Iron-deficiency anaemia from slow bleeding; fluid retention.",
+  "ask": [
+   "Regular painkiller use",
+   "Black stools",
+   "Swelling"
+  ],
+  "care": [
+   "Take with food as above."
+  ],
+  "mon": [
+   "Haemoglobin if long-term use (clinician)"
+  ],
+  "refer": [
+   "Black stools or vomiting blood: urgent care."
+  ],
+  "refs": [
+   "MPIBU"
+  ],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ },
+ {
+  "verify": [
+   "The child and teenager warning (Reye syndrome) is from general prescribing knowledge: confirm with the label."
+  ],
+  "id": "asa",
+  "cat": "Analgesics",
+  "n": "Aspirin: stomach bleeding and alcohol",
+  "cls": "Salicylate (analgesic and antiplatelet)",
+  "gen": [
+   "aspirin",
+   "acetylsalicylic acid"
+  ],
+  "syn": "ASA Disprin",
+  "nut": [
+   "Iron (blood loss)",
+   "Alcohol"
+  ],
+  "labs": [
+   "hb"
+  ],
+  "ind": "Pain and fever; prevention of heart attack and stroke (low dose).",
+  "food": [
+   "Take with food or water as directed.",
+   "Three or more alcoholic drinks a day increase bleeding risk."
+  ],
+  "gi": [
+   "Stomach upset; bleeding."
+  ],
+  "mech": "Aspirin irritates the stomach lining and reduces clotting.",
+  "risk": "Stomach bleeding; iron-deficiency anaemia.",
+  "ask": [
+   "Alcohol",
+   "Black stools"
+  ],
+  "care": [
+   "Do not give aspirin to children or teenagers with a viral illness unless a doctor says so."
+  ],
+  "mon": [
+   "Haemoglobin if long-term (clinician)"
+  ],
+  "refer": [
+   "Black stools or vomiting blood: urgent care."
+  ],
+  "refs": [
+   "MPASA"
+  ],
+  "it": [
+   "dn",
+   "dg"
+  ],
+  "itype": "Drug affects nutrient status; Drug affects appetite, intake or GI function",
+  "popc": "Children, pregnancy and breastfeeding, older adults, and kidney or liver impairment: check the specific product information with the pharmacist; these groups may need different monitoring."
+ }
+]

@@ -5,7 +5,7 @@ import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireUserRoute } from "@/lib/auth-middleware";
 import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { yieldFactors } from "@/lib/schema";
 
 export async function PATCH(

@@ -1,0 +1,1748 @@
+{
+ "list": [
+  {
+   "id": "msj",
+   "t": "Mifflin-St Jeor resting energy expenditure",
+   "pop": "Adults 18 years and over, normal weight or obese, not critically ill",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "equation",
+    "msj"
+   ],
+   "inputs": [
+    "Sex",
+    "Weight (kg)",
+    "Height (cm)",
+    "Age (years)",
+    "Activity or stress factor chosen by the clinician (optional)"
+   ],
+   "formula": "REE (kcal/day) = 10 × weight (kg) + 6.25 × height (cm) − 5 × age (y) + 5 (men) or − 161 (women)",
+   "lim": [
+    "Derived in 498 healthy adults aged 19 to 78 (normal weight and obese).",
+    "Gives resting energy only; any activity or stress factor is a clinical choice and is shown separately.",
+    "Not for children, pregnancy, or mechanically ventilated patients (use Penn State).",
+    "Actual body weight is used, as in the original study."
+   ],
+   "src": [
+    {
+     "t": "Mifflin MD, St Jeor ST et al. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr 1990;51:241–247",
+     "a": "PubMed 2305711",
+     "y": "1990",
+     "u": "https://pubmed.ncbi.nlm.nih.gov/2305711/",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "krause": "Ch. 2 Energy, p. 21 (Mifflin-St Jeor equations; most accurate of the equations compared in normal-weight and obese adults)",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "psu",
+   "t": "Penn State 2003b (mechanically ventilated adults)",
+   "pop": "Critically ill adults on mechanical ventilation; not for obese patients aged 60 or over",
+   "stage": [
+    "adult"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "equation",
+    "psu"
+   ],
+   "inputs": [
+    "Patient is mechanically ventilated",
+    "Sex",
+    "Actual weight (kg)",
+    "Height (cm)",
+    "Age (years)",
+    "Minute ventilation, Ve (L/min, from the ventilator)",
+    "Maximum temperature in the past 24 h (°C)"
+   ],
+   "formula": "RMR (kcal/day) = Mifflin-St Jeor × 0.96 + Tmax (°C) × 167 + Ve (L/min) × 31 − 6212",
+   "lim": [
+    "Only for mechanically ventilated adults; indirect calorimetry is preferred where available.",
+    "For obese patients aged 60 or over use Penn State 2010 (separate calculator).",
+    "Uses actual body weight inside Mifflin-St Jeor.",
+    "The energy target and any permissive underfeeding in early critical illness follow the ICU team and current guidelines (see the ICU methods in Adult assessment)."
+   ],
+   "src": [
+    {
+     "t": "Penn State 2003b equation for mechanically ventilated adults (Frankenfield); coefficients as tabulated in Curr Nutr Rep 2017;6:102–110, Table 1",
+     "a": "PMC5575813",
+     "y": "2017",
+     "u": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5575813/table/T1",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "krause": "Ch. 38 Critical care, p. 780 (Penn State 2003b for ventilated patients under 60 or non-obese; PSU 2010 for obese patients 60 or older) and p. 788 (worked example)",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "preg",
+   "t": "Energy additions for pregnancy and breastfeeding",
+   "pop": "Pregnant or breastfeeding women; add to the woman’s own estimated requirement",
+   "stage": [
+    "preg"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "equation",
+    "preg"
+   ],
+   "inputs": [
+    "Her estimated energy requirement when not pregnant (kcal/day)",
+    "Stage",
+    "Reference",
+    "Undernourished, or gestational weight gain was not enough (breastfeeding, first 6 months)"
+   ],
+   "formula": "Requirement = her own estimated requirement + the addition for the stage",
+   "lim": [
+    "FAO/WHO/UNU figures assume an average gestational weight gain of about 12 kg; where women start antenatal care late, the report gives 360 kcal/day for the second trimester.",
+    "After 6 months of breastfeeding the extra need depends on how much milk is produced; FAO/WHO/UNU give 460 kcal/day as the energy cost of lactation.",
+    "The 2023 US DRI pregnancy and lactation energy equations are not included.",
+    "Does not replace weight-gain monitoring at antenatal visits."
+   ],
+   "src": [
+    {
+     "t": "Human energy requirements. Report of a Joint FAO/WHO/UNU Expert Consultation, sections 6.3 and 7.2",
+     "a": "FAO/WHO/UNU",
+     "y": "2004",
+     "u": "https://www.fao.org/4/y5686e/y5686e0a.htm",
+     "chk": "checked"
+    },
+    {
+     "t": "Human energy requirements. Report of a Joint FAO/WHO/UNU Expert Consultation, section 7.2 (lactation)",
+     "a": "FAO/WHO/UNU",
+     "y": "2004",
+     "u": "https://www.fao.org/4/y5686e/y5686e0b.htm",
+     "chk": "checked"
+    },
+    {
+     "t": "Dietary Reference Intakes for Energy (2023): updated pregnancy and lactation equations",
+     "a": "National Academies of Sciences, Engineering, and Medicine",
+     "y": "2023",
+     "u": "https://www.nationalacademies.org/read/26818/chapter/7",
+     "chk": "verify"
+    }
+   ],
+   "status": "",
+   "krause": "Ch. 15, p. 251 (DRI energy +340 kcal/day second trimester, +452 kcal/day third) and p. 283 (lactation +330 kcal/day first 6 months, +400 kcal/day second 6 months); p. 252 table of country recommendations",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "older",
+   "t": "Older adults: energy and protein guiding values",
+   "pop": "Older persons (geriatric patients), adjusted individually",
+   "stage": [
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "equation",
+    "older"
+   ],
+   "inputs": [
+    "Weight (kg)",
+    "Age (years)"
+   ],
+   "formula": "Energy guiding value = 30 kcal × weight (kg); protein = at least 1.0 g × weight (kg)",
+   "lim": [
+    "A guiding value, to be adjusted for nutritional status, physical activity, disease and tolerance (ESPEN R1, R2).",
+    "In marked underweight or obesity, the clinician decides which weight to use.",
+    "Kidney disease may need a different protein amount: see the renal methods."
+   ],
+   "src": [
+    {
+     "t": "ESPEN practical guideline: Clinical nutrition and hydration in geriatrics, recommendations 1 and 2",
+     "a": "Volkert D et al. Clin Nutr 2022;41:958–989",
+     "y": "2022",
+     "u": "https://www.espen.org/files/ESPEN-Guidelines/ESPEN_practical_guideline_Clinical_nutrition_and_hydration_in_geriatrics.pdf",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "krause": "Ch. 20 Nutrition in aging (from p. 367)",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "sport",
+   "t": "Athletes: carbohydrate, protein and energy availability",
+   "pop": "Healthy active people and athletes; general education, not individual medical care",
+   "stage": [
+    "sport"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "equation",
+    "sport"
+   ],
+   "inputs": [
+    "Weight (kg)",
+    "Training load",
+    "Energy intake (kcal/day, optional)",
+    "Exercise energy expenditure (kcal/day, optional)",
+    "Fat-free mass (kg, optional)"
+   ],
+   "formula": "Carbohydrate = g/kg range for the training load × weight; protein = 1.2–2.0 g × weight; energy availability = (intake − exercise energy) ÷ fat-free mass",
+   "lim": [
+    "Ranges are general targets; needs change with training phase and goals.",
+    "Energy availability below about 30 kcal/kg fat-free mass a day is linked with impaired body function; about 45 is linked with energy balance and health.",
+    "Supplements: check for safety and anti-doping status; OfficialCare does not recommend any supplement.",
+    "Refer athletes with weight loss, missed periods, injuries or disordered eating to a qualified professional."
+   ],
+   "src": [
+    {
+     "t": "Nutrition and Athletic Performance. Joint position of the Academy of Nutrition and Dietetics, Dietitians of Canada and the American College of Sports Medicine (Table 1)",
+     "a": "Thomas DT, Erdman KA, Burke LM",
+     "y": "2016",
+     "u": "https://www.dietitians.ca/DietitiansOfCanada/media/Documents/Resources/noap-position-paper.pdf?ext=.pdf",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "krause": "Ch. 23, p. 433 (carbohydrate g/kg/day by training) and p. 436 (protein 1.2–1.7 g/kg/day)",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "hb",
+   "t": "Harris-Benedict × stress factor",
+   "pop": "Adults; stress factor chosen by the clinician",
+   "stage": [
+    "adult"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "adult"
+   ],
+   "inputs": [
+    "Saved adult assessment inputs"
+   ],
+   "formula": "BEE (Harris-Benedict) × one stress factor",
+   "lim": [
+    "Shown with its calculation trace and source on the Adult assessment card; override needs a reason."
+   ],
+   "src": [],
+   "status": "",
+   "where": "Adult assessment"
+  },
+  {
+   "id": "wb",
+   "t": "Weight-based energy and protein by condition",
+   "pop": "Adults in specific conditions (ICU, renal, liver, surgery, TB and others)",
+   "stage": [
+    "adult"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "adult"
+   ],
+   "inputs": [
+    "Saved adult assessment inputs"
+   ],
+   "formula": "kcal/kg and g/kg by condition, from the guideline printed on each option",
+   "lim": [
+    "Shown with its calculation trace and source on the Adult assessment card; override needs a reason."
+   ],
+   "src": [],
+   "status": "",
+   "where": "Adult assessment"
+  },
+  {
+   "id": "fl",
+   "t": "Fluid 30–35 mL/kg",
+   "pop": "Adults without fluid restriction",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "calculation",
+    "adult"
+   ],
+   "inputs": [
+    "Saved adult assessment inputs"
+   ],
+   "formula": "Fluid = 30–35 mL × weight (kg)",
+   "lim": [
+    "Shown with its calculation trace and source on the Adult assessment card; override needs a reason."
+   ],
+   "src": [],
+   "status": "",
+   "where": "Adult assessment"
+  },
+  {
+   "id": "sch",
+   "t": "Schofield and child requirements",
+   "pop": "Children (Child formulas page)",
+   "stage": [
+    "child"
+   ],
+   "kw": [
+    "child",
+    "energy",
+    "fluid",
+    "calculation"
+   ],
+   "inputs": [
+    "Child weight, age, sex"
+   ],
+   "formula": "As shown with its trace in the Child formulas page",
+   "lim": [
+    "Age-appropriate methods only; WHO growth standards for z-scores."
+   ],
+   "src": [],
+   "status": "",
+   "where": "Child formulas"
+  },
+  {
+   "id": "hs",
+   "t": "Holliday-Segar fluid",
+   "pop": "Children (Child formulas page)",
+   "stage": [
+    "child"
+   ],
+   "kw": [
+    "child",
+    "energy",
+    "fluid",
+    "calculation"
+   ],
+   "inputs": [
+    "Child weight, age, sex"
+   ],
+   "formula": "As shown with its trace in the Child formulas page",
+   "lim": [
+    "Age-appropriate methods only; WHO growth standards for z-scores."
+   ],
+   "src": [],
+   "status": "",
+   "where": "Child formulas"
+  },
+  {
+   "id": "egcond",
+   "t": "Energy and protein by condition (current guidelines)",
+   "pop": "Adults in the condition chosen; each option names its guideline, recommendation, grade and page",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "protein",
+    "calculation",
+    "guideline",
+    "egcond",
+    "ESPEN",
+    "condition",
+    "renal",
+    "liver",
+    "cancer",
+    "ICU",
+    "dialysis",
+    "IBD",
+    "peritoneal"
+   ],
+   "inputs": [
+    "Condition",
+    "Actual weight (kg)",
+    "Height (cm, needed for adjusted body weight)"
+   ],
+   "formula": "Target = guideline value per kg × the weight basis the guideline names (actual weight, or adjusted body weight = weight at BMI 25 + 0.33 × the excess)",
+   "lim": [
+    "Ranges are ranges: the clinician chooses within them; the app does not pick a midpoint.",
+    "Weight-based values are starting points; indirect calorimetry is preferred where the guideline says so.",
+    "International guidance: Malawi national guidelines give no condition-specific adult targets for these conditions.",
+    "Use dry weight where oedema or ascites is present, as agreed with the team."
+   ],
+   "src": [
+    {
+     "t": "ESPEN guideline on nutritional support for polymorbid medical inpatients. Clin Nutr 2023;42:1545–1568",
+     "a": "Wunderle C et al.",
+     "y": "2023",
+     "u": "https://doi.org/10.1016/j.clnu.2023.06.023",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guideline on hospital nutrition. Clin Nutr 2021;40:5684–5709",
+     "a": "Thibault R et al.",
+     "y": "2021",
+     "u": "https://doi.org/10.1016/j.clnu.2021.09.039",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48–79",
+     "a": "Singer P et al.",
+     "y": "2019",
+     "u": "https://doi.org/10.1016/j.clnu.2018.08.037",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guideline on clinical nutrition in liver disease. Clin Nutr 2019;38:485–521",
+     "a": "Plauth M et al.",
+     "y": "2019",
+     "u": "https://doi.org/10.1016/j.clnu.2018.12.022",
+     "chk": "checked"
+    },
+    {
+     "t": "European guideline on obesity care in patients with gastrointestinal and liver diseases: joint ESPEN/UEG guideline. Clin Nutr 2022;41:2364–2405",
+     "a": "Bischoff SC et al.",
+     "y": "2022",
+     "u": "https://doi.org/10.1016/j.clnu.2022.07.003",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guideline on clinical nutrition in hospitalized patients with acute or chronic kidney disease. Clin Nutr 2021;40:1644–1668",
+     "a": "Fiaccadori E et al.",
+     "y": "2021",
+     "u": "https://doi.org/10.1016/j.clnu.2021.01.028",
+     "chk": "checked"
+    },
+    {
+     "t": "Joint ISRNM and ISPD practice recommendation on nutrition management in peritoneal dialysis. J Ren Nutr 2026;36(5):654–713",
+     "a": "Wang AY-M et al.",
+     "y": "2026",
+     "u": "https://doi.org/10.1053/j.jrn.2026.08.002",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guidelines on nutrition in cancer patients. Clin Nutr 2017;36:11–48",
+     "a": "Arends J et al.",
+     "y": "2017",
+     "u": "https://doi.org/10.1016/j.clnu.2016.07.015",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guideline on clinical nutrition in inflammatory bowel disease. Clin Nutr 2023;42:352–379",
+     "a": "Bischoff SC et al.",
+     "y": "2023",
+     "u": "https://doi.org/10.1016/j.clnu.2022.12.004",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guideline clinical nutrition in neurology. Clin Nutr 2018;37:354–396",
+     "a": "Burgos R et al.",
+     "y": "2018",
+     "u": "https://doi.org/10.1016/j.clnu.2017.09.003",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "egabw",
+   "t": "Reference (ideal) and adjusted body weight",
+   "pop": "Adults with obesity or overweight whose targets use a reference or adjusted weight",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "protein",
+    "calculation",
+    "guideline",
+    "egabw",
+    "ideal body weight",
+    "IBW",
+    "adjusted",
+    "obesity"
+   ],
+   "inputs": [
+    "Sex",
+    "Actual weight (kg)",
+    "Height (cm)"
+   ],
+   "formula": "Reference weight = 25 × height (m)²; adjusted body weight = reference + 0.33 × (actual − reference)",
+   "lim": [
+    "ESPEN ICU 2019 (definitions, p. 52) and ESPEN/UEG 2022 (p. 2372) define the reference weight as the weight at BMI 25 and add 0.33 of the excess weight.",
+    "The ISRNM/ISPD 2026 peritoneal dialysis recommendation (p. 658) uses 0.25 of the excess and does not define ideal weight; shown separately.",
+    "ESPEN ICU commentary (p. 70) also gives 0.9 × height (cm) − 100 for men or − 106 for women as a simple ideal weight; shown for comparison.",
+    "Only meaningful when actual weight is above the reference weight."
+   ],
+   "src": [
+    {
+     "t": "ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48–79",
+     "a": "Singer P et al.",
+     "y": "2019",
+     "u": "https://doi.org/10.1016/j.clnu.2018.08.037",
+     "chk": "checked"
+    },
+    {
+     "t": "European guideline on obesity care in patients with gastrointestinal and liver diseases: joint ESPEN/UEG guideline. Clin Nutr 2022;41:2364–2405",
+     "a": "Bischoff SC et al.",
+     "y": "2022",
+     "u": "https://doi.org/10.1016/j.clnu.2022.07.003",
+     "chk": "checked"
+    },
+    {
+     "t": "Joint ISRNM and ISPD practice recommendation on nutrition management in peritoneal dialysis. J Ren Nutr 2026;36(5):654–713",
+     "a": "Wang AY-M et al.",
+     "y": "2026",
+     "u": "https://doi.org/10.1053/j.jrn.2026.08.002",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "egpsu10",
+   "t": "Penn State 2010 (ventilated adults aged 60 or over with BMI 30 or more)",
+   "pop": "Mechanically ventilated adults aged 60 or over with BMI 30 or more",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "protein",
+    "calculation",
+    "guideline",
+    "egpsu10",
+    "ventilated",
+    "ICU",
+    "obese"
+   ],
+   "inputs": [
+    "Patient is mechanically ventilated",
+    "Sex",
+    "Actual weight (kg)",
+    "Height (cm)",
+    "Age (years)",
+    "Minute ventilation, Ve (L/min, from the ventilator)",
+    "Maximum temperature in the past 24 h (°C)"
+   ],
+   "formula": "RMR (kcal/day) = 0.71 × Mifflin-St Jeor + 85 × Tmax (°C) + 64 × Ve (L/min) − 3085",
+   "lim": [
+    "Equation, units and eligibility as printed in Cordoza et al. 2020, Table 3 (a review). The original 2011 validation study was not available to OfficialCare.",
+    "Indirect calorimetry is preferred where available (ESPEN ICU 2019, Recommendation 15, grade B).",
+    "For younger or non-obese ventilated adults use Penn State 2003b.",
+    "Early ICU energy targets follow the ICU team: ESPEN advises under 70% of a predicted value in the first week (Recommendation 19)."
+   ],
+   "src": [
+    {
+     "t": "Methods for estimating energy expenditure in critically ill adults. AACN Adv Crit Care 2020;31(3):254–264, Table 3 (Penn State 2010 as reported; the original 2011 validation paper is cited there)",
+     "a": "Cordoza M et al.",
+     "y": "2020",
+     "u": "https://doi.org/10.4037/aacnacc2020110",
+     "chk": "checked"
+    },
+    {
+     "t": "ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48–79",
+     "a": "Singer P et al.",
+     "y": "2019",
+     "u": "https://doi.org/10.1016/j.clnu.2018.08.037",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "egliv",
+   "t": "Chronic liver disease: total energy 1.3 × REE",
+   "pop": "Adults with chronic liver disease and a sedentary lifestyle, not overweight or obese",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "protein",
+    "calculation",
+    "guideline",
+    "egliv",
+    "liver",
+    "cirrhosis",
+    "REE"
+   ],
+   "inputs": [
+    "REE from",
+    "Measured REE (kcal/day)",
+    "Sex",
+    "Weight (kg)",
+    "Height (cm)",
+    "Age (years)"
+   ],
+   "formula": "Total energy (kcal/day) = 1.3 × REE",
+   "lim": [
+    "ESPEN liver 2019, Recommendation 2 (grade B), p. 489: patients with chronic liver disease and a sedentary lifestyle should receive 1.3 × REE.",
+    "Measure REE by indirect calorimetry whenever available: measured REE is higher than predicted in up to 35% of patients with cirrhosis and lower in 18% (commentary, p. 489).",
+    "No increased energy intake for overweight or obese patients with cirrhosis (Recommendation 51, p. 503).",
+    "Ascites or oedema raise the weight used in a predicted REE."
+   ],
+   "src": [
+    {
+     "t": "ESPEN guideline on clinical nutrition in liver disease. Clin Nutr 2019;38:485–521",
+     "a": "Plauth M et al.",
+     "y": "2019",
+     "u": "https://doi.org/10.1016/j.clnu.2018.12.022",
+     "chk": "checked"
+    },
+    {
+     "t": "Mifflin MD, St Jeor ST et al. A new predictive equation for resting energy expenditure in healthy individuals. Am J Clin Nutr 1990;51:241–247",
+     "a": "PubMed 2305711",
+     "y": "1990",
+     "u": "https://pubmed.ncbi.nlm.nih.gov/2305711/",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "egglu",
+   "t": "ICU carbohydrate (glucose) upper limit",
+   "pop": "Adults in intensive care receiving enteral or parenteral nutrition",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "energy",
+    "protein",
+    "calculation",
+    "guideline",
+    "egglu",
+    "glucose",
+    "carbohydrate",
+    "ICU"
+   ],
+   "inputs": [
+    "Weight (kg)",
+    "Glucose and carbohydrate given (g/day, optional)"
+   ],
+   "formula": "Upper limit = 5 mg/kg/min = 5 × weight × 1,440 ÷ 1,000 g/day (7.2 g/kg/day)",
+   "lim": [
+    "ESPEN ICU 2019, Recommendation 23 (GPP), p. 62: glucose (PN) or carbohydrates (EN) should not exceed 5 mg/kg/min.",
+    "The guideline does not say which weight to use; agree it with your ICU team.",
+    "Include glucose from dextrose drips, dialysis fluids and medicines where relevant.",
+    "A check only: it is not a feeding prescription."
+   ],
+   "src": [
+    {
+     "t": "ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48–79",
+     "a": "Singer P et al.",
+     "y": "2019",
+     "u": "https://doi.org/10.1016/j.clnu.2018.08.037",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "egakic",
+   "t": "Children with acute kidney injury: energy and protein (Malawi)",
+   "pop": "Children with acute kidney injury (Malawi Paediatric NCD Guidelines 2025)",
+   "stage": [
+    "child"
+   ],
+   "kw": [
+    "energy",
+    "protein",
+    "calculation",
+    "guideline",
+    "egakic",
+    "kidney",
+    "AKI",
+    "renal",
+    "child"
+   ],
+   "inputs": [
+    "Age (months)",
+    "Weight (kg)",
+    "Serum urea (mmol/L, optional)"
+   ],
+   "formula": "Energy = 120 kcal/kg/day (infants) or 150 kcal/kg/day (older children); protein = 1 g/kg/day maximum",
+   "lim": [
+    "Malawi Paediatric NCD Guidelines 2025, Chapter 9, AKI nutritional support, p. 337: high-energy diet (infants 120 kcal/kg/d, older children 150 kcal/kg/d), supplemented by nasogastric tube if needed; protein 1 g/kg/day maximum; restrict protein when serum urea is above 25 mmol/L.",
+    "\"Infant\" is taken as under 12 months; the guideline does not define the age cut-off.",
+    "The same page lists carbohydrate 2–3 g/kg/day and fat 2 g/kg/day; these would give far less than the energy target, so OfficialCare does not use them. Check with your nephrology team.",
+    "Fluids, potassium, phosphate and salt follow the guideline and the treating team; they are not calculated here."
+   ],
+   "src": [
+    {
+     "t": "Malawi Paediatric Non-Communicable Diseases Management Guidelines, 2nd edition. Chapter 9 Nephrology, Acute kidney injury",
+     "a": "Ministry of Health, Malawi",
+     "y": "2025",
+     "u": "https://ekc-gch.org/guidelines",
+     "chk": "checked"
+    }
+   ],
+   "status": "",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "cramp",
+   "t": "Amputation: estimated whole-body weight and BMI",
+   "pop": "Adults with a limb amputation (weight and BMI interpretation)",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "kw": [
+    "calculation",
+    "equation",
+    "amputation",
+    "amputee",
+    "limb",
+    "Osterkamp",
+    "weight",
+    "BMI"
+   ],
+   "inputs": [
+    "Measured weight now (kg)",
+    "Height before amputation (cm, optional, for BMI)",
+    "Hand (0.7% each): number lost",
+    "Forearm with hand (2.3% each): number lost",
+    "Entire arm (5% each): number lost",
+    "Foot (1.5% each): number lost",
+    "Lower leg with foot (below knee) (5.9% each): number lost",
+    "Entire leg (16% each): number lost"
+   ],
+   "formula": "Estimated weight (kg) = measured weight ÷ (1 − P), where P = total proportion of body weight lost with the amputated parts; BMI = estimated weight ÷ height (m)²",
+   "lim": [
+    "Segment percentages are population averages from Osterkamp 1995; the 5.9% below-knee value was checked against a published worked example, the other values were not re-checked against the full article.",
+    "Use the estimated weight to interpret BMI and %IBW; use the measured weight for drug doses and fluid balance unless the team decides otherwise.",
+    "Oedema, stump swelling and prostheses change weight: weigh without the prosthesis."
+   ],
+   "src": [
+    {
+     "t": "Osterkamp LK. Current perspective on assessment of human body proportions of relevance to amputees. J Am Diet Assoc 1995;95(2):215-218",
+     "a": "Osterkamp LK",
+     "y": "1995",
+     "u": "https://doi.org/10.1016/S0002-8223(95)00050-X",
+     "chk": "checked"
+    }
+   ],
+   "status": "Sources checked (Dec 2026)",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "crpn",
+   "t": "Parenteral nutrition: glucose rate and lipid dose check",
+   "pop": "Adults receiving parenteral nutrition, including critical care",
+   "stage": [
+    "adult"
+   ],
+   "kw": [
+    "calculation",
+    "equation",
+    "parenteral",
+    "PN",
+    "TPN",
+    "glucose infusion rate",
+    "GIR",
+    "lipid",
+    "propofol",
+    "ICU"
+   ],
+   "inputs": [
+    "Weight used for the prescription (kg)",
+    "Glucose (dextrose) in the bag (g/day)",
+    "Lipid in the bag (g/day)",
+    "Amino acids in the bag (g/day, optional)",
+    "Infusion time (hours a day)",
+    "Propofol 1% (mL/day, optional)",
+    "Total bag energy from the label (kcal/day, optional)"
+   ],
+   "formula": "Glucose infusion rate (mg/kg/min) = glucose (g) × 1,000 ÷ weight (kg) ÷ (infusion hours × 60); lipid (g/kg/day) = (lipid g + propofol lipid g) ÷ weight; propofol 1% contains 0.1 g lipid and 1.1 kcal per mL",
+   "lim": [
+    "Checks the prescription against ESPEN ICU 2019 upper limits only: glucose 5 mg/kg/min (Recommendation 23) and intravenous lipid 1.5 g/kg/day (Recommendation 25); both are good practice points.",
+    "The bag energy comes from the product label: this tool does not compose a PN prescription, electrolytes or micronutrients.",
+    "Refeeding risk, glucose control and triglycerides need clinical monitoring."
+   ],
+   "src": [
+    {
+     "t": "ESPEN guideline on clinical nutrition in the intensive care unit. Clin Nutr 2019;38:48-79 (Recommendations 23 and 25; propofol energy in the commentary)",
+     "a": "Singer P et al.",
+     "y": "2019",
+     "u": "https://doi.org/10.1016/j.clnu.2018.08.037",
+     "chk": "checked"
+    }
+   ],
+   "status": "Sources checked (Dec 2026)",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "crgv",
+   "t": "Child growth velocity (weight and length gain per day)",
+   "pop": "Term infants and children 0-36 months (median reference gains)",
+   "stage": [
+    "child"
+   ],
+   "kw": [
+    "calculation",
+    "equation",
+    "growth velocity",
+    "weight gain",
+    "g/kg/day",
+    "infant",
+    "child",
+    "length"
+   ],
+   "inputs": [
+    "Sex",
+    "Age at the first measurement (months)",
+    "First weight (kg)",
+    "Second weight (kg)",
+    "First length (cm, optional)",
+    "Second length (cm, optional)",
+    "Days between the two measurements",
+    "Gestational age at birth (weeks, only if born preterm)"
+   ],
+   "formula": "Weight gain (g/day) = (second weight − first weight) × 1,000 ÷ days; g/kg/day = g/day ÷ first weight; length gain (mm/day) = (second length − first length) × 10 ÷ days",
+   "lim": [
+    "Reference medians are US data (Guo 1991 for 0-24 months; Baumgartner 1986 for 24-36 months, 6-month increments ÷ 182 days); they describe the median, not a target or a cut-off.",
+    "WHO growth velocity standards (2009) exist and should be preferred where available; always plot weight and length on WHO growth standards.",
+    "Use intervals of at least 2 weeks for weight and 1 month for length: short intervals magnify measurement error.",
+    "The median values were taken from a secondary table and have not been re-checked against the original papers."
+   ],
+   "src": [
+    {
+     "t": "Guo S, Roche AF, Fomon SJ et al. Reference data on gains in weight and length during the first two years of life. J Pediatr 1991;119(3):355-362",
+     "a": "Guo S et al.",
+     "y": "1991",
+     "u": "https://pubmed.ncbi.nlm.nih.gov/1880646/",
+     "chk": "checked"
+    },
+    {
+     "t": "Baumgartner RN, Roche AF, Himes JH. Incremental growth tables: supplementary to previously published charts. Am J Clin Nutr 1986;43:711-722",
+     "a": "Baumgartner RN et al.",
+     "y": "1986",
+     "u": "https://centre.santafe.edu/thermocomp/Incremental_growth_tables:_Supplementary_to_previously_published_charts",
+     "chk": "verify"
+    }
+   ],
+   "status": "Sources checked (Dec 2026); one table not yet re-checked against its original",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "crguide",
+   "t": "Equation guide: which equation, when, and how",
+   "pop": "All ages: adults, children, ICU, parenteral nutrition",
+   "stage": [
+    "adult",
+    "child",
+    "older"
+   ],
+   "kw": [
+    "equation",
+    "formula",
+    "which equation",
+    "worked example",
+    "Harris-Benedict",
+    "Mifflin",
+    "Penn State",
+    "Schofield",
+    "nitrogen balance",
+    "adjusted body weight",
+    "BMI",
+    "fluid"
+   ],
+   "inputs": [
+    "None: reference guide"
+   ],
+   "formula": "Formulas, variables, worked examples, interpretation and references",
+   "lim": [
+    "Choose the equation named by your local protocol or the guideline that applies to the patient."
+   ],
+   "src": [],
+   "status": "Sources checked (Dec 2026); unidentified originals are named as such",
+   "where": "Knowledge hub"
+  },
+  {
+   "id": "insulin",
+   "t": "Insulin teaching calculator (sensitivity factor, correction and meal dose)",
+   "pop": "People with diabetes on basal-bolus insulin; for teaching and for checking prescriptions",
+   "stage": [
+    "adult",
+    "child"
+   ],
+   "kw": [
+    "insulin",
+    "1800 rule",
+    "1500 rule",
+    "500 rule",
+    "100 rule",
+    "insulin sensitivity factor",
+    "correction dose",
+    "carbohydrate ratio",
+    "carbohydrate counting",
+    "diabetes"
+   ],
+   "inputs": [
+    "Total daily insulin dose (units)",
+    "Insulin used for correction",
+    "Glucose unit",
+    "Glucose before the meal (optional)",
+    "Target glucose (optional)",
+    "Carbohydrate in the meal, g (optional)"
+   ],
+   "formula": "Sensitivity factor = 1800 ÷ TDD (rapid, mg/dL), 1500 ÷ TDD (regular, mg/dL) or 100 ÷ TDD (mmol/L); carbohydrate ratio = 500 ÷ TDD g per unit; correction = (glucose − target) ÷ sensitivity factor; meal dose = carbohydrate ÷ ratio",
+   "lim": [
+    "For teaching and for checking a prescription: insulin doses are set and changed by the prescriber.",
+    "These rules give starting values; ISPAD 2022 says they often need adjusting to the person (for example young children, and insulin-resistant people for whom 1500 may be used).",
+    "The 1500 rule is for regular (soluble) insulin in mg/dL; ISPAD gives no mmol/L version, so OfficialCare does not convert it.",
+    "Glucose: 1 mmol/L = 18 mg/dL."
+   ],
+   "src": [
+    {
+     "t": "Cengiz E, Danne T, Ahmad T, et al. ISPAD Clinical Practice Consensus Guidelines 2022: Insulin treatment in children and adolescents with diabetes. Pediatr Diabetes 2022;23:1277-1296. Section 6, calculation of bolus insulin doses.",
+     "a": "Cengiz E et al.",
+     "y": "2022",
+     "u": "https://doi.org/10.1111/pedi.13442",
+     "chk": "checked"
+    }
+   ],
+   "status": "Source checked (Dec 2026)",
+   "where": "Knowledge hub calculator"
+  },
+  {
+   "id": "tube",
+   "t": "Tube feeding plan (volume, feeds and rate)",
+   "pop": "Children and adults on enteral (tube) feeds",
+   "stage": [
+    "child",
+    "adult"
+   ],
+   "kw": [
+    "tube feeding",
+    "enteral",
+    "nasogastric",
+    "NG",
+    "gastrostomy",
+    "feed volume",
+    "feed rate",
+    "bolus",
+    "continuous"
+   ],
+   "inputs": [
+    "Energy target (kcal/day)",
+    "Feed energy density (kcal/mL, from the label)",
+    "Feed protein (g per 100 mL, optional)",
+    "Number of bolus feeds a day (leave blank for continuous)",
+    "Hours of continuous feeding a day (if continuous)",
+    "Start at this % of the full volume (optional)",
+    "Increase by this % of the full volume each day (optional)"
+   ],
+   "formula": "Volume (mL/day) = energy target ÷ energy density; bolus volume = volume ÷ feeds; continuous rate (mL/h) = volume ÷ hours",
+   "lim": [
+    "Arithmetic only: the feed, the starting volume and how fast to increase are chosen by the clinician or the unit protocol.",
+    "Read the energy and protein density from the feed label. For preterm babies, the child assessment shows the ESPGHAN 2022 feed increase of 18-30 mL/kg/day.",
+    "Count flushes and other fluids separately against the fluid target."
+   ],
+   "src": [],
+   "status": "Arithmetic only",
+   "where": "Knowledge hub calculator"
+  }
+ ],
+ "stages": {
+  "adult": "Adults",
+  "child": "Children",
+  "preg": "Pregnancy and breastfeeding",
+  "older": "Older adults",
+  "sport": "Athletes and active people"
+ },
+ "calculators": {
+  "msj": {
+   "t": "Mifflin-St Jeor resting energy expenditure",
+   "pop": "Adults 18 years and over, normal weight or obese, not critically ill",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "inputs": [
+    [
+     "sex",
+     "Sex",
+     "sel",
+     {
+      "F": "Female",
+      "M": "Male"
+     }
+    ],
+    [
+     "w",
+     "Weight (kg)"
+    ],
+    [
+     "h",
+     "Height (cm)"
+    ],
+    [
+     "a",
+     "Age (years)"
+    ],
+    [
+     "f",
+     "Activity or stress factor chosen by the clinician (optional)"
+    ]
+   ],
+   "formula": "REE (kcal/day) = 10 × weight (kg) + 6.25 × height (cm) − 5 × age (y) + 5 (men) or − 161 (women)",
+   "lim": [
+    "Derived in 498 healthy adults aged 19 to 78 (normal weight and obese).",
+    "Gives resting energy only; any activity or stress factor is a clinical choice and is shown separately.",
+    "Not for children, pregnancy, or mechanically ventilated patients (use Penn State).",
+    "Actual body weight is used, as in the original study."
+   ],
+   "src": [
+    "MSJ"
+   ]
+  },
+  "psu": {
+   "t": "Penn State 2003b (mechanically ventilated adults)",
+   "pop": "Critically ill adults on mechanical ventilation; not for obese patients aged 60 or over",
+   "stage": [
+    "adult"
+   ],
+   "inputs": [
+    [
+     "vent",
+     "Patient is mechanically ventilated",
+     "chk"
+    ],
+    [
+     "sex",
+     "Sex",
+     "sel",
+     {
+      "F": "Female",
+      "M": "Male"
+     }
+    ],
+    [
+     "w",
+     "Actual weight (kg)"
+    ],
+    [
+     "h",
+     "Height (cm)"
+    ],
+    [
+     "a",
+     "Age (years)"
+    ],
+    [
+     "ve",
+     "Minute ventilation, Ve (L/min, from the ventilator)"
+    ],
+    [
+     "tmax",
+     "Maximum temperature in the past 24 h (°C)"
+    ]
+   ],
+   "formula": "RMR (kcal/day) = Mifflin-St Jeor × 0.96 + Tmax (°C) × 167 + Ve (L/min) × 31 − 6212",
+   "lim": [
+    "Only for mechanically ventilated adults; indirect calorimetry is preferred where available.",
+    "For obese patients aged 60 or over use Penn State 2010 (separate calculator).",
+    "Uses actual body weight inside Mifflin-St Jeor.",
+    "The energy target and any permissive underfeeding in early critical illness follow the ICU team and current guidelines (see the ICU methods in Adult assessment)."
+   ],
+   "src": [
+    "PSU"
+   ]
+  },
+  "preg": {
+   "t": "Energy additions for pregnancy and breastfeeding",
+   "pop": "Pregnant or breastfeeding women; add to the woman’s own estimated requirement",
+   "stage": [
+    "preg"
+   ],
+   "inputs": [
+    [
+     "base",
+     "Her estimated energy requirement when not pregnant (kcal/day)"
+    ],
+    [
+     "stage",
+     "Stage",
+     "sel",
+     {
+      "t1": "Pregnancy, first trimester",
+      "t2": "Pregnancy, second trimester",
+      "t3": "Pregnancy, third trimester",
+      "l1": "Breastfeeding, first 6 months",
+      "l2": "Breastfeeding, after 6 months"
+     }
+    ],
+    [
+     "src",
+     "Reference",
+     "sel",
+     {
+      "fao": "FAO/WHO/UNU 2004 (international)",
+      "iom": "US DRI (IOM), as given in Krause 2017"
+     }
+    ],
+    [
+     "under",
+     "Undernourished, or gestational weight gain was not enough (breastfeeding, first 6 months)",
+     "chk"
+    ]
+   ],
+   "formula": "Requirement = her own estimated requirement + the addition for the stage",
+   "lim": [
+    "FAO/WHO/UNU figures assume an average gestational weight gain of about 12 kg; where women start antenatal care late, the report gives 360 kcal/day for the second trimester.",
+    "After 6 months of breastfeeding the extra need depends on how much milk is produced; FAO/WHO/UNU give 460 kcal/day as the energy cost of lactation.",
+    "The 2023 US DRI pregnancy and lactation energy equations are not included.",
+    "Does not replace weight-gain monitoring at antenatal visits."
+   ],
+   "src": [
+    "FAO",
+    "FAOL",
+    "NASEM"
+   ]
+  },
+  "older": {
+   "t": "Older adults: energy and protein guiding values",
+   "pop": "Older persons (geriatric patients), adjusted individually",
+   "stage": [
+    "older"
+   ],
+   "inputs": [
+    [
+     "w",
+     "Weight (kg)"
+    ],
+    [
+     "a",
+     "Age (years)"
+    ]
+   ],
+   "formula": "Energy guiding value = 30 kcal × weight (kg); protein = at least 1.0 g × weight (kg)",
+   "lim": [
+    "A guiding value, to be adjusted for nutritional status, physical activity, disease and tolerance (ESPEN R1, R2).",
+    "In marked underweight or obesity, the clinician decides which weight to use.",
+    "Kidney disease may need a different protein amount: see the renal methods."
+   ],
+   "src": [
+    "ESPGER"
+   ]
+  },
+  "sport": {
+   "t": "Athletes: carbohydrate, protein and energy availability",
+   "pop": "Healthy active people and athletes; general education, not individual medical care",
+   "stage": [
+    "sport"
+   ],
+   "inputs": [
+    [
+     "w",
+     "Weight (kg)"
+    ],
+    [
+     "load",
+     "Training load",
+     "sel",
+     {
+      "light": "Light: low-intensity or skill-based activity",
+      "mod": "Moderate: about 1 hour a day of moderate exercise",
+      "high": "High: endurance training, 1–3 hours a day at moderate to high intensity",
+      "vhigh": "Very high: more than 4–5 hours a day at moderate to high intensity"
+     }
+    ],
+    [
+     "ei",
+     "Energy intake (kcal/day, optional)"
+    ],
+    [
+     "eee",
+     "Exercise energy expenditure (kcal/day, optional)"
+    ],
+    [
+     "ffm",
+     "Fat-free mass (kg, optional)"
+    ]
+   ],
+   "formula": "Carbohydrate = g/kg range for the training load × weight; protein = 1.2–2.0 g × weight; energy availability = (intake − exercise energy) ÷ fat-free mass",
+   "lim": [
+    "Ranges are general targets; needs change with training phase and goals.",
+    "Energy availability below about 30 kcal/kg fat-free mass a day is linked with impaired body function; about 45 is linked with energy balance and health.",
+    "Supplements: check for safety and anti-doping status; OfficialCare does not recommend any supplement.",
+    "Refer athletes with weight loss, missed periods, injuries or disordered eating to a qualified professional."
+   ],
+   "src": [
+    "SPORT"
+   ]
+  },
+  "egcond": {
+   "t": "Energy and protein by condition (current guidelines)",
+   "pop": "Adults in the condition chosen; each option names its guideline, recommendation, grade and page",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "inputs": [
+    [
+     "row",
+     "Condition",
+     "sel",
+     {
+      "poly": "Polymorbid medical inpatient needing nutrition support",
+      "poly65": "Polymorbid medical inpatient aged 65 or over",
+      "polyuw": "Polymorbid inpatient, severely underweight",
+      "hstd": "Hospital ward, standard diet (not at nutritional risk)",
+      "hhosp": "Hospital ward, hospital diet (at nutritional risk)",
+      "icu": "ICU, critical illness",
+      "icuob": "ICU, obese patient (BMI 30 or more)",
+      "cirr": "Cirrhosis, compensated, not malnourished",
+      "cirrmal": "Cirrhosis with malnutrition or sarcopenia",
+      "cirrob": "Compensated cirrhosis with overweight or obesity",
+      "ckd": "Kidney: CKD in hospital, no acute or critical illness",
+      "ckdhd": "Kidney: CKD on intermittent dialysis, no acute or critical illness",
+      "aki": "Kidney: AKI or AKI on CKD, no acute or critical illness",
+      "kacute": "Kidney: AKI or CKD with acute or critical illness, no dialysis",
+      "kicuhd": "Kidney: critically ill on intermittent dialysis",
+      "kicucr": "Kidney: critically ill on continuous dialysis",
+      "pd": "Peritoneal dialysis, metabolically stable adult",
+      "can": "Cancer (adult)",
+      "ibda": "Inflammatory bowel disease, active",
+      "ibdr": "Inflammatory bowel disease, in remission",
+      "als": "Amyotrophic lateral sclerosis, not ventilated",
+      "alsniv": "Amyotrophic lateral sclerosis on non-invasive ventilation"
+     }
+    ],
+    [
+     "w",
+     "Actual weight (kg)"
+    ],
+    [
+     "h",
+     "Height (cm, needed for adjusted body weight)"
+    ]
+   ],
+   "formula": "Target = guideline value per kg × the weight basis the guideline names (actual weight, or adjusted body weight = weight at BMI 25 + 0.33 × the excess)",
+   "lim": [
+    "Ranges are ranges: the clinician chooses within them; the app does not pick a midpoint.",
+    "Weight-based values are starting points; indirect calorimetry is preferred where the guideline says so.",
+    "International guidance: Malawi national guidelines give no condition-specific adult targets for these conditions.",
+    "Use dry weight where oedema or ascites is present, as agreed with the team."
+   ],
+   "src": [
+    "POLY23",
+    "HOSP21",
+    "ICU19",
+    "LIV19",
+    "OBE22",
+    "KID21",
+    "PD26",
+    "CAN17",
+    "IBD23",
+    "NEU18"
+   ]
+  },
+  "egabw": {
+   "t": "Reference (ideal) and adjusted body weight",
+   "pop": "Adults with obesity or overweight whose targets use a reference or adjusted weight",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "inputs": [
+    [
+     "sex",
+     "Sex",
+     "sel",
+     {
+      "F": "Female",
+      "M": "Male"
+     }
+    ],
+    [
+     "w",
+     "Actual weight (kg)"
+    ],
+    [
+     "h",
+     "Height (cm)"
+    ]
+   ],
+   "formula": "Reference weight = 25 × height (m)²; adjusted body weight = reference + 0.33 × (actual − reference)",
+   "lim": [
+    "ESPEN ICU 2019 (definitions, p. 52) and ESPEN/UEG 2022 (p. 2372) define the reference weight as the weight at BMI 25 and add 0.33 of the excess weight.",
+    "The ISRNM/ISPD 2026 peritoneal dialysis recommendation (p. 658) uses 0.25 of the excess and does not define ideal weight; shown separately.",
+    "ESPEN ICU commentary (p. 70) also gives 0.9 × height (cm) − 100 for men or − 106 for women as a simple ideal weight; shown for comparison.",
+    "Only meaningful when actual weight is above the reference weight."
+   ],
+   "src": [
+    "ICU19",
+    "OBE22",
+    "PD26"
+   ]
+  },
+  "egpsu10": {
+   "t": "Penn State 2010 (ventilated adults aged 60 or over with BMI 30 or more)",
+   "pop": "Mechanically ventilated adults aged 60 or over with BMI 30 or more",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "inputs": [
+    [
+     "vent",
+     "Patient is mechanically ventilated",
+     "chk"
+    ],
+    [
+     "sex",
+     "Sex",
+     "sel",
+     {
+      "F": "Female",
+      "M": "Male"
+     }
+    ],
+    [
+     "w",
+     "Actual weight (kg)"
+    ],
+    [
+     "h",
+     "Height (cm)"
+    ],
+    [
+     "a",
+     "Age (years)"
+    ],
+    [
+     "ve",
+     "Minute ventilation, Ve (L/min, from the ventilator)"
+    ],
+    [
+     "tmax",
+     "Maximum temperature in the past 24 h (°C)"
+    ]
+   ],
+   "formula": "RMR (kcal/day) = 0.71 × Mifflin-St Jeor + 85 × Tmax (°C) + 64 × Ve (L/min) − 3085",
+   "lim": [
+    "Equation, units and eligibility as printed in Cordoza et al. 2020, Table 3 (a review). The original 2011 validation study was not available to OfficialCare.",
+    "Indirect calorimetry is preferred where available (ESPEN ICU 2019, Recommendation 15, grade B).",
+    "For younger or non-obese ventilated adults use Penn State 2003b.",
+    "Early ICU energy targets follow the ICU team: ESPEN advises under 70% of a predicted value in the first week (Recommendation 19)."
+   ],
+   "src": [
+    "CORD20",
+    "ICU19"
+   ]
+  },
+  "egliv": {
+   "t": "Chronic liver disease: total energy 1.3 × REE",
+   "pop": "Adults with chronic liver disease and a sedentary lifestyle, not overweight or obese",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "inputs": [
+    [
+     "src",
+     "REE from",
+     "sel",
+     {
+      "ic": "Measured (indirect calorimetry)",
+      "msj": "Predicted (Mifflin-St Jeor)"
+     }
+    ],
+    [
+     "ree",
+     "Measured REE (kcal/day)"
+    ],
+    [
+     "sex",
+     "Sex",
+     "sel",
+     {
+      "F": "Female",
+      "M": "Male"
+     }
+    ],
+    [
+     "w",
+     "Weight (kg)"
+    ],
+    [
+     "h",
+     "Height (cm)"
+    ],
+    [
+     "a",
+     "Age (years)"
+    ]
+   ],
+   "formula": "Total energy (kcal/day) = 1.3 × REE",
+   "lim": [
+    "ESPEN liver 2019, Recommendation 2 (grade B), p. 489: patients with chronic liver disease and a sedentary lifestyle should receive 1.3 × REE.",
+    "Measure REE by indirect calorimetry whenever available: measured REE is higher than predicted in up to 35% of patients with cirrhosis and lower in 18% (commentary, p. 489).",
+    "No increased energy intake for overweight or obese patients with cirrhosis (Recommendation 51, p. 503).",
+    "Ascites or oedema raise the weight used in a predicted REE."
+   ],
+   "src": [
+    "LIV19",
+    "MSJ"
+   ]
+  },
+  "egglu": {
+   "t": "ICU carbohydrate (glucose) upper limit",
+   "pop": "Adults in intensive care receiving enteral or parenteral nutrition",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "inputs": [
+    [
+     "w",
+     "Weight (kg)"
+    ],
+    [
+     "cho",
+     "Glucose and carbohydrate given (g/day, optional)"
+    ]
+   ],
+   "formula": "Upper limit = 5 mg/kg/min = 5 × weight × 1,440 ÷ 1,000 g/day (7.2 g/kg/day)",
+   "lim": [
+    "ESPEN ICU 2019, Recommendation 23 (GPP), p. 62: glucose (PN) or carbohydrates (EN) should not exceed 5 mg/kg/min.",
+    "The guideline does not say which weight to use; agree it with your ICU team.",
+    "Include glucose from dextrose drips, dialysis fluids and medicines where relevant.",
+    "A check only: it is not a feeding prescription."
+   ],
+   "src": [
+    "ICU19"
+   ]
+  },
+  "egakic": {
+   "t": "Children with acute kidney injury: energy and protein (Malawi)",
+   "pop": "Children with acute kidney injury (Malawi Paediatric NCD Guidelines 2025)",
+   "stage": [
+    "child"
+   ],
+   "inputs": [
+    [
+     "am",
+     "Age (months)"
+    ],
+    [
+     "w",
+     "Weight (kg)"
+    ],
+    [
+     "urea",
+     "Serum urea (mmol/L, optional)"
+    ]
+   ],
+   "formula": "Energy = 120 kcal/kg/day (infants) or 150 kcal/kg/day (older children); protein = 1 g/kg/day maximum",
+   "lim": [
+    "Malawi Paediatric NCD Guidelines 2025, Chapter 9, AKI nutritional support, p. 337: high-energy diet (infants 120 kcal/kg/d, older children 150 kcal/kg/d), supplemented by nasogastric tube if needed; protein 1 g/kg/day maximum; restrict protein when serum urea is above 25 mmol/L.",
+    "\"Infant\" is taken as under 12 months; the guideline does not define the age cut-off.",
+    "The same page lists carbohydrate 2–3 g/kg/day and fat 2 g/kg/day; these would give far less than the energy target, so OfficialCare does not use them. Check with your nephrology team.",
+    "Fluids, potassium, phosphate and salt follow the guideline and the treating team; they are not calculated here."
+   ],
+   "src": [
+    "PNCD25"
+   ]
+  },
+  "cramp": {
+   "t": "Amputation: estimated whole-body weight and BMI",
+   "pop": "Adults with a limb amputation (weight and BMI interpretation)",
+   "stage": [
+    "adult",
+    "older"
+   ],
+   "inputs": [
+    [
+     "w",
+     "Measured weight now (kg)"
+    ],
+    [
+     "h",
+     "Height before amputation (cm, optional, for BMI)"
+    ],
+    [
+     "hand",
+     "Hand (0.7% each): number lost",
+     "sel",
+     {
+      "0": "0",
+      "1": "1",
+      "2": "2"
+     }
+    ],
+    [
+     "fore",
+     "Forearm with hand (2.3% each): number lost",
+     "sel",
+     {
+      "0": "0",
+      "1": "1",
+      "2": "2"
+     }
+    ],
+    [
+     "arm",
+     "Entire arm (5% each): number lost",
+     "sel",
+     {
+      "0": "0",
+      "1": "1",
+      "2": "2"
+     }
+    ],
+    [
+     "foot",
+     "Foot (1.5% each): number lost",
+     "sel",
+     {
+      "0": "0",
+      "1": "1",
+      "2": "2"
+     }
+    ],
+    [
+     "lleg",
+     "Lower leg with foot (below knee) (5.9% each): number lost",
+     "sel",
+     {
+      "0": "0",
+      "1": "1",
+      "2": "2"
+     }
+    ],
+    [
+     "leg",
+     "Entire leg (16% each): number lost",
+     "sel",
+     {
+      "0": "0",
+      "1": "1",
+      "2": "2"
+     }
+    ]
+   ],
+   "formula": "Estimated weight (kg) = measured weight ÷ (1 − P), where P = total proportion of body weight lost with the amputated parts; BMI = estimated weight ÷ height (m)²",
+   "lim": [
+    "Segment percentages are population averages from Osterkamp 1995; the 5.9% below-knee value was checked against a published worked example, the other values were not re-checked against the full article.",
+    "Use the estimated weight to interpret BMI and %IBW; use the measured weight for drug doses and fluid balance unless the team decides otherwise.",
+    "Oedema, stump swelling and prostheses change weight: weigh without the prosthesis."
+   ],
+   "src": [
+    "OST95"
+   ]
+  },
+  "crpn": {
+   "t": "Parenteral nutrition: glucose rate and lipid dose check",
+   "pop": "Adults receiving parenteral nutrition, including critical care",
+   "stage": [
+    "adult"
+   ],
+   "inputs": [
+    [
+     "w",
+     "Weight used for the prescription (kg)"
+    ],
+    [
+     "glu",
+     "Glucose (dextrose) in the bag (g/day)"
+    ],
+    [
+     "lip",
+     "Lipid in the bag (g/day)"
+    ],
+    [
+     "aa",
+     "Amino acids in the bag (g/day, optional)"
+    ],
+    [
+     "hrs",
+     "Infusion time (hours a day)"
+    ],
+    [
+     "prop",
+     "Propofol 1% (mL/day, optional)"
+    ],
+    [
+     "kcal",
+     "Total bag energy from the label (kcal/day, optional)"
+    ]
+   ],
+   "formula": "Glucose infusion rate (mg/kg/min) = glucose (g) × 1,000 ÷ weight (kg) ÷ (infusion hours × 60); lipid (g/kg/day) = (lipid g + propofol lipid g) ÷ weight; propofol 1% contains 0.1 g lipid and 1.1 kcal per mL",
+   "lim": [
+    "Checks the prescription against ESPEN ICU 2019 upper limits only: glucose 5 mg/kg/min (Recommendation 23) and intravenous lipid 1.5 g/kg/day (Recommendation 25); both are good practice points.",
+    "The bag energy comes from the product label: this tool does not compose a PN prescription, electrolytes or micronutrients.",
+    "Refeeding risk, glucose control and triglycerides need clinical monitoring."
+   ],
+   "src": [
+    "ICU19R"
+   ]
+  },
+  "crgv": {
+   "t": "Child growth velocity (weight and length gain per day)",
+   "pop": "Term infants and children 0-36 months (median reference gains)",
+   "stage": [
+    "child"
+   ],
+   "inputs": [
+    [
+     "sex",
+     "Sex",
+     "sel",
+     {
+      "F": "Girl",
+      "M": "Boy"
+     }
+    ],
+    [
+     "am",
+     "Age at the first measurement (months)"
+    ],
+    [
+     "w1",
+     "First weight (kg)"
+    ],
+    [
+     "w2",
+     "Second weight (kg)"
+    ],
+    [
+     "l1",
+     "First length (cm, optional)"
+    ],
+    [
+     "l2",
+     "Second length (cm, optional)"
+    ],
+    [
+     "days",
+     "Days between the two measurements"
+    ],
+    [
+     "ga",
+     "Gestational age at birth (weeks, only if born preterm)"
+    ]
+   ],
+   "formula": "Weight gain (g/day) = (second weight − first weight) × 1,000 ÷ days; g/kg/day = g/day ÷ first weight; length gain (mm/day) = (second length − first length) × 10 ÷ days",
+   "lim": [
+    "Reference medians are US data (Guo 1991 for 0-24 months; Baumgartner 1986 for 24-36 months, 6-month increments ÷ 182 days); they describe the median, not a target or a cut-off.",
+    "WHO growth velocity standards (2009) exist and should be preferred where available; always plot weight and length on WHO growth standards.",
+    "Use intervals of at least 2 weeks for weight and 1 month for length: short intervals magnify measurement error.",
+    "The median values were taken from a secondary table and have not been re-checked against the original papers.",
+    "Preterm babies before term-equivalent age (40 weeks postmenstrual age): term medians do not apply. The result is compared with the fetal weight gain reference in ESPGHAN 2022 (about 20 g/kg/day at 23-25 weeks falling to about 10 g/kg/day at term), which is a reference, not a target."
+   ],
+   "src": [
+    "GUO91",
+    "BAUM86"
+   ]
+  },
+  "insulin": {
+   "t": "Insulin teaching calculator (sensitivity factor, correction and meal dose)",
+   "pop": "People with diabetes on basal-bolus insulin; for teaching and for checking prescriptions",
+   "stage": [
+    "adult",
+    "child"
+   ],
+   "inputs": [
+    [
+     "tdd",
+     "Total daily insulin dose (units)"
+    ],
+    [
+     "type",
+     "Insulin used for correction",
+     "sel",
+     {
+      "rapid": "Rapid-acting analogue",
+      "regular": "Regular (soluble) insulin"
+     }
+    ],
+    [
+     "unit",
+     "Glucose unit",
+     "sel",
+     {
+      "mgdl": "mg/dL",
+      "mmol": "mmol/L"
+     }
+    ],
+    [
+     "bg",
+     "Glucose before the meal (optional)"
+    ],
+    [
+     "target",
+     "Target glucose (optional)"
+    ],
+    [
+     "cho",
+     "Carbohydrate in the meal, g (optional)"
+    ]
+   ],
+   "formula": "Sensitivity factor = 1800 ÷ TDD (rapid, mg/dL), 1500 ÷ TDD (regular, mg/dL) or 100 ÷ TDD (mmol/L); carbohydrate ratio = 500 ÷ TDD g per unit; correction = (glucose − target) ÷ sensitivity factor; meal dose = carbohydrate ÷ ratio",
+   "lim": [
+    "For teaching and for checking a prescription: insulin doses are set and changed by the prescriber.",
+    "These rules give starting values; ISPAD 2022 says they often need adjusting to the person (for example young children, and insulin-resistant people for whom 1500 may be used).",
+    "The 1500 rule is for regular (soluble) insulin in mg/dL; ISPAD gives no mmol/L version, so OfficialCare does not convert it.",
+    "Glucose: 1 mmol/L = 18 mg/dL."
+   ],
+   "src": [
+    "ISPAD22"
+   ]
+  },
+  "tube": {
+   "t": "Tube feeding plan (volume, feeds and rate)",
+   "pop": "Children and adults on enteral (tube) feeds",
+   "stage": [
+    "child",
+    "adult"
+   ],
+   "inputs": [
+    [
+     "kcal",
+     "Energy target (kcal/day)"
+    ],
+    [
+     "dens",
+     "Feed energy density (kcal/mL, from the label)"
+    ],
+    [
+     "prot",
+     "Feed protein (g per 100 mL, optional)"
+    ],
+    [
+     "feeds",
+     "Number of bolus feeds a day (leave blank for continuous)"
+    ],
+    [
+     "hours",
+     "Hours of continuous feeding a day (if continuous)"
+    ],
+    [
+     "start",
+     "Start at this % of the full volume (optional)"
+    ],
+    [
+     "step",
+     "Increase by this % of the full volume each day (optional)"
+    ]
+   ],
+   "formula": "Volume (mL/day) = energy target ÷ energy density; bolus volume = volume ÷ feeds; continuous rate (mL/h) = volume ÷ hours",
+   "lim": [
+    "Arithmetic only: the feed, the starting volume and how fast to increase are chosen by the clinician or the unit protocol.",
+    "Read the energy and protein density from the feed label. For preterm babies, the child assessment shows the ESPGHAN 2022 feed increase of 18-30 mL/kg/day.",
+    "Count flushes and other fluids separately against the fluid target."
+   ],
+   "src": []
+  }
+ }
+}

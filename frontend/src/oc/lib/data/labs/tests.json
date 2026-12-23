@@ -1,0 +1,1769 @@
+{
+ "hb": {
+  "n": "Haemoglobin",
+  "g": "cbc",
+  "u": [
+   "g/dL",
+   "g/L"
+  ],
+  "syn": "Hb haemoglobin hemoglobin anaemia anemia FBC CBC",
+  "def": "Anaemia (cause not established)",
+  "crit": 1,
+  "low": [
+   "Low haemoglobin indicates anaemia but does not identify its cause (iron, folate or vitamin B12 deficiency, blood loss, infection such as malaria or hookworm, inflammation, inherited red-cell disorders and others)."
+  ],
+  "high": [
+   "A high value is not a nutrition diagnosis; it may reflect dehydration or other clinical causes that need clinical review."
+  ],
+  "cannot": "It cannot show whether anaemia is caused by iron deficiency or any other cause.",
+  "conf": [
+   "Pregnancy, age, sex, recent transfusion, haemoglobin variants, hydration and inflammation all change interpretation."
+  ],
+  "ask": [
+   "Symptoms of anaemia (tiredness, breathlessness, palpitations)",
+   "Menstrual, gastrointestinal or other blood loss",
+   "Pregnancy or breastfeeding",
+   "Recent malaria, hookworm, schistosomiasis or other infection",
+   "Intake of iron-rich foods (beans, meat, fish, eggs, liver, dark green leaves)",
+   "Intake of vitamin B12 sources (meat, fish, milk, eggs) and folate sources (green leaves, legumes)",
+   "Household food access"
+  ],
+  "act": [
+   "Assess the likely cause with the clinician before any nutrition advice is framed as treatment.",
+   "Request or interpret ferritin, transferrin saturation or iron studies, vitamin B12 and folate as clinically indicated.",
+   "Advise iron-rich foods with vitamin C-containing foods when diet is a contributor (MSTG 5.7.5).",
+   "Do not prescribe iron from a low haemoglobin or MCV alone; iron treatment is clinician-directed."
+  ],
+  "mon": [
+   "Repeat haemoglobin as planned by the clinician",
+   "Iron studies, B12 and folate where requested",
+   "Symptoms and dietary intake"
+  ],
+  "refer": [
+   "Severe or symptomatic anaemia, signs of heart failure, or a laboratory critical value: immediate clinical review.",
+   "Any anaemia: the clinician identifies and treats the cause (MSTG 5.7: anaemia is not a diagnosis)."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (haemoglobin)"
+  },
+  "mw": "Malawi reference: MSTG 2023 (p118) defines anaemia as haemoglobin below 14 g/dL in adult males, 12 g/dL in adult females and 11 g/dL in children. This differs from WHO 2024 for adult men. OfficialCare classifies results only against the laboratory’s own range; these cut-offs are shown for information and need local clinical confirmation.",
+  "refs": [
+   "WHOHB",
+   "MSTG",
+   "BAPEN",
+   "CDO"
+  ]
+ },
+ "hct": {
+  "n": "Haematocrit / packed cell volume",
+  "g": "cbc",
+  "u": [
+   "%",
+   "L/L"
+  ],
+  "syn": "Hct PCV packed cell volume",
+  "low": [
+   "A low value accompanies anaemia or haemodilution; it does not identify the cause."
+  ],
+  "high": [
+   "A high value may reflect dehydration or other clinical causes."
+  ],
+  "cannot": "It cannot identify the cause of anaemia or measure nutrient stores.",
+  "conf": [
+   "Hydration, pregnancy and transfusion."
+  ],
+  "ask": [
+   "Fluid intake and losses",
+   "Symptoms of anaemia"
+  ],
+  "act": [
+   "Interpret with haemoglobin and fluid status."
+  ],
+  "mon": [
+   "Repeat with full blood count as planned"
+  ],
+  "refer": [
+   "Abnormal with symptoms: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Use haemoglobin and the full assessment for any nutrition diagnosis.",
+  "refs": [
+   "WHOHB",
+   "BAPEN"
+  ]
+ },
+ "mcv": {
+  "n": "Mean cell volume (MCV)",
+  "g": "cbc",
+  "u": [
+   "fL"
+  ],
+  "syn": "MCV red cell size microcytosis macrocytosis",
+  "low": [
+   "Low MCV (microcytosis) may suggest iron deficiency or thalassaemia."
+  ],
+  "high": [
+   "High MCV (macrocytosis) may suggest vitamin B12 or folate deficiency, alcohol or liver disease, medicines or other causes."
+  ],
+  "cannot": "It cannot confirm iron, vitamin B12 or folate deficiency.",
+  "conf": [
+   "Mixed deficiencies can give a normal MCV; recent transfusion and haemoglobin variants alter indices."
+  ],
+  "ask": [
+   "Intake of iron-rich foods",
+   "Animal-source foods and vegan diet",
+   "Alcohol use",
+   "Medicines (metformin, acid suppressants, anticonvulsants)",
+   "Malabsorption or gastrointestinal surgery"
+  ],
+  "act": [
+   "Request or interpret ferritin/iron studies (low MCV) or vitamin B12 and folate (high MCV) as clinically indicated.",
+   "Do not prescribe iron, B12 or folic acid from MCV alone."
+  ],
+  "mon": [
+   "Full blood count and the confirmatory tests requested"
+  ],
+  "refer": [
+   "Macrocytosis with neurological symptoms: prompt clinical review for B12 assessment."
+  ],
+  "dx": null,
+  "nodx": "Red-cell indices support the assessment; base any nutrition diagnosis on confirmed findings.",
+  "refs": [
+   "BAPEN",
+   "CDO",
+   "MSTG"
+  ]
+ },
+ "mch": {
+  "n": "Mean cell haemoglobin (MCH)",
+  "g": "cbc",
+  "u": [
+   "pg"
+  ],
+  "syn": "MCH",
+  "low": [
+   "Low MCH accompanies microcytic, hypochromic anaemia (for example iron deficiency or thalassaemia)."
+  ],
+  "high": [
+   "High MCH accompanies macrocytosis."
+  ],
+  "cannot": "It cannot confirm a nutrient deficiency.",
+  "conf": [
+   "Interpret with MCV and haemoglobin."
+  ],
+  "ask": [
+   "As for MCV"
+  ],
+  "act": [
+   "Interpret with the full blood count and confirmatory tests."
+  ],
+  "mon": [
+   "Full blood count"
+  ],
+  "refer": [
+   "As for haemoglobin."
+  ],
+  "dx": null,
+  "nodx": "Red-cell indices support the assessment; they are not a basis for a PES statement on their own.",
+  "refs": [
+   "BAPEN",
+   "CDO"
+  ]
+ },
+ "rdw": {
+  "n": "Red cell distribution width (RDW)",
+  "g": "cbc",
+  "u": [
+   "%"
+  ],
+  "syn": "RDW",
+  "low": [
+   "A low RDW has no recognised nutritional meaning."
+  ],
+  "high": [
+   "RDW may rise in evolving or mixed deficiencies (for example iron with B12 or folate)."
+  ],
+  "cannot": "It cannot identify which nutrient, if any, is deficient.",
+  "conf": [
+   "Transfusion and other haematological conditions."
+  ],
+  "ask": [
+   "As for MCV"
+  ],
+  "act": [
+   "Interpret with MCV, haemoglobin and confirmatory tests."
+  ],
+  "mon": [
+   "Full blood count"
+  ],
+  "refer": [
+   "As for haemoglobin."
+  ],
+  "dx": null,
+  "nodx": "Supportive marker only.",
+  "refs": [
+   "BAPEN",
+   "CDO"
+  ]
+ },
+ "fer": {
+  "n": "Ferritin",
+  "g": "iron",
+  "u": [
+   "µg/L",
+   "ng/mL"
+  ],
+  "syn": "ferritin iron stores",
+  "def": "Iron deficiency",
+  "low": [
+   "Low ferritin strongly supports depleted iron stores."
+  ],
+  "high": [
+   "Ferritin is an acute-phase protein: it can be normal or high with inflammation, infection or liver disease even when iron supply to the marrow is restricted. A high value may also reflect iron overload; this needs clinical review."
+  ],
+  "cannot": "A normal or high ferritin does not exclude iron deficiency when inflammation is present.",
+  "conf": [
+   "Inflammation (check CRP), infection, liver disease, pregnancy."
+  ],
+  "ask": [
+   "Intake and bioavailability of iron (meat, fish, beans, dark green leaves; tea or coffee with meals)",
+   "Blood loss (menstrual, gastrointestinal)",
+   "Parasitic infection (hookworm, schistosomiasis)",
+   "Pregnancy",
+   "Malabsorption"
+  ],
+  "act": [
+   "Advise iron-rich foods and vitamin C-containing foods with plant iron (MSTG 5.7.5).",
+   "Clinician-directed iron treatment and investigation of the cause when indicated."
+  ],
+  "mon": [
+   "Ferritin with CRP",
+   "Haemoglobin",
+   "Dietary iron intake"
+  ],
+  "refer": [
+   "Low ferritin with anaemia or blood loss: clinician to investigate the cause.",
+   "High ferritin: clinical review."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (ferritin)"
+  },
+  "refs": [
+   "WHOFER",
+   "BERGER",
+   "MSTG"
+  ]
+ },
+ "fe": {
+  "n": "Serum iron",
+  "g": "iron",
+  "u": [
+   "µmol/L",
+   "µg/dL"
+  ],
+  "syn": "iron serum iron",
+  "def": "Iron deficiency",
+  "low": [
+   "Low serum iron may occur with iron deficiency or with inflammation (with low or normal transferrin)."
+  ],
+  "high": [
+   "High serum iron may follow recent iron intake or supplements, or reflect iron overload; clinical review needed."
+  ],
+  "cannot": "Serum iron alone cannot establish iron status; interpret as part of an iron panel with CRP.",
+  "conf": [
+   "Inflammation, recent meals or supplements, time of day."
+  ],
+  "ask": [
+   "Recent iron supplements",
+   "Iron intake",
+   "Infection or inflammation"
+  ],
+  "act": [
+   "Interpret with ferritin, transferrin saturation and CRP."
+  ],
+  "mon": [
+   "Iron panel with CRP"
+  ],
+  "refer": [
+   "Unexplained high values: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Serum iron on its own is not a basis for a nutrition diagnosis; use ferritin and the iron panel with CRP.",
+  "refs": [
+   "WHOFER",
+   "BERGER"
+  ]
+ },
+ "tibc": {
+  "n": "Transferrin / total iron-binding capacity (TIBC)",
+  "g": "iron",
+  "u": [
+   "µmol/L",
+   "µg/dL",
+   "g/L"
+  ],
+  "syn": "TIBC transferrin",
+  "low": [
+   "Low or normal transferrin with low serum iron may occur in inflammation."
+  ],
+  "high": [
+   "Raised transferrin/TIBC often accompanies iron deficiency; pregnancy and oral contraceptives can also raise it."
+  ],
+  "cannot": "It cannot establish iron status on its own.",
+  "conf": [
+   "Inflammation, pregnancy, liver disease."
+  ],
+  "ask": [
+   "As for ferritin"
+  ],
+  "act": [
+   "Interpret with the full iron panel and CRP."
+  ],
+  "mon": [
+   "Iron panel"
+  ],
+  "refer": [
+   "As for ferritin."
+  ],
+  "dx": null,
+  "nodx": "Part of the iron panel only.",
+  "refs": [
+   "WHOFER",
+   "BERGER"
+  ]
+ },
+ "tsat": {
+  "n": "Transferrin saturation",
+  "g": "iron",
+  "u": [
+   "%"
+  ],
+  "syn": "TSAT transferrin saturation",
+  "def": "Iron deficiency",
+  "low": [
+   "Low transferrin saturation supports limited iron supply (iron deficiency or inflammation)."
+  ],
+  "high": [
+   "High saturation may reflect iron overload or recent iron intake; clinical review needed."
+  ],
+  "cannot": "It cannot separate iron deficiency from inflammation on its own.",
+  "conf": [
+   "Inflammation, recent iron intake."
+  ],
+  "ask": [
+   "As for ferritin"
+  ],
+  "act": [
+   "Interpret with ferritin and CRP."
+  ],
+  "mon": [
+   "Iron panel with CRP"
+  ],
+  "refer": [
+   "High values: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Use with ferritin and the full assessment.",
+  "refs": [
+   "WHOFER",
+   "BERGER"
+  ]
+ },
+ "b12": {
+  "n": "Vitamin B12",
+  "g": "vit",
+  "u": [
+   "pmol/L",
+   "pg/mL",
+   "ng/L"
+  ],
+  "syn": "B12 cobalamin vitamin B12 active B12 holotranscobalamin",
+  "def": "Vitamin B12 deficiency",
+  "low": [
+   "Low vitamin B12 can cause macrocytic anaemia, glossitis and neurological symptoms. Neurological deficiency may occur without macrocytosis."
+  ],
+  "high": [
+   "A high value usually reflects supplements or injections; unexplained high values need clinical review."
+  ],
+  "cannot": "The cut-off between normal and deficient varies by method and laboratory; borderline results may need methylmalonic acid (MMA) or other confirmatory testing.",
+  "conf": [
+   "MMA rises with kidney impairment and in older adults (NIH ODS)."
+  ],
+  "ask": [
+   "Animal-source food intake (meat, fish, milk, eggs) or vegan diet",
+   "Malabsorption, gastric or ileal surgery",
+   "Long-term metformin",
+   "Long-term acid suppression (PPI or H2 blocker)",
+   "Neurological symptoms (numbness, pins and needles, memory or gait problems)",
+   "Anaemia symptoms"
+  ],
+  "act": [
+   "Assess dietary B12 sources and risk factors.",
+   "Refer promptly when neurological symptoms are present; replacement is clinician-directed and should not be delayed when suspicion is high."
+  ],
+  "mon": [
+   "Vitamin B12 or MMA as requested",
+   "Full blood count",
+   "Neurological symptoms"
+  ],
+  "refer": [
+   "Neurological symptoms: prompt clinical review.",
+   "Low or borderline result: clinician to decide on confirmation and replacement."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (vitamin B12)"
+  },
+  "refs": [
+   "ODSB12",
+   "NG239",
+   "MHRAB12"
+  ]
+ },
+ "fol": {
+  "n": "Folate (serum or red-cell)",
+  "g": "vit",
+  "u": [
+   "nmol/L",
+   "ng/mL",
+   "µg/L"
+  ],
+  "syn": "folate folic acid red cell folate",
+  "def": "Folate deficiency",
+  "low": [
+   "Low folate can cause megaloblastic anaemia and raised homocysteine."
+  ],
+  "high": [
+   "A high value usually reflects recent intake or supplements."
+  ],
+  "cannot": "Serum folate reflects recent intake and may not reflect longer-term status; red-cell folate is a longer-term measure.",
+  "conf": [
+   "Recent meals, alcohol, some medicines (anticonvulsants, sulfasalazine, methotrexate)."
+  ],
+  "ask": [
+   "Intake of green leafy vegetables, legumes and fortified foods",
+   "Alcohol use",
+   "Pregnancy or planned pregnancy",
+   "Malabsorption",
+   "Medicines affecting folate"
+  ],
+  "act": [
+   "Assess vitamin B12 before treating presumed folate deficiency: folic acid can correct the anaemia of B12 deficiency but not its neurological damage.",
+   "Folate-rich foods (MSTG 5.7.6). Folic acid prevention in pregnancy is a separate public-health recommendation."
+  ],
+  "mon": [
+   "Full blood count",
+   "Vitamin B12 status"
+  ],
+  "refer": [
+   "Megaloblastic anaemia: clinician to assess B12 and folate before treatment."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (folate)"
+  },
+  "refs": [
+   "ODSFOL",
+   "NG239",
+   "MSTG"
+  ]
+ },
+ "vitd": {
+  "n": "25-hydroxyvitamin D",
+  "g": "vit",
+  "u": [
+   "nmol/L",
+   "ng/mL"
+  ],
+  "syn": "vitamin D 25OHD 25(OH)D calcidiol",
+  "def": "Vitamin D deficiency",
+  "low": [
+   "Low values may be associated with limited sun exposure, low intake, malabsorption, obesity, liver or kidney disease, or certain medicines."
+  ],
+  "high": [
+   "High values usually reflect supplementation; possible toxicity needs clinical review."
+  ],
+  "cannot": "Do not assess status from 1,25-dihydroxyvitamin D, which is not a good indicator of vitamin D status.",
+  "conf": [
+   "Kidney and liver disease, medicines (anticonvulsants, corticosteroids, orlistat)."
+  ],
+  "ask": [
+   "Dietary sources (fish, eggs, fortified foods)",
+   "Sun exposure context",
+   "Bone health and fracture history",
+   "Malabsorption",
+   "Medicines affecting vitamin D"
+  ],
+  "act": [
+   "Supplementation dose and follow-up follow local clinical guidance and account for calcium and kidney disease."
+  ],
+  "mon": [
+   "25(OH)D as requested",
+   "Calcium and kidney function where relevant"
+  ],
+  "refer": [
+   "Supplementation decisions: treating clinician."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (vitamin D)"
+  },
+  "refs": [
+   "ODSD",
+   "ENDO"
+  ]
+ },
+ "zn": {
+  "n": "Zinc (serum or plasma)",
+  "g": "trace",
+  "u": [
+   "µmol/L",
+   "µg/dL"
+  ],
+  "syn": "zinc",
+  "def": "Zinc deficiency",
+  "low": [
+   "Low zinc may reflect deficiency, but serum zinc falls during inflammation and may be affected by fasting and time of day."
+  ],
+  "high": [
+   "High values may follow supplements or sample contamination."
+  ],
+  "cannot": "One low value during inflammation cannot establish zinc deficiency.",
+  "conf": [
+   "Inflammation (check CRP), fasting state, time of sampling."
+  ],
+  "ask": [
+   "Dietary zinc (meat, fish, legumes, whole grains)",
+   "Diarrhoea or malabsorption",
+   "Skin or wound-healing problems",
+   "Zinc supplements"
+  ],
+  "act": [
+   "Interpret with CRP, clinical signs, intake and malabsorption.",
+   "Avoid prolonged high-dose zinc, which can induce copper deficiency. Sampling and replacement follow clinician and laboratory guidance."
+  ],
+  "mon": [
+   "Zinc with CRP",
+   "Clinical signs"
+  ],
+  "refer": [
+   "Replacement decisions: treating clinician."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (zinc)"
+  },
+  "refs": [
+   "BERGER",
+   "ODSZC"
+  ]
+ },
+ "cu": {
+  "n": "Copper / caeruloplasmin",
+  "g": "trace",
+  "u": [
+   "µmol/L",
+   "µg/dL",
+   "g/L"
+  ],
+  "syn": "copper ceruloplasmin caeruloplasmin",
+  "def": "Copper deficiency",
+  "low": [
+   "Low copper may reflect deficiency, including after prolonged high-dose zinc, or malabsorption."
+  ],
+  "high": [
+   "Copper and caeruloplasmin can rise with inflammation."
+  ],
+  "cannot": "Values during inflammation do not reflect body copper reliably.",
+  "conf": [
+   "Inflammation, pregnancy, oestrogens."
+  ],
+  "ask": [
+   "Zinc supplement use",
+   "Malabsorption or bariatric surgery",
+   "Anaemia or neurological symptoms"
+  ],
+  "act": [
+   "Interpret with CRP and clinical signs; replacement is clinician-directed."
+  ],
+  "mon": [
+   "Copper with CRP"
+  ],
+  "refer": [
+   "Low copper with neurological or haematological signs: clinical review."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (copper)"
+  },
+  "refs": [
+   "BERGER",
+   "ODSZC"
+  ]
+ },
+ "glu": {
+  "n": "Blood glucose",
+  "g": "gly",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "glucose blood sugar FBS RBS fasting random",
+  "crit": 1,
+  "timing": 1,
+  "low": [
+   "Low glucose (hypoglycaemia) needs immediate attention, particularly in people taking insulin or sulfonylureas."
+  ],
+  "high": [
+   "Raised fasting or random glucose may indicate dysglycaemia or diabetes. Diagnosis requires accepted thresholds and, in many situations, confirmation."
+  ],
+  "cannot": "One glucose value cannot diagnose diabetes.",
+  "conf": [
+   "Sample timing (fasting, random, after a meal), acute illness, corticosteroids and other medicines (including dolutegravir), pregnancy."
+  ],
+  "ask": [
+   "Meal pattern and timing",
+   "Carbohydrate quality and quantity",
+   "Sugary drinks",
+   "Weight trajectory",
+   "Physical activity",
+   "Medicines (insulin, sulfonylureas, corticosteroids, dolutegravir)",
+   "Hypoglycaemia symptoms",
+   "Food security"
+  ],
+  "act": [
+   "Individualise medical nutrition therapy; coordinate diagnosis and medicines with the clinician."
+  ],
+  "mon": [
+   "Glucose (with timing) and HbA1c as requested",
+   "Weight",
+   "Dietary pattern"
+  ],
+  "refer": [
+   "Hypoglycaemia or very high glucose with symptoms, or a laboratory critical value: immediate clinical review.",
+   "New raised glucose: clinician to confirm or exclude diabetes."
+  ],
+  "dx": {
+   "high": "Altered nutrition-related laboratory values (glucose)"
+  },
+  "refs": [
+   "ADA",
+   "HIV22",
+   "MSTG"
+  ]
+ },
+ "a1c": {
+  "n": "HbA1c",
+  "g": "gly",
+  "u": [
+   "%",
+   "mmol/mol"
+  ],
+  "syn": "HbA1c A1c glycated haemoglobin",
+  "low": [
+   "A low HbA1c may reflect shortened red-cell survival, blood loss or transfusion rather than glucose control."
+  ],
+  "high": [
+   "Raised HbA1c may indicate dysglycaemia or diabetes; diagnosis requires accepted thresholds and, in many situations, confirmation."
+  ],
+  "cannot": "HbA1c can be misleading with altered red-cell turnover, haemoglobin variants, recent transfusion, pregnancy, advanced kidney disease or some anaemias.",
+  "conf": [
+   "Anaemia, haemoglobin variants, transfusion, pregnancy, advanced kidney disease."
+  ],
+  "ask": [
+   "As for glucose",
+   "Anaemia or recent transfusion"
+  ],
+  "act": [
+   "Individualise medical nutrition therapy; coordinate with the clinician."
+  ],
+  "mon": [
+   "HbA1c at the interval set by the clinician",
+   "Glucose"
+  ],
+  "refer": [
+   "New raised HbA1c: clinician to confirm diagnosis."
+  ],
+  "dx": {
+   "high": "Altered nutrition-related laboratory values (HbA1c)"
+  },
+  "refs": [
+   "ADA"
+  ]
+ },
+ "tc": {
+  "n": "Total cholesterol",
+  "g": "lip",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "cholesterol total cholesterol lipid",
+  "low": [
+   "Low cholesterol may accompany undernutrition, liver disease or other illness."
+  ],
+  "high": [
+   "Raised total cholesterol contributes to cardiometabolic risk; interpret with LDL-C, HDL-C and overall cardiovascular risk."
+  ],
+  "cannot": "It cannot show cardiovascular risk on its own.",
+  "conf": [
+   "Fasting state (for the panel), thyroid disease, diabetes, medicines."
+  ],
+  "ask": [
+   "Saturated and trans fat intake",
+   "Fibre",
+   "Refined carbohydrate",
+   "Alcohol",
+   "Weight",
+   "Diabetes, thyroid disease",
+   "Medicines"
+  ],
+  "act": [
+   "Support soluble fibre, unsaturated fats, minimally processed foods and physical activity. Treatment decisions depend on overall cardiovascular risk and guidelines."
+  ],
+  "mon": [
+   "Lipid profile as requested",
+   "Weight"
+  ],
+  "refer": [
+   "Medication decisions: treating clinician."
+  ],
+  "dx": {
+   "high": "Altered nutrition-related laboratory values (cholesterol)"
+  },
+  "refs": [
+   "LIPID",
+   "STAT"
+  ]
+ },
+ "ldl": {
+  "n": "LDL cholesterol",
+  "g": "lip",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "LDL LDL-C",
+  "low": [
+   "No nutrition action is implied by a low LDL-C."
+  ],
+  "high": [
+   "High LDL-C increases cardiometabolic risk."
+  ],
+  "cannot": "Treatment depends on overall cardiovascular risk, not one value.",
+  "conf": [
+   "Calculated versus measured LDL; very high triglycerides affect calculated LDL."
+  ],
+  "ask": [
+   "As for total cholesterol"
+  ],
+  "act": [
+   "As for total cholesterol."
+  ],
+  "mon": [
+   "Lipid profile"
+  ],
+  "refer": [
+   "Medication decisions: treating clinician."
+  ],
+  "dx": {
+   "high": "Altered nutrition-related laboratory values (LDL cholesterol)"
+  },
+  "refs": [
+   "LIPID"
+  ]
+ },
+ "hdl": {
+  "n": "HDL cholesterol",
+  "g": "lip",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "HDL HDL-C",
+  "low": [
+   "Low HDL-C is a risk marker, not a stand-alone treatment target."
+  ],
+  "high": [
+   "No nutrition action is implied by a high HDL-C."
+  ],
+  "cannot": "Low HDL-C is not a stand-alone treatment target.",
+  "conf": [
+   "Smoking, inactivity, high triglycerides, diabetes."
+  ],
+  "ask": [
+   "Physical activity",
+   "Refined carbohydrate and sugary drinks",
+   "Weight"
+  ],
+  "act": [
+   "Address overall pattern (activity, weight, carbohydrate quality)."
+  ],
+  "mon": [
+   "Lipid profile"
+  ],
+  "refer": [
+   "As for total cholesterol."
+  ],
+  "dx": null,
+  "nodx": "Low HDL-C is a risk marker, not a target; record it as an assessment finding.",
+  "refs": [
+   "LIPID"
+  ]
+ },
+ "tg": {
+  "n": "Triglycerides",
+  "g": "lip",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "TG triglyceride",
+  "crit": 1,
+  "low": [
+   "No nutrition action is implied by low triglycerides."
+  ],
+  "high": [
+   "High triglycerides increase cardiometabolic risk; very high triglycerides need prompt clinician review because of pancreatitis risk."
+  ],
+  "cannot": "Non-fasting samples and recent alcohol raise triglycerides.",
+  "conf": [
+   "Fasting state, alcohol, diabetes control, medicines (corticosteroids, some antiretrovirals)."
+  ],
+  "ask": [
+   "Alcohol",
+   "Sugary drinks and refined carbohydrate",
+   "Weight",
+   "Diabetes control",
+   "Medicines"
+  ],
+  "act": [
+   "Limit refined carbohydrate, sugary drinks and alcohol; support weight management where appropriate."
+  ],
+  "mon": [
+   "Triglycerides",
+   "Glucose control"
+  ],
+  "refer": [
+   "Very high triglycerides: prompt clinician review (pancreatitis risk)."
+  ],
+  "dx": {
+   "high": "Altered nutrition-related laboratory values (triglycerides)"
+  },
+  "refs": [
+   "LIPID"
+  ]
+ },
+ "crp": {
+  "n": "C-reactive protein (CRP)",
+  "g": "inf",
+  "u": [
+   "mg/L",
+   "mg/dL"
+  ],
+  "syn": "CRP inflammation",
+  "low": [
+   "A result within or below the laboratory range makes acute inflammation less likely but does not exclude it."
+  ],
+  "high": [
+   "Raised CRP indicates inflammation, infection or another inflammatory process. It is not a nutrient deficiency."
+  ],
+  "cannot": "CRP does not measure nutritional status.",
+  "conf": [
+   "Recent surgery, trauma, infection, chronic inflammatory disease."
+  ],
+  "ask": [
+   "Current infection or illness",
+   "Disease burden",
+   "Intake during illness"
+  ],
+  "act": [
+   "Interpret micronutrient results, ferritin and albumin alongside CRP; avoid diagnosing deficiency from one low plasma value during acute inflammation."
+  ],
+  "mon": [
+   "CRP alongside micronutrient tests"
+  ],
+  "refer": [
+   "Unexplained high CRP: clinical review."
+  ],
+  "dx": null,
+  "nodx": "CRP shows inflammation, not a nutrition problem; it is not used as a basis for a nutrition diagnosis.",
+  "refs": [
+   "BERGER",
+   "ASPENVP"
+  ]
+ },
+ "esr": {
+  "n": "Erythrocyte sedimentation rate (ESR)",
+  "g": "inf",
+  "u": [
+   "mm/h"
+  ],
+  "syn": "ESR sed rate",
+  "low": [
+   "No nutrition meaning."
+  ],
+  "high": [
+   "Raised ESR indicates inflammation or another process (anaemia and pregnancy also raise it). It is not a nutrient deficiency."
+  ],
+  "cannot": "ESR does not measure nutritional status.",
+  "conf": [
+   "Anaemia, pregnancy, age."
+  ],
+  "ask": [
+   "Current illness"
+  ],
+  "act": [
+   "Interpret micronutrient results alongside inflammatory markers."
+  ],
+  "mon": [
+   "As requested"
+  ],
+  "refer": [
+   "Unexplained high ESR: clinical review."
+  ],
+  "dx": null,
+  "nodx": "ESR is not used as a basis for a nutrition diagnosis.",
+  "refs": [
+   "BERGER"
+  ]
+ },
+ "alb": {
+  "n": "Serum albumin",
+  "g": "prot",
+  "u": [
+   "g/L",
+   "g/dL"
+  ],
+  "syn": "albumin",
+  "visc": 1,
+  "low": [
+   "Low albumin is associated with inflammation, illness severity, fluid shifts, liver disease and renal losses, and with prognosis."
+  ],
+  "high": [
+   "High albumin may reflect dehydration."
+  ],
+  "cannot": "Albumin is NOT a reliable stand-alone measure of protein intake, muscle mass or malnutrition and must not be used to diagnose malnutrition or as a target for protein supplementation.",
+  "conf": [
+   "Inflammation, hydration, liver and kidney disease, pregnancy."
+  ],
+  "ask": [
+   "Weight change",
+   "Dietary intake",
+   "Muscle and fat loss",
+   "Oedema",
+   "Functional status (grip, mobility)",
+   "Disease and inflammation"
+  ],
+  "act": [
+   "Assess malnutrition with validated criteria (for example GLIM or AND-ASPEN characteristics, SGA) rather than trying to \"correct\" albumin with protein supplements."
+  ],
+  "mon": [
+   "Weight, intake, muscle and functional measures"
+  ],
+  "refer": [
+   "Low albumin with oedema or proteinuria: clinical review of the cause."
+  ],
+  "dx": null,
+  "nodx": "Albumin and prealbumin are not used as malnutrition markers (ASPEN 2021): base any malnutrition diagnosis on weight change, intake, muscle and fat loss, oedema and function.",
+  "refs": [
+   "ASPENVP",
+   "ASPENVT",
+   "STAT"
+  ]
+ },
+ "pab": {
+  "n": "Prealbumin (transthyretin)",
+  "g": "prot",
+  "u": [
+   "mg/L",
+   "mg/dL",
+   "g/L"
+  ],
+  "syn": "prealbumin transthyretin TTR",
+  "visc": 1,
+  "low": [
+   "Low prealbumin is associated with inflammation and illness severity."
+  ],
+  "high": [
+   "High values may occur in kidney disease or with corticosteroids."
+  ],
+  "cannot": "Prealbumin is NOT a reliable stand-alone measure of protein intake or malnutrition and is not a target for protein supplementation. Its role in monitoring nutrition support is undefined (ASPEN).",
+  "conf": [
+   "Inflammation, kidney and liver disease, corticosteroids."
+  ],
+  "ask": [
+   "As for albumin"
+  ],
+  "act": [
+   "As for albumin: use validated malnutrition criteria."
+  ],
+  "mon": [
+   "Weight, intake, muscle and functional measures"
+  ],
+  "refer": [
+   "As clinically indicated."
+  ],
+  "dx": null,
+  "nodx": "Not used as a malnutrition marker (ASPEN 2021). Note: one reference (StatPearls 2023) still describes prealbumin as a marker of acute change; OfficialCare follows the ASPEN position.",
+  "refs": [
+   "ASPENVP",
+   "ASPENVT",
+   "STAT"
+  ]
+ },
+ "na": {
+  "n": "Sodium",
+  "g": "el",
+  "u": [
+   "mmol/L",
+   "mEq/L"
+  ],
+  "syn": "Na sodium",
+  "crit": 1,
+  "low": [
+   "Low sodium may reflect water balance, fluid status, kidney or endocrine disease, or medicines (for example diuretics)."
+  ],
+  "high": [
+   "High sodium usually reflects water deficit (dehydration) or other clinical causes."
+  ],
+  "cannot": "Abnormal sodium reflects water balance more often than salt intake.",
+  "conf": [
+   "Fluid status, diuretics, lithium, kidney and endocrine disease."
+  ],
+  "ask": [
+   "Fluid intake and losses (vomiting, diarrhoea, sweating)",
+   "Medicines (diuretics, lithium)",
+   "Salt and fluid restrictions already in place"
+  ],
+  "act": [
+   "Severe or symptomatic abnormalities need urgent medical management; do not independently prescribe salt, fluid restriction or replacement."
+  ],
+  "mon": [
+   "Electrolytes as requested",
+   "Fluid balance"
+  ],
+  "refer": [
+   "Abnormal sodium with symptoms or a laboratory critical value: urgent clinical review."
+  ],
+  "dx": null,
+  "nodx": "Electrolyte abnormalities need medical management; record as an assessment finding.",
+  "refs": [
+   "MERCK",
+   "KDIGO"
+  ]
+ },
+ "k": {
+  "n": "Potassium",
+  "g": "el",
+  "u": [
+   "mmol/L",
+   "mEq/L"
+  ],
+  "syn": "K potassium hyperkalaemia hypokalaemia",
+  "crit": 1,
+  "low": [
+   "Low potassium may follow diarrhoea, vomiting, diuretics or refeeding; it can cause dangerous arrhythmias."
+  ],
+  "high": [
+   "High potassium may occur with kidney impairment and with ACE inhibitors, ARBs, potassium-sparing diuretics, potassium supplements or potassium-based salt substitutes; it can cause dangerous arrhythmias."
+  ],
+  "cannot": "Haemolysed samples can falsely raise potassium.",
+  "conf": [
+   "Kidney function, medicines, haemolysis, refeeding."
+  ],
+  "ask": [
+   "Medicines (ACE inhibitor, ARB, diuretic)",
+   "Potassium supplements or salt substitutes",
+   "Kidney function",
+   "Vomiting or diarrhoea",
+   "Intake of high-potassium foods"
+  ],
+  "act": [
+   "Tailor potassium food advice to the measured potassium, kidney function and medicines; avoid blanket restriction when results are within range.",
+   "Do not recommend potassium supplements or potassium-based salt substitutes without prescriber approval."
+  ],
+  "mon": [
+   "Potassium and kidney function as requested"
+  ],
+  "refer": [
+   "Abnormal potassium, especially with a laboratory critical value or symptoms: urgent clinical review."
+  ],
+  "dx": {
+   "high": "Altered nutrition-related laboratory values (potassium)",
+   "low": "Altered nutrition-related laboratory values (potassium)"
+  },
+  "refs": [
+   "KDIGO",
+   "ODSKP",
+   "WHOLSS",
+   "NCD"
+  ]
+ },
+ "cl": {
+  "n": "Chloride",
+  "g": "el",
+  "u": [
+   "mmol/L",
+   "mEq/L"
+  ],
+  "syn": "Cl chloride",
+  "low": [
+   "Low chloride may accompany vomiting or diuretics."
+  ],
+  "high": [
+   "High chloride may accompany dehydration or acid-base disturbance."
+  ],
+  "cannot": "Interpret with sodium and bicarbonate.",
+  "conf": [
+   "Fluid status, vomiting, diarrhoea."
+  ],
+  "ask": [
+   "Fluid losses"
+  ],
+  "act": [
+   "Medical management; record as an assessment finding."
+  ],
+  "mon": [
+   "Electrolytes"
+  ],
+  "refer": [
+   "Abnormal with symptoms: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Electrolyte abnormalities need medical management.",
+  "refs": [
+   "MERCK"
+  ]
+ },
+ "hco3": {
+  "n": "Bicarbonate",
+  "g": "el",
+  "u": [
+   "mmol/L",
+   "mEq/L"
+  ],
+  "syn": "bicarbonate HCO3 CO2",
+  "low": [
+   "Low bicarbonate may reflect metabolic acidosis (for example in kidney disease or diarrhoea)."
+  ],
+  "high": [
+   "High bicarbonate may reflect metabolic alkalosis (for example vomiting or diuretics)."
+  ],
+  "cannot": "It reflects acid-base balance, not nutrition.",
+  "conf": [
+   "Kidney function, vomiting, diarrhoea."
+  ],
+  "ask": [
+   "Fluid losses",
+   "Kidney disease"
+  ],
+  "act": [
+   "Medical management; record as an assessment finding."
+  ],
+  "mon": [
+   "Electrolytes"
+  ],
+  "refer": [
+   "Abnormal: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Acid-base disturbance needs medical management.",
+  "refs": [
+   "MERCK",
+   "KDIGO"
+  ]
+ },
+ "mg": {
+  "n": "Magnesium",
+  "g": "min",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "Mg magnesium",
+  "crit": 1,
+  "def": "Magnesium deficiency",
+  "low": [
+   "Low magnesium may occur with poor intake, diarrhoea, alcohol use, refeeding, diuretics or long-term PPI use; it can make low potassium or low calcium difficult to correct."
+  ],
+  "high": [
+   "High magnesium usually reflects kidney impairment or magnesium-containing medicines (for example antacids)."
+  ],
+  "cannot": "Serum magnesium may not reflect total body magnesium.",
+  "conf": [
+   "Kidney function, refeeding, medicines."
+  ],
+  "ask": [
+   "Diarrhoea",
+   "Alcohol",
+   "Diuretics or long-term PPI",
+   "Recent start of feeding after poor intake",
+   "Magnesium-containing antacids or laxatives"
+  ],
+  "act": [
+   "Screen refeeding risk before aggressive feeding; coordinate electrolyte management with the clinical team."
+  ],
+  "mon": [
+   "Magnesium, potassium, phosphate during refeeding"
+  ],
+  "refer": [
+   "Abnormal with symptoms or a laboratory critical value: urgent clinical review."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (magnesium)"
+  },
+  "refs": [
+   "ODSMG",
+   "MHRAPPI",
+   "ASPENRF"
+  ]
+ },
+ "ca": {
+  "n": "Calcium",
+  "g": "min",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "calcium adjusted calcium ionised calcium",
+  "crit": 1,
+  "low": [
+   "Low calcium may relate to low albumin (check adjusted or ionised calcium), vitamin D deficiency, low magnesium, kidney disease or other causes."
+  ],
+  "high": [
+   "High calcium needs clinical review (for example parathyroid disease, malignancy, excess vitamin D)."
+  ],
+  "cannot": "Interpretation depends on albumin and/or ionised calcium; consider vitamin D, PTH and kidney function.",
+  "conf": [
+   "Albumin, kidney function, magnesium, vitamin D."
+  ],
+  "ask": [
+   "Dairy and other calcium sources",
+   "Vitamin D status",
+   "Supplements"
+  ],
+  "act": [
+   "Supplementation is clinician-directed and must account for kidney disease."
+  ],
+  "mon": [
+   "Calcium (adjusted or ionised), vitamin D, kidney function"
+  ],
+  "refer": [
+   "Abnormal calcium, or a laboratory critical value: clinical review."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (calcium)"
+  },
+  "refs": [
+   "ODSD",
+   "ASPENRF",
+   "KDIGO"
+  ]
+ },
+ "po4": {
+  "n": "Phosphate",
+  "g": "min",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "phosphate phosphorus PO4",
+  "crit": 1,
+  "low": [
+   "Low phosphate may occur during refeeding in high-risk malnourished patients, and with alcohol use or malabsorption."
+  ],
+  "high": [
+   "High phosphate usually reflects kidney impairment."
+  ],
+  "cannot": "Interpret with kidney function and feeding history.",
+  "conf": [
+   "Kidney function, refeeding, binders."
+  ],
+  "ask": [
+   "Recent start of feeding after poor intake",
+   "Kidney disease",
+   "Phosphate-rich food intake (CKD)"
+  ],
+  "act": [
+   "Refeeding: cautious nutrition advancement with the clinical team.",
+   "CKD: individualise phosphate advice to stage, dialysis status and results."
+  ],
+  "mon": [
+   "Phosphate, potassium, magnesium during refeeding",
+   "Phosphate in CKD"
+  ],
+  "refer": [
+   "Low phosphate during refeeding or a laboratory critical value: urgent clinical review."
+  ],
+  "dx": {
+   "low": "Altered nutrition-related laboratory values (phosphate)",
+   "high": "Altered nutrition-related laboratory values (phosphate)"
+  },
+  "refs": [
+   "ASPENRF",
+   "KDOQI",
+   "NCD"
+  ]
+ },
+ "ur": {
+  "n": "Urea / BUN",
+  "g": "ren",
+  "u": [
+   "mmol/L",
+   "mg/dL"
+  ],
+  "syn": "urea BUN blood urea nitrogen",
+  "low": [
+   "Low urea may reflect low protein intake, liver disease or overhydration."
+  ],
+  "high": [
+   "Raised urea may reflect dehydration, high protein intake, catabolism, gastrointestinal bleeding or reduced kidney function."
+  ],
+  "cannot": "Urea is affected by hydration, protein intake, catabolism and kidney function; it cannot assess protein status on its own.",
+  "conf": [
+   "Hydration, protein intake, catabolism, corticosteroids."
+  ],
+  "ask": [
+   "Fluid intake and losses",
+   "Protein intake",
+   "Kidney disease"
+  ],
+  "act": [
+   "Individualise protein and fluid plans to kidney function, dialysis status and nutritional status; avoid blanket protein restriction or high-protein prescriptions."
+  ],
+  "mon": [
+   "Urea, creatinine and eGFR as requested"
+  ],
+  "refer": [
+   "Rising urea or creatinine: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Kidney markers guide the plan; record as assessment findings.",
+  "refs": [
+   "KDIGO",
+   "KDOQI"
+  ]
+ },
+ "cr": {
+  "n": "Serum creatinine",
+  "g": "ren",
+  "u": [
+   "µmol/L",
+   "mg/dL"
+  ],
+  "syn": "creatinine",
+  "low": [
+   "Low creatinine can reflect low muscle mass, not necessarily excellent kidney function."
+  ],
+  "high": [
+   "Raised creatinine may reflect reduced kidney function, dehydration or high muscle mass."
+  ],
+  "cannot": "Creatinine depends on muscle mass, age and hydration.",
+  "conf": [
+   "Muscle mass, hydration, amputation, pregnancy."
+  ],
+  "ask": [
+   "Muscle mass and weight change",
+   "Fluid status",
+   "Kidney disease"
+  ],
+  "act": [
+   "Individualise protein, potassium, phosphate, sodium and fluid plans to CKD stage and results."
+  ],
+  "mon": [
+   "Creatinine and eGFR"
+  ],
+  "refer": [
+   "Rising creatinine: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Record as an assessment finding.",
+  "refs": [
+   "KDIGO",
+   "KDOQI"
+  ]
+ },
+ "egfr": {
+  "n": "eGFR (as reported by the laboratory)",
+  "g": "ren",
+  "u": [
+   "mL/min/1.73 m²"
+  ],
+  "syn": "eGFR GFR kidney function",
+  "low": [
+   "Low eGFR indicates reduced kidney function; CKD staging uses eGFR over time (MSTG 21.6; KDIGO)."
+  ],
+  "high": [
+   "No nutrition action is implied by a high eGFR."
+  ],
+  "cannot": "eGFR equations depend on creatinine and therefore on muscle mass.",
+  "conf": [
+   "Low muscle mass overestimates kidney function."
+  ],
+  "ask": [
+   "As for creatinine"
+  ],
+  "act": [
+   "Individualise protein, potassium, phosphate, sodium and fluid plans to CKD stage, dialysis status and nutritional status."
+  ],
+  "mon": [
+   "eGFR over time"
+  ],
+  "refer": [
+   "Falling eGFR: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Record as an assessment finding; CKD is a medical diagnosis.",
+  "refs": [
+   "KDIGO",
+   "KDOQI",
+   "MSTG"
+  ]
+ },
+ "alt": {
+  "n": "ALT",
+  "g": "liv",
+  "u": [
+   "U/L",
+   "IU/L"
+  ],
+  "syn": "ALT alanine aminotransferase SGPT liver",
+  "low": [
+   "No nutrition meaning."
+  ],
+  "high": [
+   "Raised ALT suggests hepatocellular injury (for example fatty liver disease, hepatitis, alcohol, medicines or herbal products)."
+  ],
+  "cannot": "Liver enzymes do not measure nutritional status.",
+  "conf": [
+   "Medicines, herbal products, alcohol, muscle injury."
+  ],
+  "ask": [
+   "Alcohol",
+   "Medicines and herbal products",
+   "Metabolic risk (weight, diabetes)",
+   "Weight change"
+  ],
+  "act": [
+   "Refer for diagnosis; support weight management where metabolic liver disease is suspected. Avoid unsupervised protein restriction in liver disease."
+  ],
+  "mon": [
+   "Liver tests as requested",
+   "Weight"
+  ],
+  "refer": [
+   "Abnormal liver tests: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Liver tests do not establish a nutrition diagnosis.",
+  "refs": [
+   "ESPLIV",
+   "AASLD"
+  ]
+ },
+ "ast": {
+  "n": "AST",
+  "g": "liv",
+  "u": [
+   "U/L",
+   "IU/L"
+  ],
+  "syn": "AST aspartate aminotransferase SGOT",
+  "low": [
+   "No nutrition meaning."
+  ],
+  "high": [
+   "Raised AST suggests liver or muscle injury."
+  ],
+  "cannot": "Liver enzymes do not measure nutritional status.",
+  "conf": [
+   "Muscle injury, haemolysis, alcohol."
+  ],
+  "ask": [
+   "As for ALT"
+  ],
+  "act": [
+   "As for ALT."
+  ],
+  "mon": [
+   "Liver tests"
+  ],
+  "refer": [
+   "Abnormal: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Liver tests do not establish a nutrition diagnosis.",
+  "refs": [
+   "ESPLIV",
+   "AASLD"
+  ]
+ },
+ "alp": {
+  "n": "Alkaline phosphatase (ALP)",
+  "g": "liv",
+  "u": [
+   "U/L",
+   "IU/L"
+  ],
+  "syn": "ALP alkaline phosphatase",
+  "low": [
+   "No specific nutrition meaning is assumed; discuss unexpected values with the clinician."
+  ],
+  "high": [
+   "Raised ALP may suggest cholestasis or bone disease; it is physiologically higher in growing children and in pregnancy."
+  ],
+  "cannot": "Liver tests do not directly measure nutritional status.",
+  "conf": [
+   "Growth (children), pregnancy, bone disease."
+  ],
+  "ask": [
+   "Fat-soluble vitamin risk in cholestasis",
+   "Bone health"
+  ],
+  "act": [
+   "Assess fat-soluble vitamin risk in cholestasis; refer for diagnosis."
+  ],
+  "mon": [
+   "Liver tests"
+  ],
+  "refer": [
+   "Abnormal: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Liver tests do not establish a nutrition diagnosis.",
+  "refs": [
+   "ESPLIV",
+   "AASLD"
+  ]
+ },
+ "ggt": {
+  "n": "Gamma-glutamyl transferase (GGT)",
+  "g": "liv",
+  "u": [
+   "U/L",
+   "IU/L"
+  ],
+  "syn": "GGT gamma GT",
+  "low": [
+   "No nutrition meaning."
+  ],
+  "high": [
+   "Raised GGT may reflect cholestasis, alcohol or medicines."
+  ],
+  "cannot": "GGT does not measure nutritional status.",
+  "conf": [
+   "Alcohol, enzyme-inducing medicines."
+  ],
+  "ask": [
+   "Alcohol",
+   "Medicines"
+  ],
+  "act": [
+   "Assess alcohol and medicines; refer for diagnosis."
+  ],
+  "mon": [
+   "Liver tests"
+  ],
+  "refer": [
+   "Abnormal: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Liver tests do not establish a nutrition diagnosis.",
+  "refs": [
+   "ESPLIV",
+   "AASLD"
+  ]
+ },
+ "bil": {
+  "n": "Bilirubin",
+  "g": "liv",
+  "u": [
+   "µmol/L",
+   "mg/dL"
+  ],
+  "syn": "bilirubin jaundice",
+  "low": [
+   "No nutrition meaning."
+  ],
+  "high": [
+   "Raised bilirubin may reflect liver disease, cholestasis or haemolysis."
+  ],
+  "cannot": "Bilirubin does not measure nutritional status.",
+  "conf": [
+   "Haemolysis (for example malaria, sickle cell), fasting."
+  ],
+  "ask": [
+   "Signs of decompensation (ascites, confusion)",
+   "Fat-soluble vitamin risk in cholestasis"
+  ],
+  "act": [
+   "Refer for diagnosis; assess sarcopenia and adequate energy and protein in chronic liver disease."
+  ],
+  "mon": [
+   "Liver tests"
+  ],
+  "refer": [
+   "Jaundice: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Liver tests do not establish a nutrition diagnosis.",
+  "refs": [
+   "ESPLIV",
+   "AASLD"
+  ]
+ },
+ "tsh": {
+  "n": "TSH",
+  "g": "thy",
+  "u": [
+   "mIU/L",
+   "µIU/mL"
+  ],
+  "syn": "TSH thyroid stimulating hormone",
+  "low": [
+   "Low TSH with high free T4 may suggest hyperthyroidism."
+  ],
+  "high": [
+   "High TSH with low free T4 commonly suggests primary hypothyroidism."
+  ],
+  "cannot": "Interpretation depends on free T4, pregnancy, illness, medicines and pituitary disease.",
+  "conf": [
+   "Pregnancy (trimester-specific ranges), acute illness, medicines."
+  ],
+  "ask": [
+   "Iodine exposure: iodised salt and any iodine or kelp supplements",
+   "Levothyroxine timing in relation to food, calcium and iron"
+  ],
+  "act": [
+   "Avoid recommending iodine or kelp supplements without a diagnosis; coordinate levothyroxine timing with food and minerals with the prescriber. Malawi: households should use iodised salt (IYCN policy; MSTG 6.2.3)."
+  ],
+  "mon": [
+   "TSH and free T4 as requested",
+   "Weight"
+  ],
+  "refer": [
+   "Abnormal thyroid tests: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Thyroid disease is a medical diagnosis; record as an assessment finding.",
+  "refs": [
+   "ATA",
+   "ODSZC",
+   "MSTG"
+  ]
+ },
+ "ft4": {
+  "n": "Free T4",
+  "g": "thy",
+  "u": [
+   "pmol/L",
+   "ng/dL"
+  ],
+  "syn": "FT4 free thyroxine T4",
+  "low": [
+   "Low free T4 with high TSH commonly suggests primary hypothyroidism."
+  ],
+  "high": [
+   "High free T4 with low TSH may suggest hyperthyroidism."
+  ],
+  "cannot": "Interpret with TSH and clinical context.",
+  "conf": [
+   "Pregnancy, illness, medicines (including levothyroxine timing)."
+  ],
+  "ask": [
+   "As for TSH"
+  ],
+  "act": [
+   "As for TSH."
+  ],
+  "mon": [
+   "Thyroid tests"
+  ],
+  "refer": [
+   "Abnormal: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Thyroid disease is a medical diagnosis.",
+  "refs": [
+   "ATA"
+  ]
+ },
+ "tp": {
+  "n": "Total protein (serum)",
+  "g": "prot",
+  "u": [
+   "g/L",
+   "g/dL"
+  ],
+  "syn": "total protein serum protein globulin a/g ratio",
+  "low": [
+   "Low total protein can occur with liver disease, kidney losses, malabsorption or malnutrition, and with fluid overload."
+  ],
+  "high": [
+   "High total protein can occur with dehydration, chronic infection or inflammation, or abnormal globulins (for example myeloma): clinical review."
+  ],
+  "cannot": "Total protein is NOT a measure of protein intake or protein nutritional status: it mostly reflects albumin and globulins, which change with illness, inflammation, liver and kidney function and hydration.",
+  "conf": [
+   "Hydration, inflammation, liver and kidney disease, pregnancy, globulin disorders."
+  ],
+  "ask": [
+   "Weight change and intake",
+   "Oedema or dehydration",
+   "Liver or kidney disease",
+   "Recent infection"
+  ],
+  "act": [
+   "Assess malnutrition with validated criteria (weight change, intake, muscle and fat loss, function), not with total protein."
+  ],
+  "mon": [
+   "Weight, intake and functional measures"
+  ],
+  "refer": [
+   "High total protein without a known cause, or low total protein with oedema: clinical review."
+  ],
+  "dx": null,
+  "nodx": "Total protein is not used as a malnutrition marker: record it as an assessment finding only.",
+  "refs": [
+   "MLTP",
+   "ASPENVP",
+   "KR7"
+  ]
+ },
+ "uacr": {
+  "n": "Urine albumin-to-creatinine ratio (uACR)",
+  "g": "ren",
+  "u": [
+   "mg/mmol",
+   "mg/g"
+  ],
+  "syn": "uacr acr microalbumin albuminuria urine albumin proteinuria",
+  "low": [
+   "A result within the laboratory range does not exclude kidney disease on its own."
+  ],
+  "high": [
+   "Raised urine albumin can be a sign of kidney damage, especially with diabetes or high blood pressure; exercise, fever, infection and dehydration can raise it temporarily."
+  ],
+  "cannot": "One raised result does not diagnose kidney disease: persistence on repeat testing and eGFR are needed (clinician decision).",
+  "conf": [
+   "Urinary tract infection, fever, heavy exercise, menstruation, dehydration."
+  ],
+  "ask": [
+   "Diabetes or high blood pressure",
+   "Recent infection, fever or heavy exercise",
+   "Salt and protein intake pattern"
+  ],
+  "act": [
+   "Support blood pressure and glucose goals set by the clinical team with diet (sodium, overall diet quality).",
+   "Protein advice in kidney disease follows the renal guidance and the clinician."
+  ],
+  "mon": [
+   "uACR and eGFR as ordered"
+  ],
+  "refer": [
+   "Raised uACR: clinician to repeat and assess kidney function."
+  ],
+  "dx": null,
+  "nodx": "Record as an assessment finding; any kidney diagnosis is made by the clinician.",
+  "refs": [
+   "KDIGO",
+   "MLUP",
+   "KR7"
+  ]
+ }
+}

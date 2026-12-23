@@ -1,0 +1,305 @@
+{
+ "groups": {
+  "cbc": "Full blood count",
+  "iron": "Iron studies",
+  "vit": "Vitamins",
+  "trace": "Trace elements",
+  "gly": "Glucose and HbA1c",
+  "lip": "Lipid profile",
+  "inf": "Inflammation",
+  "prot": "Serum proteins",
+  "el": "Electrolytes",
+  "min": "Minerals",
+  "ren": "Kidney function",
+  "liv": "Liver tests",
+  "thy": "Thyroid"
+ },
+ "contexts": {
+  "inflam": "Acute illness, infection or inflammation",
+  "ckd": "Kidney disease or dialysis",
+  "liver": "Liver disease",
+  "transf": "Blood transfusion in the last 3 months",
+  "hbvar": "Sickle cell disease or other haemoglobin variant",
+  "fluid": "Dehydration, oedema or fluid overload",
+  "refeed": "Starting or increasing feeding after poor intake (refeeding risk)",
+  "diab": "Diabetes",
+  "alcohol": "Harmful alcohol use"
+ },
+ "contextNotes": {
+  "inflam": [
+   "fer",
+   "fe",
+   "tibc",
+   "tsat",
+   "zn",
+   "cu",
+   "alb",
+   "pab",
+   "b12",
+   "fol",
+   "vitd",
+   "hb",
+   "Inflammation recorded: inflammation can lower circulating iron, zinc, folate, vitamin B12 and albumin, and raise ferritin and copper, independent of body stores. Do not diagnose a deficiency from one low plasma value during acute inflammation.",
+   [
+    "BERGER",
+    "ASPENVP"
+   ]
+  ],
+  "ckd": [
+   "a1c",
+   "cr",
+   "egfr",
+   "ur",
+   "k",
+   "po4",
+   "ca",
+   "mg",
+   "hb",
+   "vitd",
+   "alb",
+   "Kidney disease recorded: interpretation and nutrition plans depend on CKD stage, dialysis status and medicines. HbA1c can be misleading in advanced kidney disease.",
+   [
+    "KDIGO",
+    "KDOQI",
+    "ADA"
+   ]
+  ],
+  "liver": [
+   "alb",
+   "pab",
+   "alt",
+   "ast",
+   "alp",
+   "ggt",
+   "bil",
+   "vitd",
+   "fer",
+   "Liver disease recorded: liver disease lowers albumin and prealbumin and changes several markers; avoid unsupervised protein restriction.",
+   [
+    "ASPENVP",
+    "ESPLIV"
+   ]
+  ],
+  "transf": [
+   "hb",
+   "hct",
+   "mcv",
+   "mch",
+   "rdw",
+   "a1c",
+   "fer",
+   "fe",
+   "tsat",
+   "Recent transfusion recorded: haemoglobin, red-cell indices, iron studies and HbA1c may not reflect the patient’s own status.",
+   [
+    "ADA",
+    "BERGER"
+   ]
+  ],
+  "hbvar": [
+   "a1c",
+   "hb",
+   "mcv",
+   "mch",
+   "Haemoglobin variant recorded: HbA1c can be misleading with haemoglobin variants and altered red-cell turnover; red-cell indices need specialist interpretation.",
+   [
+    "ADA"
+   ]
+  ],
+  "fluid": [
+   "na",
+   "k",
+   "cl",
+   "alb",
+   "pab",
+   "hb",
+   "hct",
+   "ur",
+   "cr",
+   "Fluid status recorded: dehydration concentrates, and fluid overload dilutes, several results (for example sodium, albumin, haemoglobin and urea). Interpret with fluid balance.",
+   [
+    "STAT",
+    "ASPENVP"
+   ]
+  ],
+  "refeed": [
+   "po4",
+   "k",
+   "mg",
+   "Refeeding risk recorded: phosphate, potassium and magnesium can fall when feeding starts in high-risk malnourished patients. Coordinate cautious advancement, thiamine and electrolyte management with the clinical team.",
+   [
+    "ASPENRF"
+   ]
+  ],
+  "diab": [
+   "glu",
+   "a1c",
+   "tg",
+   "Diabetes recorded: interpret glucose and HbA1c against the patient’s individual targets set by the treating clinician.",
+   [
+    "ADA"
+   ]
+  ],
+  "alcohol": [
+   "mcv",
+   "alt",
+   "ast",
+   "ggt",
+   "fol",
+   "tg",
+   "mg",
+   "Harmful alcohol use recorded: alcohol can raise MCV, liver enzymes and triglycerides and worsen thiamine, folate and magnesium status.",
+   [
+    "MERCK"
+   ]
+  ]
+ },
+ "safety": [
+  "Do not diagnose a nutrient deficiency or malnutrition from one laboratory value alone.",
+  "OfficialCare uses only the reference range printed by the reporting laboratory; no universal normal range is built in.",
+  "Age, sex, pregnancy, children’s age-specific ranges and test method change interpretation.",
+  "Medicine interactions are shown as \"possible interaction: verify the exact medicine and product\", never as instructions to stop foods or medicines.",
+  "OfficialCare never recommends starting, stopping or changing a prescription medicine or high-dose supplement: escalate to the prescriber or pharmacist.",
+  "Urgent or critical values follow the local laboratory’s critical-value policy: arrange immediate clinical review. OfficialCare does not create critical thresholds.",
+  "Use trends and context: inflammation (CRP), hydration, kidney and liver function, pregnancy, recent transfusion, haemoglobin variants and medicines.",
+  "Nutrition Care Process: assessment, then nutrition diagnosis (PES only when supported), intervention, monitoring and evaluation.",
+  "Albumin and prealbumin are not stand-alone malnutrition markers or targets for protein supplementation.",
+  "Local food examples (beans, peas, groundnuts, fish, eggs, meat, leafy vegetables, fruits, fortified foods) are individualised for disease, affordability, availability and safety."
+ ],
+ "positions": {
+  "low": "Below laboratory range",
+  "high": "Above laboratory range",
+  "in": "Within laboratory range",
+  "none": "No laboratory range entered"
+ },
+ "deficiency": {
+  "possible": "Possible deficiency: not confirmed",
+  "confirmed": "Confirmed by the treating clinician",
+  "unlikely": "Not supported after clinical review"
+ },
+ "etiology": "[etiology: to be completed by the clinician]",
+ "inflammation": [
+  "fer",
+  "fe",
+  "tibc",
+  "tsat",
+  "zn",
+  "cu",
+  "alb",
+  "pab",
+  "b12",
+  "fol",
+  "vitd"
+ ],
+ "sexDependent": [
+  "hb",
+  "hct",
+  "fer",
+  "cr",
+  "fe"
+ ],
+ "aliases": {
+  "warfarin": [
+   "coumadin"
+  ],
+  "levo": [
+   "thyroxine",
+   "eltroxin",
+   "synthroid"
+  ],
+  "metformin": [
+   "glucophage"
+  ],
+  "raas": [
+   "aldactone"
+  ],
+  "diur": [
+   "frusemide",
+   "lasix",
+   "hctz"
+  ],
+  "inh": [
+   "inh",
+   "ipt",
+   "tpt",
+   "rhze",
+   "rhz",
+   "3hp"
+  ],
+  "orlistat": [
+   "xenical"
+  ],
+  "lithium": [
+   "priadel",
+   "camcolit"
+  ],
+  "dtg": [
+   "dtg",
+   "tld"
+  ],
+  "aed": [
+   "phenobarbitone"
+  ],
+  "rif": [
+   "rhze",
+   "rh",
+   "rifampin",
+   "rifinah"
+  ],
+  "pza": [
+   "rhze",
+   "pza"
+  ],
+  "emb": [
+   "rhze",
+   "emb"
+  ],
+  "efv": [
+   "tle",
+   "efv"
+  ],
+  "tdf": [
+   "tld",
+   "tle",
+   "tdf"
+  ],
+  "lpvr": [
+   "lpv/r",
+   "kaletra",
+   "aluvia"
+  ],
+  "sxt": [
+   "cpt",
+   "bactrim",
+   "septrin",
+   "cotrimoxazole"
+  ],
+  "mtz": [
+   "flagyl"
+  ],
+  "sulf": [
+   "daonil"
+  ],
+  "ins": [
+   "actrapid",
+   "insulatard",
+   "mixtard"
+  ],
+  "antac": [
+   "maalox",
+   "gelusil"
+  ],
+  "nsaid": [
+   "brufen"
+  ],
+  "asa": [
+   "disprin"
+  ]
+ },
+ "glucoseTiming": {
+  "fasting": "fasting",
+  "random": "random",
+  "post": "2 hours after a meal",
+  "unk": "timing not recorded"
+ }
+}

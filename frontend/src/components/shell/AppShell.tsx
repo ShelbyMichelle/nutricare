@@ -14,7 +14,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/components/auth/AuthContext";
 import NavLinks, { BrandMark } from "@/components/shell/NavLinks";
-import TrialBadge from "@/components/shell/TrialBadge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,6 +26,7 @@ import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { bottomNavFor } from "@/lib/nav";
 import { cn } from "@/lib/utils";
+import { HelpContact } from "@/components/help-contact";
 
 function initials(name: string) {
   return (name || "N C")
@@ -46,7 +46,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
     role,
     roleMeta,
     profile,
-    subscription,
     user,
     isAdmin,
     needsOnboarding,
@@ -85,7 +84,6 @@ export default function AppShell({ children }: { children: ReactNode }) {
           <NavLinks role={role} isAdmin={isAdmin} />
         </div>
         <div className="space-y-3 border-t border-border/70 p-4">
-          {!isAdmin && subscription && <TrialBadge subscription={subscription} />}
           <p className="px-1 text-[10.5px] leading-relaxed text-muted-foreground">
             Clinical decision support only. Not a substitute for professional
             judgement.
@@ -102,10 +100,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
         >
           <Menu className="h-[18px] w-[18px]" />
         </button>
-        <BrandMark compact />
-        <span className="truncate font-display text-[15px] font-semibold text-primary">
-          NutriCare
-        </span>
+        <BrandMark />
         <div className="flex shrink-0 items-center gap-1.5">
           <span
             className={cn(
@@ -143,18 +138,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
             />
           </div>
           <div className="border-t border-border/70 p-4">
-            {!isAdmin && subscription ? (
-              <TrialBadge subscription={subscription} />
-            ) : (
-              <p className="text-[11px] text-muted-foreground">
-                Administrator account
-              </p>
-            )}
+            <p className="text-[11px] text-muted-foreground">
+              Free for everyone. No patient records are kept.
+            </p>
           </div>
         </SheetContent>
       </Sheet>
 
-      <div className="lg:pl-[264px]">
+      <div className="lg:pl-[264px] print:pl-0">
         <div className="hidden items-center justify-between gap-4 border-b border-border/60 bg-white/50 px-8 py-3.5 backdrop-blur print:hidden lg:flex">
           <p className="flex items-center gap-2 text-xs text-muted-foreground">
             <span
@@ -196,8 +187,8 @@ export default function AppShell({ children }: { children: ReactNode }) {
                   </span>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem onClick={() => router.push("/subscription")}>
-                  <Sparkles className="mr-2 h-4 w-4" /> Plans & trial
+                <DropdownMenuItem onClick={() => router.push("/support")}>
+                  <Sparkles className="mr-2 h-4 w-4" /> Support OfficialCare
                 </DropdownMenuItem>
                 <DropdownMenuItem onClick={() => router.push("/settings")}>
                   <Settings className="mr-2 h-4 w-4" /> Settings & privacy
@@ -211,13 +202,13 @@ export default function AppShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-14 lg:pt-8">
+        <main className="mx-auto w-full max-w-6xl px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-14 lg:pt-8 print:max-w-none print:p-0">
           {children}
         </main>
 
         <footer className="mx-auto w-full max-w-6xl px-4 pb-24 pt-2 text-center text-[11px] text-muted-foreground print:hidden sm:px-6 lg:pb-10">
           <p>
-            NutriCare · Nutrition care platform for Malawi ·{" "}
+            OfficialCare · Clinical nutrition care for Malawi. No patient records are kept ·{" "}
             <Link
               href="/about"
               className="font-medium text-primary underline-offset-2 hover:underline"
@@ -225,7 +216,10 @@ export default function AppShell({ children }: { children: ReactNode }) {
               About & privacy
             </Link>
           </p>
-          <p className="mt-1">Developed by Apatsa Kabondo</p>
+          <p className="mt-1">OfficialCare by Apatsa Kabondo</p>
+          <p className="mt-1">
+            <HelpContact />
+          </p>
         </footer>
       </div>
 

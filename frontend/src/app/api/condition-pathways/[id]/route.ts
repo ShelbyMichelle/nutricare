@@ -4,7 +4,7 @@ import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { writeAuditLog } from "@/lib/audit.server";
 import { db } from "@/lib/db";
 import { conditionPathways } from "@/lib/schema";

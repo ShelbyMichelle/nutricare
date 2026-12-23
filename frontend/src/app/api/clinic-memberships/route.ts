@@ -12,7 +12,7 @@ import { db } from "@/lib/db";
 import {
   getClinicAdminClinicId,
   isAdminUser,
-} from "@/lib/patient-access";
+} from "@/lib/access";
 import { clinicMemberships, userProfiles, users } from "@/lib/schema";
 
 const CreateSchema = z

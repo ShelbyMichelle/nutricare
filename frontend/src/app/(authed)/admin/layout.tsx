@@ -6,8 +6,10 @@ import type { ReactNode } from "react";
 import { ShieldAlert } from "lucide-react";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { cn } from "@/lib/utils";
+import { FREE_FOR_EVERYONE } from "@/lib/free";
 
-const TABS: Array<{ to: string; label: string; exact?: boolean }> = [
+// While the app is free, the payment and plan tabs are hidden (their pages stay for later).
+const ALL_TABS: Array<{ to: string; label: string; exact?: boolean }> = [
   { to: "/admin", label: "Overview", exact: true },
   { to: "/admin/payments", label: "Payments" },
   { to: "/admin/users", label: "Users & roles" },
@@ -19,6 +21,7 @@ const TABS: Array<{ to: string; label: string; exact?: boolean }> = [
   { to: "/admin/content", label: "Content" },
   { to: "/admin/audit", label: "Audit & requests" },
 ];
+const TABS = FREE_FOR_EVERYONE ? ALL_TABS.filter((t) => t.to !== "/admin/payments" && t.to !== "/admin/plans") : ALL_TABS;
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   const { isAdmin, isLoading } = useWorkspace();

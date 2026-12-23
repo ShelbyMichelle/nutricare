@@ -1,23 +1,24 @@
 import type { ComponentType } from "react";
 import {
   Activity,
+  Apple,
+  Baby,
   BookOpenCheck,
   Building2,
-  CalendarClock,
   CalendarDays,
   Calculator,
-  FileBarChart2,
-  GraduationCap,
-  HeartPulse,
+  FlaskConical,
+  Heart,
   Info,
   LayoutDashboard,
+  LineChart,
+  Milk,
+  PlayCircle,
+  Salad,
+  Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   Stethoscope,
-  UtensilsCrossed,
-  Users,
-  Wallet,
 } from "lucide-react";
 
 export const ROLES = [
@@ -37,20 +38,6 @@ export const WORKSPACE_ROLES = [
   "clinic_admin",
 ] as const;
 
-export const HEALTH_FOCUS_OPTIONS = [
-  { value: "general_wellness", label: "General healthy eating" },
-  { value: "diabetes", label: "Diabetes" },
-  { value: "weight_loss", label: "Weight loss" },
-  { value: "weight_gain", label: "Weight gain" },
-  { value: "heart_health", label: "Heart health" },
-  { value: "pregnancy", label: "Nutrition during pregnancy" },
-  { value: "child_nutrition", label: "Child nutrition" },
-  { value: "sports", label: "Sports nutrition" },
-  { value: "other", label: "Another health goal" },
-] as const;
-
-export type HealthFocus = (typeof HEALTH_FOCUS_OPTIONS)[number]["value"];
-
 export const ROLE_META: Record<
   AppRole,
   { label: string; short: string; blurb: string }
@@ -58,22 +45,22 @@ export const ROLE_META: Record<
   professional: {
     label: "Dietitian / Nutritionist",
     short: "Dietitian",
-    blurb: "Full clinical workspace: patients, ADIME, reports.",
+    blurb: "Clinical tools: formulas, meal plans, food data and guides. No patient records are kept.",
   },
   student: {
     label: "Nutrition & Dietetics Student",
     short: "Student",
-    blurb: "Formula tutorials, simulated cases, and practice ADIME.",
+    blurb: "Assessment tools, foods, education and the knowledge hub for study.",
   },
   patient: {
     label: "Patient",
     short: "Patient",
-    blurb: "Your plan, food and water logs, weight progress and reminders.",
+    blurb: "Nutrition guides and Malawian food information. No health records are kept.",
   },
   clinic_admin: {
     label: "Clinic Administrator",
     short: "Clinic admin",
-    blurb: "Oversee your clinic's patient load and care team.",
+    blurb: "Manage your clinic team and review meal plans.",
   },
   admin: {
     label: "Platform Administrator",
@@ -113,98 +100,56 @@ export type NavGroup = {
   items: NavItem[];
 };
 
+/** Menus in the same groups as the OfficialCare Next.js edition. */
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: "Workspace",
     items: [
-      { to: "/", label: "Dashboard", icon: LayoutDashboard, roles: ALL },
-      {
-        to: "/patients",
-        label: "Patients & ADIME",
-        icon: Users,
-        roles: ["professional", "clinic_admin", "admin"],
-      },
-      {
-        to: "/appointments",
-        label: "Appointments",
-        icon: CalendarClock,
-        roles: ["professional", "clinic_admin", "admin"],
-      },
-      {
-        to: "/clinic",
-        label: "Clinic team",
-        icon: Building2,
-        roles: ["clinic_admin", "admin"],
-      },
-      {
-        to: "/intelligence",
-        label: "Programme intelligence",
-        icon: FileBarChart2,
-        roles: ["professional", "clinic_admin", "admin"],
-      },
-      { to: "/portal", label: "My care", icon: HeartPulse, roles: ["patient"] },
-      {
-        to: "/clinical",
-        label: "Clinical modules",
-        icon: Stethoscope,
-        roles: CLINICAL,
-      },
-      {
-        to: "/recipes",
-        label: "Recipe calculator",
-        icon: UtensilsCrossed,
-        roles: CLINICAL,
-      },
-      {
-        to: "/meal-plans",
-        label: "Meal planner",
-        icon: CalendarDays,
-        roles: CLINICAL,
-      },
-      {
-        to: "/learning",
-        label: "Learning & practice",
-        icon: GraduationCap,
-        roles: ["student", "professional", "admin"],
-      },
+      { to: "/", label: "Home", icon: LayoutDashboard, roles: ALL },
+      { to: "/clinic", label: "Clinic team", icon: Building2, roles: ["clinic_admin", "admin"] },
     ],
   },
   {
-    label: "Knowledge base",
+    label: "Assess",
     items: [
-      { to: "/formulas", label: "Formula library", icon: Calculator, roles: ALL },
-      { to: "/foods", label: "Food database", icon: Activity, roles: ALL },
-      {
-        to: "/education",
-        label: "Education library",
-        icon: BookOpenCheck,
-        roles: ALL,
-      },
+      { to: "/assessment/adult", label: "Adult assessment", icon: Stethoscope, roles: CLINICAL },
+      { to: "/assessment/child", label: "Child assessment", icon: Baby, roles: CLINICAL },
+      { to: "/growth", label: "Growth (WHO z-scores)", icon: LineChart, roles: CLINICAL },
+      { to: "/child-formulas", label: "Child formulas", icon: Milk, roles: CLINICAL },
+      { to: "/formulas", label: "Formula library", icon: Calculator, roles: CLINICAL },
+    ],
+  },
+  {
+    label: "Food and meal plans",
+    items: [
+      { to: "/foods", label: "Foods", icon: Apple, roles: ALL },
+      { to: "/meal-plan", label: "Meal plan", icon: Salad, roles: ALL },
+      { to: "/meal-plans", label: "Saved meal plans", icon: CalendarDays, roles: CLINICAL },
+      { to: "/food-database", label: "Food database", icon: Activity, roles: ["admin"] },
+    ],
+  },
+  {
+    label: "Knowledge",
+    items: [
+      { to: "/knowledge-hub", label: "Knowledge hub", icon: Search, roles: ALL },
+      { to: "/labs", label: "Labs and medicines", icon: FlaskConical, roles: CLINICAL },
+      { to: "/education", label: "Education", icon: BookOpenCheck, roles: ALL },
+    ],
+  },
+  {
+    label: "Help",
+    items: [
+      { to: "/learn", label: "Learning Centre", icon: PlayCircle, roles: ALL },
+      { to: "/support", label: "Support OfficialCare", icon: Heart, roles: ALL },
+      { to: "/about", label: "About OfficialCare", icon: Info, roles: ALL },
+      { to: "/privacy", label: "Privacy policy", icon: ShieldCheck, roles: ALL },
     ],
   },
   {
     label: "Account",
     items: [
-      {
-        to: "/subscription",
-        label: "Plans & trial",
-        icon: Sparkles,
-        roles: ["professional", "student", "patient", "clinic_admin"],
-      },
-      {
-        to: "/payment",
-        label: "Manual payment",
-        icon: Wallet,
-        roles: ["professional", "student", "patient", "clinic_admin"],
-      },
-      {
-        to: "/admin",
-        label: "Administration",
-        icon: ShieldCheck,
-        roles: ["admin"],
-      },
+      { to: "/admin", label: "Administration", icon: ShieldCheck, roles: ["admin"] },
       { to: "/settings", label: "Settings", icon: Settings, roles: ALL },
-      { to: "/about", label: "About", icon: Info, roles: ALL },
     ],
   },
 ];
@@ -222,14 +167,7 @@ export function navGroupsFor(role: string, isAdmin = false) {
 
 export function bottomNavFor(role: string, isAdmin = false) {
   const flat = navGroupsFor(role, isAdmin).flatMap((group) => group.items);
-  const preferred = [
-    "/",
-    "/patients",
-    "/portal",
-    "/formulas",
-    "/learning",
-    "/settings",
-  ];
+  const preferred = ["/", "/assessment/adult", "/assessment/child", "/foods", "/meal-plan", "/education", "/knowledge-hub"];
   return preferred
     .map((path) => flat.find((item) => item.to === path))
     .filter((item): item is NavItem => Boolean(item))

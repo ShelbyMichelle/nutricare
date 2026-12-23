@@ -323,7 +323,7 @@ export const PAEDIATRIC_FORMULAS: FormulaDefinition[] = [
       result: "45 g/day",
     },
     reference:
-      "ASPEN paediatric critical-care / nutrition support guidance as summarised on the NutriCare clinical slide (protein g/kg/day by age).",
+      "ASPEN paediatric critical-care / nutrition support guidance as summarised on the OfficialCare clinical slide (protein g/kg/day by age).",
     applicability:
       "Hospitalised or metabolically stressed children when the treating professional selects the ASPEN age band and, for 2–13 years, documents the dose within 1.5–2.0 g/kg/day.",
     limitations:
@@ -451,7 +451,7 @@ export const PAEDIATRIC_FORMULAS: FormulaDefinition[] = [
       result: "1062.5 kcal/day REE",
     },
     reference:
-      "WHO. Energy and protein requirements. Report of a Joint FAO/WHO/UNU Expert Consultation. WHO Technical Report Series 724. Geneva: WHO; 1985 (paediatric equations as on the NutriCare clinical slide).",
+      "WHO. Energy and protein requirements. Report of a Joint FAO/WHO/UNU Expert Consultation. WHO Technical Report Series 724. Geneva: WHO; 1985 (paediatric equations as on the OfficialCare clinical slide).",
     applicability:
       "Children and adolescents 0–18 years. Weight-based REE/BMR only — not TEE.",
     limitations:
@@ -520,7 +520,7 @@ export const PAEDIATRIC_FORMULAS: FormulaDefinition[] = [
       result: "1400 kcal/day TEE",
     },
     reference:
-      "Paediatric metabolic stress factors as listed on the NutriCare clinical slide. REE should come from Schofield or WHO (or measured).",
+      "Paediatric metabolic stress factors as listed on the OfficialCare clinical slide. REE should come from Schofield or WHO (or measured).",
     applicability:
       "Hospitalised or metabolically stressed children when the clinician selects a condition and documents a factor within the published range. Not applied automatically to every admission.",
     limitations:
@@ -590,7 +590,7 @@ export const PAEDIATRIC_FORMULAS: FormulaDefinition[] = [
       result: "1650 kcal/day TEE",
     },
     reference:
-      "Paediatric activity factors as listed on the NutriCare clinical slide for healthy or recovering children.",
+      "Paediatric activity factors as listed on the OfficialCare clinical slide for healthy or recovering children.",
     applicability:
       "When estimating TEE from REE using an activity approach for children. Separate from the stress-factor approach.",
     limitations:

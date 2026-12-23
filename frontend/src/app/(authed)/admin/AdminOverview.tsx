@@ -5,13 +5,12 @@ import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
   CreditCard,
-  FileText,
   ShieldCheck,
   Users,
   Utensils,
 } from "lucide-react";
 import StatCard from "@/components/dashboard/StatCard";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import { api } from "@/lib/entities";
 import { fmtDate, fmtMoney } from "@/lib/format";
 
@@ -27,7 +26,6 @@ type Payment = {
 
 type Subscription = { id: string; status?: string };
 type Profile = { id: string };
-type Patient = { id: string };
 type Food = { id: string; verified?: boolean | null };
 type Audit = {
   id: string;
@@ -56,11 +54,6 @@ function useAdminCounts() {
     queryFn: async () =>
       asArray(await api.entities.Subscription.list()) as Subscription[],
   });
-  const patients = useQuery({
-    queryKey: ["admin-patients"],
-    queryFn: async () =>
-      asArray(await api.entities.Patient.list()) as Patient[],
-  });
   const foods = useQuery({
     queryKey: ["foods"],
     queryFn: async () =>
@@ -80,11 +73,11 @@ function useAdminCounts() {
         await api.entities.DataRequest.list("-created_date"),
       ) as DataRequest[],
   });
-  return { profiles, payments, subs, patients, foods, audit, requests };
+  return { profiles, payments, subs, foods, audit, requests };
 }
 
 export default function AdminOverview() {
-  const { profiles, payments, subs, patients, foods, audit, requests } =
+  const { profiles, payments, subs, foods, audit, requests } =
     useAdminCounts();
   const pending = (payments.data ?? []).filter((p) => p.status === "pending");
   const approved = (payments.data ?? []).filter((p) => p.status === "approved");
@@ -112,13 +105,6 @@ export default function AdminOverview() {
           icon={CreditCard}
           tone="white"
           hint={pending.length ? "Awaiting verification" : "Nothing waiting"}
-        />
-        <StatCard
-          label="Patient records"
-          value={patients.data?.length ?? 0}
-          icon={FileText}
-          tone="white"
-          hint="Across all clinicians"
         />
         <StatCard
           label="Foods to verify"

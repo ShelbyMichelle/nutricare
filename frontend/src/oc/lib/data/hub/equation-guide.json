@@ -1,0 +1,394 @@
+{
+ "equations": [
+  {
+   "h": "Weight and body size (adults)",
+   "r": [
+    {
+     "n": "Body mass index (BMI)",
+     "f": "BMI = weight (kg) ÷ height (m)²",
+     "when": "Adults 18 and over (not pregnancy). For children use BMI-for-age z-scores.",
+     "ex": "60 kg, 1.65 m: 60 ÷ 2.72 = 22.0 kg/m²",
+     "i": "WHO 2000: under 18.5 underweight; 18.5-24.9 normal; 25.0-29.9 overweight; 30 or more obesity.",
+     "ref": "WHO Technical Report Series 894 (2000)",
+     "where": "Adult assessment"
+    },
+    {
+     "n": "% usual body weight and % weight change",
+     "f": "%UBW = current ÷ usual × 100; % change = (usual − current) ÷ usual × 100",
+     "when": "Any adult with a known usual weight; record the time period of the loss.",
+     "ex": "Usual 60 kg, now 52 kg over 6 months: 52 ÷ 60 = 86.7% UBW; loss 13.3% (severe for 6 months, above 10%)",
+     "i": "Severe loss: more than 2% in 1 week, 5% in 1 month, 7.5% in 3 months, 10% in 6 months. Malawi NCST 2017: unintentional loss of 5-10% is moderate, more than 10% severe.",
+     "ref": "Width & Reinhard 2009; Blackburn 1977 (period thresholds, not re-checked); Malawi NCST 2017 Figure 2, printed p14",
+     "where": "Adult assessment"
+    },
+    {
+     "n": "Adjusted body weight: three conventions",
+     "f": "(a) ESPEN: reference weight at BMI 25 + 0.33 × (actual − reference); (b) 25% correction: IBW + 0.25 × (actual − IBW); (c) 50% correction: IBW + 0.5 × (actual − IBW)",
+     "when": "Use the convention named by the guideline that gives the target: ESPEN guidelines use (a); older stress-factor methods use (b) or (c).",
+     "ex": "Actual 100 kg, IBW 60 kg: (b) 60 + 0.25 × 40 = 70 kg; (c) 60 + 0.5 × 40 = 80 kg",
+     "i": "A calculation basis for energy and protein, not a goal weight.",
+     "ref": "ESPEN (see the calculator); Glynn et al. JPEN 1999;23:147-154; Barak et al. JPEN 2002;26:231-238",
+     "where": "Adult assessment and hub calculator"
+    },
+    {
+     "n": "Amputation-adjusted weight",
+     "f": "Estimated weight = measured weight ÷ (1 − P)",
+     "when": "Adults with limb amputation, before BMI or %IBW.",
+     "ex": "70 kg, one below-knee amputation (5.9%): 70 ÷ 0.941 = 74.4 kg",
+     "i": "Interpret BMI with the estimated weight.",
+     "ref": "Osterkamp, J Am Diet Assoc 1995;95:215-218",
+     "where": "Hub calculator"
+    },
+    {
+     "n": "Waist circumference",
+     "f": "Measured, no equation",
+     "when": "Adults, to judge abdominal fat and cardiometabolic risk.",
+     "ex": "Woman, 90 cm: above action level 2 (88 cm)",
+     "i": "Action level 1: men 94 cm, women 80 cm; action level 2: men 102 cm, women 88 cm.",
+     "ref": "Lean, Han, Morrison. BMJ 1995;311:158-161",
+     "where": "Adult assessment"
+    },
+    {
+     "n": "Mid-upper arm circumference (MUAC)",
+     "f": "Measured, no equation",
+     "when": "Adults and adolescents, pregnant women and women up to 6 months after delivery, and people too ill to stand.",
+     "ex": "Adult MUAC 20.5 cm: moderate malnutrition",
+     "i": "Adults: under 19 cm severe; 19.0-21.9 cm moderate. Adolescents: under 18.5 cm severe; 18.5-21.9 cm moderate.",
+     "ref": "Malawi NCST 2017, Figure 2, printed p14",
+     "where": "Adult assessment"
+    }
+   ]
+  },
+  {
+   "h": "Energy (adults)",
+   "r": [
+    {
+     "n": "Choosing an energy equation",
+     "f": "",
+     "when": "1. Indirect calorimetry when available (ventilated ICU patients: ESPEN ICU 2019 Recommendation 15, grade B). 2. Ventilated without calorimetry: Penn State 2003b, or Penn State 2010 if aged 60 or over with BMI 30 or more. 3. Specific conditions: guideline kcal/kg values (condition calculator). 4. Other adults: Mifflin-St Jeor resting energy, adding an activity factor only with a reason. 5. Harris-Benedict × stress factor remains on the Adult assessment card for facilities whose protocol uses it.",
+     "ex": "",
+     "i": "Every equation is an estimate: review against intake, weight trend and clinical course.",
+     "ref": "ESPEN ICU 2019; Mifflin 1990; Penn State (Frankenfield, as tabulated); Harris & Benedict 1918",
+     "where": "Knowledge hub and Adult assessment"
+    },
+    {
+     "n": "Harris-Benedict basal energy",
+     "f": "Men: 66.5 + 13.8W + 5.0H − 6.8A; women: 655.1 + 9.6W + 1.9H − 4.7A (W kg, H cm, A years)",
+     "when": "Adults, when the local protocol uses it with a stress factor.",
+     "ex": "Man 70 kg, 175 cm, 40 y: 66.5 + 966 + 875 − 272 = 1,636 kcal/day; × 1.2 stress factor = 1,963 kcal/day",
+     "i": "Basal energy; the stress factor is a clinical choice. Stress factor ranges: Barak 2002 (row values not re-checked).",
+     "ref": "Harris & Benedict, Proc Natl Acad Sci USA 1918;4:370-373; Barak et al. 2002",
+     "where": "Adult assessment"
+    },
+    {
+     "n": "Mifflin-St Jeor resting energy",
+     "f": "10W + 6.25H − 5A + 5 (men) or − 161 (women)",
+     "when": "Adults not critically ill, normal weight or obese.",
+     "ex": "Woman 60 kg, 160 cm, 40 y: 600 + 1,000 − 200 − 161 = 1,239 kcal/day",
+     "i": "Resting energy only.",
+     "ref": "Mifflin et al. Am J Clin Nutr 1990;51:241-247",
+     "where": "Hub calculator"
+    },
+    {
+     "n": "Weight-based energy and protein",
+     "f": "Target = kcal/kg (or g/kg) × the weight basis the guideline names",
+     "when": "Condition-specific targets; TB: 35-40 kcal/kg ideal weight is printed on the Adult card with its source still unidentified (see below).",
+     "ex": "Polymorbid inpatient 60 kg, protein 1.2-1.5 g/kg: 72-90 g/day",
+     "i": "A range for the clinician to choose within.",
+     "ref": "Current ESPEN guidelines (condition calculator)",
+     "where": "Hub calculator and Adult assessment"
+    }
+   ]
+  },
+  {
+   "h": "Protein, nitrogen and macronutrients",
+   "r": [
+    {
+     "n": "Nitrogen balance",
+     "f": "Urinary urea nitrogen (g) = urine volume (L) × urea (mmol/L) × 0.028; total urinary N = × 1.2; output = total urinary N + 4; balance = protein intake (g) ÷ 6.25 − output",
+     "when": "Stable patients with a complete 24-hour urine collection and normal kidney function.",
+     "ex": "2 L × 300 mmol/L × 0.028 = 16.8 g; × 1.2 = 20.2 g; + 4 = 24.2 g; intake 90 g protein = 14.4 g N; balance = −9.8 g/day",
+     "i": "Negative balance means net protein loss. Unreliable in kidney failure, incomplete collections or large non-urinary losses (fistula, burns, diarrhoea).",
+     "ref": "0.028 = 28 mg nitrogen per mmol urea (chemistry); ×1.2 and +4 factors: original publication not identified",
+     "where": "Adult assessment"
+    },
+    {
+     "n": "Non-protein energy : nitrogen ratio",
+     "f": "NPE:N = (total kcal − 4 × protein g) ÷ (protein g ÷ 6.25)",
+     "when": "Checking the balance of a feed or PN regimen.",
+     "ex": "2,000 kcal with 80 g protein: N = 12.8 g; NPE = 1,680 kcal; ratio 131:1",
+     "i": "Bands used by the app: above 150 normal or mild stress; 100-150 moderate; 80-99 severe (original publication not identified).",
+     "ref": "Original publication not identified",
+     "where": "Adult assessment"
+    },
+    {
+     "n": "Glucose infusion rate and lipid dose",
+     "f": "GIR (mg/kg/min) = glucose g × 1,000 ÷ kg ÷ minutes of infusion; lipid g/kg/day = lipid g ÷ kg",
+     "when": "Every PN prescription; ICU carbohydrate check.",
+     "ex": "300 g glucose over 24 h, 70 kg: 300,000 ÷ 70 ÷ 1,440 = 2.98 mg/kg/min",
+     "i": "ESPEN ICU 2019: glucose or carbohydrate not above 5 mg/kg/min (Rec 23); intravenous lipid not above 1.5 g/kg/day (Rec 25); propofol gives 1.1 kcal/mL.",
+     "ref": "Singer P et al. Clin Nutr 2019;38:48-79",
+     "where": "Hub calculators"
+    }
+   ]
+  },
+  {
+   "h": "Fluid",
+   "r": [
+    {
+     "n": "Adult maintenance fluid estimate",
+     "f": "30-35 mL × weight (kg)",
+     "when": "Adults without fluid restriction, as a first estimate only.",
+     "ex": "60 kg: 1,800-2,100 mL/day",
+     "i": "Not for heart failure, kidney or liver failure, ICU or pregnancy: fluid is then set clinically.",
+     "ref": "Original publication not identified",
+     "where": "Adult assessment"
+    },
+    {
+     "n": "Children: Holliday-Segar",
+     "f": "100 mL/kg for the first 10 kg + 50 mL/kg for the next 10 kg + 20 mL/kg for each kg above 20",
+     "when": "Maintenance fluid in children (not newborns, not severe acute malnutrition).",
+     "ex": "15 kg: 1,000 + 250 = 1,250 mL/day",
+     "i": "An estimate; SAM, heart and kidney disease follow their own protocols.",
+     "ref": "Holliday MA, Segar WE. Pediatrics 1957;19:823-832",
+     "where": "Child formulas"
+    }
+   ]
+  },
+  {
+   "h": "Children",
+   "r": [
+    {
+     "n": "Energy: Schofield or WHO 1985",
+     "f": "Age- and sex-specific REE equations × one factor",
+     "when": "Children; never adult equations. Shown with full coefficients in the Child formulas page.",
+     "ex": "See the trace in the Child formulas page",
+     "i": "Plot growth on WHO standards to judge adequacy.",
+     "ref": "Schofield WN. Hum Nutr Clin Nutr 1985;39 Suppl 1:5-41",
+     "where": "Child formulas"
+    },
+    {
+     "n": "Growth velocity",
+     "f": "g/day = weight change (g) ÷ days; g/kg/day = g/day ÷ first weight; mm/day = length change (mm) ÷ days",
+     "when": "Infants and young children between two visits.",
+     "ex": "Boy aged 4 months, 6.20 to 6.65 kg in 28 days: 450 ÷ 28 = 16.1 g/day (median at 4-5 months: 17 g/day)",
+     "i": "Compare with the median and the growth chart trend.",
+     "ref": "Guo et al. J Pediatr 1991; Baumgartner et al. Am J Clin Nutr 1986",
+     "where": "Hub calculator"
+    }
+   ]
+  }
+ ],
+ "guide": {
+  "msj": {
+   "v": [
+    "Weight: actual body weight (kg)",
+    "Height (cm)",
+    "Age (years)",
+    "Sex constant: +5 men, −161 women"
+   ],
+   "when": "Resting energy for adults who are not critically ill, including adults with obesity. Multiply by an activity or stress factor only when there is a clinical reason.",
+   "ex": {
+    "sex": "F",
+    "w": "60",
+    "h": "160",
+    "a": "40"
+   },
+   "i": "The result is resting energy (kcal/day), not the total requirement. Compare with intake and weight trend."
+  },
+  "psu": {
+   "v": [
+    "Mifflin-St Jeor REE (kcal/day) from actual weight",
+    "Ve: minute ventilation (L/min)",
+    "Tmax: highest temperature in 24 h (°C)"
+   ],
+   "when": "Mechanically ventilated adults when indirect calorimetry is not available (ESPEN ICU 2019 Recommendation 15 prefers indirect calorimetry, grade B). Use Penn State 2010 instead for patients aged 60 or over with BMI 30 or more.",
+   "ex": {
+    "vent": true,
+    "sex": "M",
+    "w": "70",
+    "h": "175",
+    "a": "50",
+    "ve": "8",
+    "tmax": "37.5"
+   },
+   "i": "Resting metabolic rate on the ventilator. ESPEN ICU 2019 advises hypocaloric feeding (up to 70% of expenditure) in the early phase (Recommendation 17)."
+  },
+  "egpsu10": {
+   "v": [
+    "Mifflin-St Jeor REE (kcal/day)",
+    "Ve (L/min)",
+    "Tmax (°C)"
+   ],
+   "when": "Ventilated adults aged 60 or over with BMI 30 or more.",
+   "ex": {
+    "vent": true,
+    "sex": "F",
+    "w": "95",
+    "h": "160",
+    "a": "68",
+    "ve": "9",
+    "tmax": "37.8"
+   },
+   "i": "As for Penn State 2003b."
+  },
+  "preg": {
+   "v": [
+    "Her own estimated requirement when not pregnant (kcal/day)",
+    "Stage of pregnancy or breastfeeding"
+   ],
+   "when": "Add the stage-specific increment to the woman’s own requirement. FAO/WHO/UNU 2004 is the international reference.",
+   "ex": {
+    "base": "2000",
+    "stage": "t2",
+    "src": "fao"
+   },
+   "i": "An addition, not a total: check gestational weight gain against the target range."
+  },
+  "older": {
+   "v": [
+    "Weight (kg)",
+    "Age (years)"
+   ],
+   "when": "Older persons (geriatric patients) as a starting value before individual adjustment.",
+   "ex": {
+    "w": "55",
+    "a": "78"
+   },
+   "i": "A guiding value: adjust for nutritional status, activity, illness and tolerance."
+  },
+  "sport": {
+   "v": [
+    "Weight (kg)",
+    "Training load",
+    "Energy intake, exercise energy and fat-free mass (optional, for energy availability)"
+   ],
+   "when": "Education for active people and athletes.",
+   "ex": {
+    "w": "65",
+    "load": "mod",
+    "ei": "2600",
+    "eee": "600",
+    "ffm": "52"
+   },
+   "i": "Energy availability below about 30 kcal/kg FFM a day suggests low energy availability."
+  },
+  "egcond": {
+   "v": [
+    "Condition and its guideline value per kg",
+    "Weight basis named by the guideline (actual or adjusted)"
+   ],
+   "when": "Starting targets for adults with a named condition when indirect calorimetry is not available.",
+   "ex": {
+    "row": "poly",
+    "w": "60",
+    "h": "165"
+   },
+   "i": "A range: the clinician chooses within it and reviews with intake, weight and tolerance."
+  },
+  "egabw": {
+   "v": [
+    "Height (m)",
+    "Actual weight (kg)",
+    "Reference weight = weight at BMI 25"
+   ],
+   "when": "Adults with obesity when a guideline names adjusted body weight. Other conventions (25% or 50% correction from ideal weight) are used on the Adult assessment card; use the one your guideline names.",
+   "ex": {
+    "sex": "F",
+    "w": "110",
+    "h": "165"
+   },
+   "i": "Adjusted weight is a calculation basis, not a target weight."
+  },
+  "egliv": {
+   "v": [
+    "REE measured by indirect calorimetry or predicted by Mifflin-St Jeor (kcal/day)"
+   ],
+   "when": "Adults with chronic liver disease, sedentary and not overweight.",
+   "ex": {
+    "src": "msj",
+    "sex": "M",
+    "w": "65",
+    "h": "170",
+    "a": "55"
+   },
+   "i": "Total energy target; review with dry weight and muscle mass."
+  },
+  "egglu": {
+   "v": [
+    "Weight (kg)",
+    "Glucose and carbohydrate given (g/day)"
+   ],
+   "when": "Any adult in ICU on enteral or parenteral nutrition.",
+   "ex": {
+    "w": "70",
+    "cho": "400"
+   },
+   "i": "Above the limit: discuss reducing glucose with the team."
+  },
+  "egakic": {
+   "v": [
+    "Age (months)",
+    "Weight (kg)",
+    "Serum urea (mmol/L, optional)"
+   ],
+   "when": "Children with acute kidney injury in Malawi.",
+   "ex": {
+    "am": "36",
+    "w": "12"
+   },
+   "i": "Targets from the Malawi Paediatric NCD Guidelines; renal team sets fluids."
+  },
+  "cramp": {
+   "v": [
+    "W: measured weight after amputation (kg)",
+    "P: proportion of body weight amputated (sum of segment percentages ÷ 100)",
+    "Height before amputation (cm)"
+   ],
+   "when": "Any adult with a limb amputation, before interpreting weight, BMI or %IBW.",
+   "ex": {
+    "w": "70",
+    "h": "175",
+    "lleg": "1"
+   },
+   "i": "Interpret BMI with the estimated weight using the WHO bands. Example: 70 kg after one below-knee amputation is about 74.4 kg whole-body weight."
+  },
+  "crpn": {
+   "v": [
+    "Weight used for the prescription (kg)",
+    "Glucose (g/day), lipid (g/day) and amino acids (g/day) from the bag label",
+    "Infusion hours",
+    "Propofol 1% (mL/day)"
+   ],
+   "when": "Checking any adult PN prescription, especially in ICU or with propofol.",
+   "ex": {
+    "w": "70",
+    "glu": "300",
+    "lip": "70",
+    "aa": "90",
+    "hrs": "24",
+    "prop": "240",
+    "kcal": "2000"
+   },
+   "i": "Glucose above 5 mg/kg/min or lipid above 1.5 g/kg/day exceeds the ESPEN ICU 2019 upper limits."
+  },
+  "crgv": {
+   "v": [
+    "Weights (kg) and lengths (cm) at two visits",
+    "Days between visits",
+    "Age at the first visit (months)"
+   ],
+   "when": "Following weight gain in infants and young children, including during treatment for malnutrition or TB.",
+   "ex": {
+    "sex": "M",
+    "am": "4",
+    "w1": "6.2",
+    "w2": "6.65",
+    "days": "28",
+    "l1": "63",
+    "l2": "65"
+   },
+   "i": "Compare with the median and with the growth chart trend; poor gain needs assessment of intake, illness and malnutrition."
+  }
+ }
+}

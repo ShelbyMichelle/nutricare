@@ -47,3 +47,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Preview build and test output
+/preview/dist/
+/test-results/
+/playwright-report/

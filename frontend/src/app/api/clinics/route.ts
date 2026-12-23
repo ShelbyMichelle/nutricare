@@ -8,7 +8,7 @@ import {
   serializeClinic,
 } from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { clinics } from "@/lib/schema";
 
 const CreateSchema = z.object({

@@ -1,0 +1,337 @@
+{
+ "refs": {
+  "national": [
+   [
+    "M001",
+    "Malawi Standard Treatment Guidelines (MSTG), incorporating Malawi Essential Medicines List (MEML), Sixth Edition",
+    "Ministry of Health, Malawi",
+    "6th edition, 2023",
+    "current",
+    "https://digrep.mchs.mw/bitstreams/4bb994c5-3f19-4ab1-8feb-8f5360f5d56d/download"
+   ],
+   [
+    "M002",
+    "Clinical Guidelines for Management of Chronic Non-Communicable Diseases (NCDs): an integrated provider's manual for Hypertension & Cardiovascular Diseases, Diabetes, Asthma & COPD, Epilepsy & Sickle Cell Disease and Renal Diseases",
+    "Ministry of Health, Malawi (Non-Communicable Diseases and Mental Health Unit)",
+    "2022 (undated)",
+    "current",
+    "https://www.differentiatedservicedelivery.org/wp-content/uploads/NCD-guidelines-2022.pdf"
+   ],
+   [
+    "M003",
+    "National Tuberculosis and Leprosy Guidelines, Ninth Edition",
+    "Ministry of Health, Malawi (National TB and Leprosy Elimination Programme)",
+    "9th edition, 2024",
+    "current",
+    ""
+   ],
+   [
+    "M004",
+    "Infant and Young Child Nutrition Policy and Guidelines",
+    "Ministry of Health and Population, Malawi",
+    "2003 policy period",
+    "historical",
+    "https://faolex.fao.org/docs/pdf/mlw205538.pdf"
+   ],
+   [
+    "M005",
+    "National Guidelines on Nutrition Care, Support, and Treatment (NCST) for Adolescents and Adults, Second Edition",
+    "Ministry of Health, Malawi (Nutrition Unit)",
+    "2nd edition, November 2017",
+    "current",
+    "https://policyvault.africa/wp-content/uploads/policy/MWI6.pdf"
+   ],
+   [
+    "M006",
+    "National Multisector Nutrition Policy (NMNP) 2025-2030",
+    "Government of Malawi (Department of Nutrition)",
+    "2025-2030 (3rd national nutrition policy)",
+    "current",
+    ""
+   ],
+   [
+    "M007",
+    "Integrated Management of Newborn and Childhood Illness (IMNCI) chart booklet, 2021",
+    "Ministry of Health, Malawi",
+    "2021 chart booklet",
+    "superseded",
+    "https://www.malawiclinicalguidelines.com/guidelines/"
+   ],
+   [
+    "M008",
+    "Integrated Management of Newborn and Childhood Illnesses (IMNCI) Chartbooklet, August 2022",
+    "Ministry of Health, Malawi",
+    "August 2022 chartbooklet",
+    "current",
+    "https://www.malawiclinicalguidelines.com/guidelines/imci/"
+   ],
+   [
+    "M009",
+    "Malawi Guidelines for Clinical Management of HIV in Children and Adults, 5th edition",
+    "Ministry of Health and Population, Malawi (Department of HIV and AIDS)",
+    "5th edition, 2022",
+    "current",
+    "https://www.differentiatedservicedelivery.org/wp-content/uploads/Malawi-Clinical-HIV-Guidelines-2022-edition-5.pdf"
+   ],
+   [
+    "M010",
+    "Guidelines for Community-Based Management of Acute Malnutrition (CMAM), 2nd Edition",
+    "Ministry of Health, Malawi (Nutrition Unit)",
+    "2nd edition, 2016",
+    "current",
+    ""
+   ],
+   [
+    "M011",
+    "Malawi Paediatric Non-Communicable Diseases Management Guidelines, 2nd Edition",
+    "Ministry of Health, Malawi",
+    "2nd edition, 2025",
+    "current",
+    "https://ekc-gch.org/guidelines"
+   ]
+  ],
+  "guidelines": [
+   [
+    "S002",
+    "Guideline on haemoglobin cutoffs to define anaemia in individuals and populations",
+    "World Health Organization",
+    "2024-03-05",
+    "",
+    "https://www.who.int/publications-detail-redirect/9789240088542"
+   ],
+   [
+    "S016",
+    "WHO guideline on the prevention and management of wasting and nutritional oedema (acute malnutrition) in infants and children under 5 years",
+    "World Health Organization",
+    "2023-11-20",
+    "",
+    "https://www.who.int/news/item/20-11-2023-who-issues-new-guideline-to-tackle-acute-malnutrition-in-children-under-five"
+   ],
+   [
+    "S017",
+    "WHO Guideline for complementary feeding of infants and young children 6-23 months of age",
+    "World Health Organization",
+    "2023-10-16",
+    "",
+    "https://www.who.int/publications/i/item/9789240081864"
+   ],
+   [
+    "S018",
+    "Guideline: Nutritional care and support for patients with tuberculosis",
+    "World Health Organization",
+    "2013",
+    "",
+    "https://tbksp.who.int/en/node/821"
+   ],
+   [
+    "S020",
+    "WHO recommendations on antenatal care for a positive pregnancy experience (news release)",
+    "World Health Organization",
+    "2016-11-07",
+    "",
+    "https://www.who.int/news/item/07-11-2016-new-guidelines-on-antenatal-care-for-a-positive-pregnancy-experience"
+   ],
+   [
+    "S010",
+    "Use of lower-sodium salt substitutes: WHO guideline",
+    "World Health Organization",
+    "2025-01-27",
+    "",
+    "https://www.who.int/publications/i/item/9789240105591"
+   ],
+   [
+    "S019",
+    "KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management of Chronic Kidney Disease (Summary of recommendations and practice points)",
+    "Kidney Disease: Improving Global Outcomes (KDIGO)",
+    "2024",
+    "",
+    "https://kdigo.org/wp-content/uploads/2026/05/KDIGO-2024-CKD-Guideline-Summary-Recommendations-and-Practice-Points.pdf"
+   ],
+   [
+    "S006",
+    "5. Facilitating Positive Health Behaviors and Well-being to Improve Health Outcomes: Standards of Care in Diabetes-2026",
+    "American Diabetes Association Professional Practice Committee",
+    "2025-12-08",
+    "",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690188"
+   ],
+   [
+    "S007",
+    "6. Glycemic Goals, Hypoglycemia, and Hyperglycemic Crises: Standards of Care in Diabetes-2026",
+    "American Diabetes Association Professional Practice Committee",
+    "2025-12-08",
+    "",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12690178"
+   ],
+   [
+    "S012",
+    "2025 AHA/ACC/AANP/AAPA/ABC/ACCP/ACPM/AGS/AMA/ASPC/NMA/PCNA/SGIM Guideline for the Prevention, Detection, Evaluation, and Management of High Blood Pressure in Adults (as summarised in ACC press release)",
+    "American Heart Association / American College of Cardiology",
+    "2025-08-14",
+    "",
+    "https://www.acc.org/About-ACC/Press-Releases/2025/08/13/20/03/New-high-blood-pressure-guideline-emphasizes-prevention-early-treatment-to-reduce-cvd-risk"
+   ],
+   [
+    "S004",
+    "Vitamin and mineral requirements in human nutrition, Chapter 13: Iron",
+    "FAO/WHO Expert Consultation",
+    "2004",
+    "",
+    "https://www.fao.org/docrep/pdf/004/y2809e/y2809e13.pdf"
+   ],
+   [
+    "S027",
+    "Joint ISRNM and ISPD Practice Recommendation on Nutrition Management in Peritoneal Dialysis (J Ren Nutr 2026;36:654-713)",
+    "International Society of Renal Nutrition and Metabolism; International Society for Peritoneal Dialysis",
+    "2026",
+    "",
+    "https://doi.org/10.1053/j.jrn.2026.08.002"
+   ],
+   [
+    "S028",
+    "ESPEN guidelines: ICU 2019, liver 2019, kidney 2021, polymorbid inpatients 2023, hospital nutrition 2021, cancer 2017, IBD 2023, neurology 2018, obesity in GI and liver disease (ESPEN/UEG) 2022",
+    "European Society for Clinical Nutrition and Metabolism",
+    "2017-2023",
+    "",
+    "https://www.espen.org/guidelines-home/espen-guidelines"
+   ]
+  ],
+  "food": [
+   [
+    "S014",
+    "Malawian Food Composition Table 2019, 1st edition",
+    "MAFOODS, Government of Malawi (Dept. of Nutrition, HIV and AIDS); published by SAFOODS/SAMRC",
+    "2019-07",
+    "",
+    "https://www.fao.org/food-composition/tables-and-databases/detail/malawian-food-composition-table/en"
+   ],
+   [
+    "S015",
+    "Agriculture Sector Food and Nutrition Strategy 2020-2024",
+    "Government of Malawi, Ministry of Agriculture",
+    "2020-07",
+    "",
+    "https://faolex.fao.org/docs/pdf/mlw214496.pdf"
+   ]
+  ],
+  "education": [
+   [
+    "S001",
+    "Anaemia (fact sheet)",
+    "World Health Organization",
+    "2025-02-10",
+    "",
+    "https://www.who.int/news-room/fact-sheets/detail/anaemia"
+   ],
+   [
+    "S005",
+    "Daily iron and folic acid supplementation during pregnancy (eLENA), based on WHO recommendations on antenatal care for a positive pregnancy experience",
+    "World Health Organization",
+    "WHO ANC recommendations 2016",
+    "",
+    "https://who.int/tools/elena/interventions/daily-iron-pregnancy"
+   ],
+   [
+    "S008",
+    "Salt reduction (fact sheet)",
+    "World Health Organization",
+    "2026-05-11",
+    "",
+    "https://www.who.int/news-room/fact-sheets/detail/salt-reduction"
+   ],
+   [
+    "S009",
+    "WHO issues new guidance on dietary salt and potassium (news release on Guideline: Potassium intake for adults and children)",
+    "World Health Organization",
+    "2013-01-31",
+    "",
+    "https://www.who.int/news-room/detail/31-01-2013-who-issues-new-guidance-on-dietary-salt-and-potassium"
+   ],
+   [
+    "S021",
+    "Diarrhoeal disease (fact sheet)",
+    "World Health Organization",
+    "2024-03-07",
+    "",
+    "https://www.who.int/news-room/fact-sheets/detail/Diarrhoeal-Disease"
+   ],
+   [
+    "S022",
+    "Obesity and overweight (fact sheet)",
+    "World Health Organization",
+    "2026-10-07",
+    "",
+    "https://www.who.int/news-room/fact-sheets/detail/obesity-and-overweight"
+   ],
+   [
+    "S023",
+    "Nutrition care, support and treatment of adolescents and adults with HIV (eLENA)",
+    "World Health Organization",
+    "2023-08-09",
+    "",
+    "https://www.who.int/tools/elena/interventions/nutrition-hiv"
+   ],
+   [
+    "S013",
+    "Description of the DASH Eating Plan",
+    "US National Heart, Lung, and Blood Institute",
+    "2026-02-25",
+    "",
+    "https://www.nhlbi.nih.gov/education/dash-eating-plan"
+   ],
+   [
+    "S003",
+    "Iron: Fact Sheet for Health Professionals",
+    "NIH Office of Dietary Supplements (USA)",
+    "Date not shown on page",
+    "",
+    "https://ods.od.nih.gov/factsheets/Iron-HealthProfessional/"
+   ]
+  ],
+  "summaries": [
+   [
+    "S025",
+    "WHO recommendations on antenatal care for a positive pregnancy experience: executive summary",
+    "World Health Organization",
+    "2016",
+    "",
+    "https://new.aidsdatahub.org/sites/default/files/resource/who-recommendations-antenatal-care-positive-pregnancy-experience-executive-summary.pdf"
+   ],
+   [
+    "S026",
+    "Guideline: Nutritional care and support for patients with tuberculosis (full text, web copy)",
+    "World Health Organization",
+    "2013",
+    "",
+    "https://www.aidsdatahub.org/sites/default/files/resource/nutritional-care-and-support-patients-tb.pdf"
+   ],
+   [
+    "S024",
+    "WHO guideline on lower-sodium salt substitutes (summary of recommendations)",
+    "Stellenbosch University (secondary summary of WHO 2025 guideline)",
+    "2025",
+    "",
+    "https://www.su.ac.za/en/node/19923"
+   ],
+   [
+    "S011",
+    "WHO guideline on lower-sodium salt substitutes: overview",
+    "Resolve to Save Lives",
+    "2025-01",
+    "",
+    "https://resolvetosavelives.org/wp-content/uploads/2025/01/RTSL_WHO-LSS-Guidelines-Overview.pdf"
+   ]
+  ]
+ },
+ "groups": {
+  "adult": "Adults",
+  "adol": "Adolescents and adults",
+  "child": "Children",
+  "all": "Children and adults"
+ },
+ "kinds": {
+  "mw": "Malawi Ministry of Health",
+  "intl": "International guidance",
+  "info": "Reference information"
+ }
+}

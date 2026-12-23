@@ -1,9 +1,16 @@
 "use client";
 
-import type { ReactNode } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, type ReactNode } from "react";
+import { AuIcon } from "@/components/auth/au";
+import { HelpContact } from "@/components/help-contact";
+import { asset } from "@/lib/asset";
+import "@/app/auth.css";
 
 type AuthShellProps = {
-  icon: ReactNode;
+  /** Kept for the existing call sites; the OfficialCare screen shows the brand panel instead. */
+  icon?: ReactNode;
   title: string;
   subtitle?: string;
   children: ReactNode;
@@ -11,43 +18,63 @@ type AuthShellProps = {
 };
 
 /**
- * Full-screen card shared by the auth pages (port of AuthLayout.jsx).
- * Sets its own color tokens so it stays readable under any theme.
- * Footer sits outside the card, matching the original AuthLayout.
+ * The OfficialCare account screen: green brand panel beside the form,
+ * the same design as the OfficialCare sign-in screens.
  */
-export function AuthShell({
-  icon,
-  title,
-  subtitle,
-  children,
-  footer,
-}: AuthShellProps) {
+export function AuthShell({ title, subtitle, children, footer }: AuthShellProps) {
+  // The sign-in screens empty the offline cache, so nothing from the last session stays on a shared device.
+  useEffect(() => {
+    if (typeof caches !== "undefined") void caches.keys().then((keys) => keys.forEach((k) => void caches.delete(k)));
+  }, []);
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-8 text-foreground">
-      <div className="w-full max-w-md">
-        <div className="mb-8 text-center">
-          <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-primary">
-            {icon}
+    <div className="au au-enter">
+      <div className="au-shell">
+        <section className="au-brand">
+          <div className="au-brandin">
+            <Image
+              src={asset("/brand/officialcare-logo-dark-bg@2x.webp")}
+              alt="OfficialCare"
+              width={360}
+              height={109}
+              priority
+              className="au-logo"
+            />
+            <p className="au-eyebrow">Clinical nutrition care</p>
+            <h2 className="au-tag">Better nutrition care, one patient at a time.</h2>
+            <p className="au-lede">
+              Assessments, growth monitoring and meal plans for clinics, hospitals and health workers in Malawi.
+            </p>
+            <ul className="au-points">
+              <li><AuIcon name="chart" /><span>Growth and assessment tools in one place</span></li>
+              <li><AuIcon name="leaf" /><span>Malawian foods and practical meal plans</span></li>
+              <li><AuIcon name="shield" /><span>No patient records are kept</span></li>
+            </ul>
           </div>
-          <h1 className="font-display text-3xl font-bold tracking-tight">
-            {title}
-          </h1>
-          {subtitle ? (
-            <p className="mt-2 text-muted-foreground">{subtitle}</p>
-          ) : null}
-        </div>
-
-        <div className="rounded-2xl border border-border bg-card p-8 text-card-foreground shadow-sm">
-          {children}
-        </div>
-
-        {footer ? (
-          <p className="mt-6 text-center text-sm text-muted-foreground">
-            {footer}
-          </p>
-        ) : null}
+          <p className="au-brandfoot">OfficialCare by Apatsa Kabondo</p>
+        </section>
+        <main className="au-main">
+          <div className="au-card">
+            <div className="au-fh">
+              <h1 className="au-h">{title}</h1>
+              {subtitle ? <p className="au-sub">{subtitle}</p> : null}
+            </div>
+            {children}
+            {footer ? <p className="mt-5 text-center text-[14px] text-[#5f6d65]">{footer}</p> : null}
+            <p className="au-legal">
+              <HelpContact auth />
+              <br />
+              Decision support for qualified professionals. Every result needs clinical review.
+              <br />
+              <Link href="/about-officialcare" className="au-a">About OfficialCare and its founder</Link>
+              {" · "}
+              <Link href="/privacy" className="au-a">Privacy policy</Link>
+              {" · "}
+              <Link href="/impact" className="au-a">Our impact</Link>
+            </p>
+          </div>
+        </main>
       </div>
-    </main>
+    </div>
   );
 }
 
@@ -56,13 +83,10 @@ export const AuthLayout = AuthShell;
 
 export function AuthDivider() {
   return (
-    <div className="relative mb-6">
-      <div className="absolute inset-0 flex items-center">
-        <div className="w-full border-t border-border" />
-      </div>
-      <div className="relative flex justify-center text-xs uppercase">
-        <span className="bg-card px-3 text-muted-foreground">or</span>
-      </div>
+    <div className="mb-6 flex items-center gap-3 text-xs uppercase text-muted-foreground">
+      <span className="h-px flex-1 bg-border" />
+      <span>or</span>
+      <span className="h-px flex-1 bg-border" />
     </div>
   );
 }
@@ -89,17 +113,14 @@ export function AuthField({
   trailing?: ReactNode;
 }) {
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between">
-        <label
-          htmlFor={id}
-          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-        >
+    <div className="au-f">
+      <div className="au-labrow">
+        <label htmlFor={id} className="au-lab">
           {label}
         </label>
         {trailing}
       </div>
-      <div className="relative">
+      <div className="au-ctl">
         {icon}
         <input
           id={id}
@@ -109,7 +130,7 @@ export function AuthField({
           value={value}
           onChange={(event) => onChange(event.target.value)}
           placeholder={placeholder}
-          className="flex h-12 w-full rounded-md border border-input bg-transparent py-1 pl-10 pr-3 text-base shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50 md:text-sm"
+          className="au-in"
         />
       </div>
     </div>
@@ -132,9 +153,10 @@ export function AuthSubmitButton({
     <button
       type="submit"
       disabled={isBusy}
-      className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+      className={`au-btn${isBusy ? " is-loading" : ""}`}
     >
-      {isBusy ? busyLabel : children}
+      <span className="au-spin" aria-hidden="true" />
+      <span>{isBusy ? busyLabel : children}</span>
     </button>
   );
 }

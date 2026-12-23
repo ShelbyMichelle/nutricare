@@ -6,7 +6,7 @@ import { isUnauthorizedResponse } from "@/lib/auth-middleware";
 import { requirePremiumRoute } from "@/lib/subscription-access";
 import { db } from "@/lib/db";
 import { serializeFood } from "@/lib/food-serialize";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { buildShoppingListItems } from "@/lib/shopping-list";
 import { foods, mealPlans, recipes, shoppingLists } from "@/lib/schema";
 import type { FoodRecord, MealPlanItem, RecipeRecord } from "@/lib/nutrients";

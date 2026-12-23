@@ -11,8 +11,8 @@ import { db } from "@/lib/db";
 import {
   getClinicAdminClinicId,
   isAdminUser,
-} from "@/lib/patient-access";
-import { clinics, patients, userProfiles } from "@/lib/schema";
+} from "@/lib/access";
+import { clinics, userProfiles } from "@/lib/schema";
 
 const UpdateSchema = z.object({
   name: z.string().min(1).optional(),
@@ -76,10 +76,6 @@ export async function PATCH(request: NextRequest, { params }: Params) {
         .update(userProfiles)
         .set({ clinicName: row.name, updatedAt: new Date() })
         .where(eq(userProfiles.clinicId, id));
-      await db
-        .update(patients)
-        .set({ clinicName: row.name, updatedAt: new Date() })
-        .where(eq(patients.clinicId, id));
     }
 
     return NextResponse.json(serializeClinic(row));

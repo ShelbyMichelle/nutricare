@@ -14,8 +14,8 @@ import { db } from "@/lib/db";
 import {
   getClinicAdminClinicId,
   isAdminUser,
-} from "@/lib/patient-access";
-import { serializeProfile } from "@/lib/patient-serialize";
+} from "@/lib/access";
+import { serializeProfile } from "@/lib/profile-serialize";
 import { userProfiles } from "@/lib/schema";
 
 const CreateSchema = z.object({
@@ -23,8 +23,6 @@ const CreateSchema = z.object({
   user_email: z.string().email(),
   full_name: z.string().nullable().optional(),
   role_selected: z.enum(["professional", "student", "patient", "clinic_admin", "admin"]).optional(),
-  health_focus: z.array(z.string()).nullable().optional(),
-  health_focus_other: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   clinic_id: z.string().nullable().optional(),
   clinic_name: z.string().nullable().optional(),
@@ -173,8 +171,6 @@ export async function POST(request: NextRequest) {
         userEmail: payload.user_email,
         fullName: payload.full_name ?? null,
         roleSelected,
-        healthFocus: payload.health_focus ?? [],
-        healthFocusOther: payload.health_focus_other ?? null,
         phone: payload.phone ?? null,
         clinicId: clinic.clinicId,
         clinicName: clinic.clinicName,

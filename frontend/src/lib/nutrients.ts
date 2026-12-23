@@ -1,4 +1,4 @@
-// Nutrient catalogue and every food-composition calculation used in NutriCare.
+// Nutrient catalogue and every food-composition calculation used in OfficialCare.
 // Rules enforced here: a missing value is never treated as zero, a total is only
 // reported when every contributing food recorded that nutrient, and household
 // measures are only converted when a measured weight exists for that food.

@@ -4,8 +4,9 @@ import { z } from "zod";
 import { jsonError } from "@/lib/api-error";
 import { isUnauthorizedResponse, requireAdminRoute, requireUserRoute } from "@/lib/auth-middleware";
 import { db } from "@/lib/db";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 import { auditLogs } from "@/lib/schema";
+import { pruneOldAuditLogs } from "@/lib/audit.server";
 
 const CreateSchema = z.object({
   actor_email: z.string().optional(),
@@ -58,6 +59,7 @@ export async function POST(request: NextRequest) {
         details: payload.details,
       })
       .returning();
+    await pruneOldAuditLogs();
     return NextResponse.json(serialize(row), { status: 201 });
   } catch (error) {
     return jsonError(error);

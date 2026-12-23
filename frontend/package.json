@@ -12,7 +12,10 @@
     "db:migrate": "node ./scripts/migrate.mjs",
     "db:baseline": "node ./scripts/baseline-migrations.mjs",
     "db:push": "drizzle-kit push",
-    "db:ensure": "node ./scripts/ensure-schema.mjs"
+    "db:ensure": "node ./scripts/ensure-schema.mjs",
+    "test": "vitest run",
+    "preview:build": "tsx preview/build.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.3.1",
@@ -29,7 +32,6 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "cmdk": "^1.1.1",
-    "dexie": "^4.4.7",
     "drizzle-orm": "^0.45.4",
     "input-otp": "^1.5.0",
     "jose": "^6.2.18",
@@ -46,16 +48,20 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/bcryptjs": "^2.4.6",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "drizzle-kit": "^0.31.11",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "tsx": "^4.23.16",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

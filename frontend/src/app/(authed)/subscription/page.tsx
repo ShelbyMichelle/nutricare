@@ -1,10 +1,6 @@
-import type { Metadata } from "next";
-import SubscriptionPage from "./SubscriptionPage";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Plans & trial · NutriCare",
-};
-
+/** OfficialCare is free (see src/lib/free.ts): plans and payments are switched off, so this page opens Support OfficialCare. */
 export default function Page() {
-  return <SubscriptionPage />;
+  redirect("/support");
 }

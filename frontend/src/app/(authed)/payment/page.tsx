@@ -1,23 +1,6 @@
-import type { Metadata } from "next";
-import PaymentPage from "./PaymentPage";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Manual payment · NutriCare",
-};
-
-type Props = {
-  searchParams: Promise<{ plan?: string; cycle?: string }>;
-};
-
-export default async function Page({ searchParams }: Props) {
-  const search = await searchParams;
-  const plan =
-    typeof search.plan === "string" ? search.plan : undefined;
-  const cycle =
-    search.cycle === "annual"
-      ? "annual"
-      : search.cycle === "monthly"
-        ? "monthly"
-        : undefined;
-  return <PaymentPage plan={plan} cycle={cycle} />;
+/** OfficialCare is free (see src/lib/free.ts): plans and payments are switched off, so this page opens Support OfficialCare. */
+export default function Page() {
+  redirect("/support");
 }

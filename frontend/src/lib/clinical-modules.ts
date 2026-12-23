@@ -356,7 +356,7 @@ export const CLINICAL_MODULES: ClinicalModule[] = [
       "Household food available and who feeds the child",
     ],
     redFlags: [
-      "WHO Z-scores use bundled 0–19y LMS (WFA to 10y; HCFA to 60 mo) — not a diagnosis; Fenton 2013 needs a separate LMS licence drop-in",
+      "WHO Z-scores use bundled 0–19y LMS (WFA to 10y; HCFA to 60 mo) — not a diagnosis",
       "Any child with oedema, or not feeding, needs same-day clinical review",
     ],
     education: [

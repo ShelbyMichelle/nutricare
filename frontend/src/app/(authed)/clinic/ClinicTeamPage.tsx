@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { asArray } from "@/hooks/usePatientRecords";
+import { asArray } from "@/lib/as-array";
 import { useWorkspace } from "@/hooks/useWorkspace";
 import { api } from "@/lib/entities";
 
@@ -158,8 +158,8 @@ export default function ClinicTeamPage() {
             {clinicName || "Clinic team"}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Manage who can view patients in your clinic. Writes stay with the
-            owning clinician.
+            Manage your clinic team. Clinic admins review the meal plans
+            team members submit.
           </p>
         </header>
 

@@ -1,6 +1,15 @@
+/** JSON request to the app's own API. Nothing is cached in the browser: OfficialCare keeps no patient records offline. */
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const { offlineAwareRequest } = await import("@/lib/offline/sync");
-  return offlineAwareRequest<T>(path, init);
+  const headers = new Headers(init?.headers);
+  if (init?.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  const response = await fetch(path, { ...init, headers, credentials: "include", cache: "no-store" });
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try { const body = (await response.json()) as { error?: string; message?: string }; message = body.error ?? body.message ?? message; } catch {}
+    throw Object.assign(new Error(message), { status: response.status });
+  }
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
 }
 
 type ListResponse<T> = { items: T[] };
@@ -75,53 +84,14 @@ export const api = {
     AuditLog: entityApi<Record<string, unknown> & { id: string }>(
       "/api/audit-logs",
     ),
-    FormulaCalculation: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/formula-calculations",
-    ),
-    Programme: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/programmes",
-    ),
-    ProgrammeTarget: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/programme-targets",
-    ),
-    ScheduledProgrammeReport: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/scheduled-programme-reports",
-    ),
     DataRequest: entityApi<Record<string, unknown> & { id: string }>(
       "/api/data-requests",
     ),
     EducationalContent: entityApi<Record<string, unknown> & { id: string }>(
       "/api/education",
     ),
-    DietaryAssessment: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/dietary-assessments",
-    ),
     ReferenceStandard: entityApi<Record<string, unknown> & { id: string }>(
       "/api/reference-standards",
-    ),
-    Assessment: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/assessments",
-    ),
-    NutritionDiagnosis: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/nutrition-diagnoses",
-    ),
-    Intervention: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/interventions",
-    ),
-    MonitoringRecord: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/monitoring-records",
-    ),
-    Evaluation: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/evaluations",
-    ),
-    Patient: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/patients",
-    ),
-    CarePlan: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/care-plans",
-    ),
-    Appointment: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/appointments",
     ),
     MealPlan: entityApi<Record<string, unknown> & { id: string }>(
       "/api/meal-plans",
@@ -140,15 +110,6 @@ export const api = {
     ),
     RetentionFactor: entityApi<Record<string, unknown> & { id: string }>(
       "/api/retention-factors",
-    ),
-    FoodLog: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/food-logs",
-    ),
-    HydrationLog: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/hydration-logs",
-    ),
-    WeightLog: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/weight-logs",
     ),
     User: entityApi<Record<string, unknown> & { id: string }>(
       "/api/users",
@@ -169,12 +130,6 @@ export const api = {
     Plan: entityApi<Record<string, unknown> & { id: string }>("/api/plans"),
     AppSettings: entityApi<Record<string, unknown> & { id: string }>(
       "/api/app-settings",
-    ),
-    StudentCase: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/student-cases",
-    ),
-    PracticeSubmission: entityApi<Record<string, unknown> & { id: string }>(
-      "/api/practice-submissions",
     ),
   },
   subscriptions: {

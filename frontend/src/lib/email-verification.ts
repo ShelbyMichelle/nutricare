@@ -33,9 +33,9 @@ export async function sendVerificationCode(userId: number, email: string) {
 
   const result = await sendEmail({
     to: email,
-    subject: "Verify your NutriCare email",
-    text: `Your NutriCare verification code is ${code}. It expires in 10 minutes.`,
-    html: `<p>Your NutriCare verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>It expires in 10 minutes.</p>`,
+    subject: "Verify your OfficialCare email",
+    text: `Your OfficialCare verification code is ${code}. It expires in 10 minutes.`,
+    html: `<p>Your OfficialCare verification code is:</p><p style="font-size:28px;font-weight:bold;letter-spacing:6px">${code}</p><p>It expires in 10 minutes.</p>`,
   });
 
   if (!result.sent) {

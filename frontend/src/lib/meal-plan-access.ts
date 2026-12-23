@@ -1,10 +1,22 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import {
   getClinicAdminClinicId,
   isAdminUser,
-} from "@/lib/patient-access";
+} from "@/lib/access";
 import { db } from "@/lib/db";
-import { patients } from "@/lib/schema";
+import { clinicMemberships, users } from "@/lib/schema";
+
+/**
+ * SQL: e-mails of active members of a clinic. Plans are shared for review with the
+ * author's clinic (OfficialCare keeps no patient records, so plans are not linked to patients).
+ */
+export function clinicMemberEmails(clinicId: string) {
+  return db
+    .select({ email: sql<string>`lower(${users.email})` })
+    .from(clinicMemberships)
+    .innerJoin(users, eq(users.id, clinicMemberships.userId))
+    .where(and(eq(clinicMemberships.clinicId, clinicId), eq(clinicMemberships.status, "active")));
+}
 
 export const MEAL_PLAN_STATUSES = [
   "draft",
@@ -21,12 +33,11 @@ export function isMealPlanStatus(value: string): value is MealPlanStatus {
   return (MEAL_PLAN_STATUSES as readonly string[]).includes(value);
 }
 
-/** Platform admin or clinic_admin for the patient's clinic; authors cannot self-approve. */
+/** Platform admin or clinic_admin of the author's clinic; authors cannot self-approve. */
 export async function canReviewMealPlan(args: {
   userId: number;
   email: string;
   createdByEmail: string | null | undefined;
-  patientId: string | null | undefined;
 }) {
   const actor = args.email.toLowerCase();
   const author = String(args.createdByEmail ?? "").toLowerCase();
@@ -34,18 +45,10 @@ export async function canReviewMealPlan(args: {
 
   if (await isAdminUser(args.userId)) return true;
 
-  if (!args.patientId) return false;
   const clinicId = await getClinicAdminClinicId(args.userId);
-  if (!clinicId) return false;
-
-  const [patient] = await db
-    .select({ id: patients.id })
-    .from(patients)
-    .where(
-      and(eq(patients.id, args.patientId), eq(patients.clinicId, clinicId)),
-    )
-    .limit(1);
-  return Boolean(patient);
+  if (!clinicId || !author) return false;
+  const members = await clinicMemberEmails(clinicId);
+  return members.some((m) => m.email === author);
 }
 
 /**

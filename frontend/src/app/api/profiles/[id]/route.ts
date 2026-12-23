@@ -9,14 +9,12 @@ import {
   syncProfileClinicMembership,
 } from "@/lib/clinic-tenancy";
 import { db } from "@/lib/db";
-import { serializeProfile } from "@/lib/patient-serialize";
+import { serializeProfile } from "@/lib/profile-serialize";
 import { userProfiles } from "@/lib/schema";
-import { isAdminUser } from "@/lib/patient-access";
+import { isAdminUser } from "@/lib/access";
 
 const UpdateSchema = z.object({
   role_selected: z.enum(["professional", "student", "patient", "clinic_admin", "admin"]).optional(),
-  health_focus: z.array(z.string()).nullable().optional(),
-  health_focus_other: z.string().nullable().optional(),
   full_name: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
   clinic_id: z.string().nullable().optional(),
@@ -100,12 +98,6 @@ export async function PATCH(request: NextRequest, { params }: Params) {
       .set({
         ...(payload.role_selected !== undefined
           ? { roleSelected: payload.role_selected }
-          : {}),
-        ...(payload.health_focus !== undefined
-          ? { healthFocus: payload.health_focus ?? [] }
-          : {}),
-        ...(payload.health_focus_other !== undefined
-          ? { healthFocusOther: payload.health_focus_other }
           : {}),
         ...(payload.full_name !== undefined
           ? { fullName: payload.full_name }

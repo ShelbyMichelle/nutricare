@@ -34,9 +34,9 @@ export function getAppOrigin() {
 function emailCopy(purpose: PasswordLinkPurpose, resetUrl: string) {
   if (purpose === "invite") {
     return {
-      subject: "You're invited to NutriCare",
+      subject: "You're invited to OfficialCare",
       text: [
-        "You have been invited to NutriCare.",
+        "You have been invited to OfficialCare.",
         "",
         "Open this link to set your password and activate your account (expires in 7 days):",
         resetUrl,
@@ -44,7 +44,7 @@ function emailCopy(purpose: PasswordLinkPurpose, resetUrl: string) {
         "If you did not expect this invitation, you can ignore this email.",
       ].join("\n"),
       html: `
-        <p>You have been invited to NutriCare.</p>
+        <p>You have been invited to OfficialCare.</p>
         <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Set your password</a></p>
         <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
         <p style="color:#666;font-size:14px">This link expires in 7 days. If you did not expect this invitation, you can ignore this email.</p>
@@ -53,9 +53,9 @@ function emailCopy(purpose: PasswordLinkPurpose, resetUrl: string) {
   }
   if (purpose === "set") {
     return {
-      subject: "Set your NutriCare password",
+      subject: "Set your OfficialCare password",
       text: [
-        "Set a password for your NutriCare account.",
+        "Set a password for your OfficialCare account.",
         "",
         `Open this link to choose a password (expires in 1 hour):`,
         resetUrl,
@@ -63,7 +63,7 @@ function emailCopy(purpose: PasswordLinkPurpose, resetUrl: string) {
         "If you did not request this, you can ignore this email.",
       ].join("\n"),
       html: `
-        <p>Set a password for your NutriCare account.</p>
+        <p>Set a password for your OfficialCare account.</p>
         <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Set password</a></p>
         <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
         <p style="color:#666;font-size:14px">This link expires in 1 hour. If you did not request this, you can ignore this email.</p>
@@ -71,9 +71,9 @@ function emailCopy(purpose: PasswordLinkPurpose, resetUrl: string) {
     };
   }
   return {
-    subject: "Reset your NutriCare password",
+    subject: "Reset your OfficialCare password",
     text: [
-      "We received a request to reset your NutriCare password.",
+      "We received a request to reset your OfficialCare password.",
       "",
       `Open this link to choose a new password (expires in 1 hour):`,
       resetUrl,
@@ -81,7 +81,7 @@ function emailCopy(purpose: PasswordLinkPurpose, resetUrl: string) {
       "If you did not request this, you can ignore this email.",
     ].join("\n"),
     html: `
-      <p>We received a request to reset your NutriCare password.</p>
+      <p>We received a request to reset your OfficialCare password.</p>
       <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#166534;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:600">Reset password</a></p>
       <p style="color:#666;font-size:14px">Or copy this link into your browser:<br/><a href="${resetUrl}">${resetUrl}</a></p>
       <p style="color:#666;font-size:14px">This link expires in 1 hour. If you did not request this, you can ignore this email.</p>
